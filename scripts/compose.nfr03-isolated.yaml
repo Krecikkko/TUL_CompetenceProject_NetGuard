@@ -1,0 +1,25 @@
+# Test-only Compose override for an ISOLATED NFR03 run next to the normal stack.
+# It changes only deployment parameters (network name, host ports); every
+# service, image, command and setting is the one from compose.yaml.
+#
+#   export COMPOSE_PROJECT_NAME=netguard-nfr03
+#   export COMPOSE_FILE=compose.yaml:compose.override.yaml:scripts/compose.nfr03-isolated.yaml
+#   export KAFKA_HOST_PORT=19094
+#   docker compose up -d --build
+#
+# With a different project name Compose creates separate containers and
+# volumes (netguard-nfr03_postgres_data, _kafka-data, _ingestion_output); the
+# network needs an explicit name because infrastructure/kafka/compose.yaml
+# pins it to "netguard-network", which the normal stack already uses.
+
+networks:
+  netguard:
+    name: netguard-nfr03-network
+
+services:
+  backend:
+    ports: !override
+      - "127.0.0.1:18000:8000"
+  frontend:
+    ports: !override
+      - "127.0.0.1:13000:80"

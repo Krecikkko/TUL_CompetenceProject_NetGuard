@@ -1,0 +1,13 @@
+  messages per dataset (Kafka header netguard-dataset-id): {'nfr03-b': 23069, 'nfr03-a': 24011}
+  invalid FlowEvent v1 messages: 0
+  nfr03-a: flow start_time range 2013-02-26T22:02:35.953172Z .. 2013-02-26T22:04:55.317138Z
+  nfr03-b: flow start_time range 2013-02-26T22:04:55.317601Z .. 2013-02-26T22:07:35.944865Z
+  nfr03-a: producer CreateTime 21:40:15.715000 .. 21:40:37.871000
+  nfr03-b: producer CreateTime 21:40:15.365000 .. 21:40:37.609000
+  partition 0: 7982 msgs, A=4115 B=3867, dataset switches in offset order=855
+  partition 1: 8648 msgs, A=4277 B=4371, dataset switches in offset order=925
+  partition 2: 7332 msgs, A=3634 B=3698, dataset switches in offset order=807
+  partition 3: 8027 msgs, A=4349 B=3678, dataset switches in offset order=819
+  partition 4: 6779 msgs, A=3364 B=3415, dataset switches in offset order=753
+  partition 5: 8312 msgs, A=4272 B=4040, dataset switches in offset order=883
+RANGES {"nfr03-b": ["2013-02-26T22:04:55.317601Z", "2013-02-26T22:07:35.944865Z"], "nfr03-a": ["2013-02-26T22:02:35.953172Z", "2013-02-26T22:04:55.317138Z"]}

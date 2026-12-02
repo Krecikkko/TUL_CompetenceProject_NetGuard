@@ -15,3 +15,6 @@ django-suser.txt
 # Captures dropped in for the pcap-importer service (not committed)
 data/pcap-input/*
 !data/pcap-input/.gitkeep
+
+# NFR03 parallel-importer test captures (downloaded / derived, not committed)
+data/nfr03/
