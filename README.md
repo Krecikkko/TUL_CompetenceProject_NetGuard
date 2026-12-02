@@ -254,6 +254,10 @@ docker compose exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-se
 
 See the project's specification (F04, F05, F15; NFR01–05 and NFR08), test plan (TC-005, TC-020–025), and message-broker communication diagram.
 
+## End-to-end workflow
+
+To run the full single-importer pipeline (PCAP → Kafka → analysis → PostgreSQL → API → frontend) and its smoke test, see [docs/E2E_INTEGRATION.md](docs/E2E_INTEGRATION.md).
+
 ## Developer Documentation
 
 - [Kafka Integration Guide](docs/kafka-integration.md)

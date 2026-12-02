@@ -40,14 +40,17 @@ class AlertCrafterLogic:
                     return
         alertData:AlertData = AlertData()
         alertData.type = AlertTypes(alertType.value - alertType.value%10).name
-        alertData.method = method
+        # Integration boundary (DetectionEvent v1, contracts/kafka/detection-event.v1.schema.json):
+        # method is the upper-case enum RULE | STATISTICAL | ML, and timestamp /
+        # window_start are RFC 3339 UTC strings ("...Z"). Values are unchanged.
+        alertData.method = method.upper()
         alertData.rule_id = alertType.name
         alertData.severity = severity
         alertData.confidence = confidence
         alertData.src_ip = flow.src_ip
         alertData.dst_ip = flow.dst_ip
-        alertData.timestamp = str(datetime.now().isoformat())
-        alertData.window_start = str(TimeUtils.add(TimeUtils.parse(flow.start_time),-Config.TimeWindows[windowType],0))
+        alertData.timestamp = TimeUtils.to_string(datetime.now(timezone.utc))
+        alertData.window_start = TimeUtils.to_string(TimeUtils.add(TimeUtils.parse(flow.start_time),-Config.TimeWindows[windowType],0))
         alertData.duration_seconds = Config.TimeWindows[windowType]
         if(alertType == AlertTypes.PORT_SCAN):
             alertData.features.append(DetectionFeature("Ports Scanned", featureParam))

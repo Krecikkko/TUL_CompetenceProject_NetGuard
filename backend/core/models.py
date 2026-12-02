@@ -91,12 +91,14 @@ class Detection(models.Model):
     # core fields
     id = models.BigAutoField(primary_key=True)
 
-    method = models.CharField(max_length=10)
-    rule_id = models.CharField(max_length=20)
+    # Widths follow DetectionEvent v1: method enum (longest STATISTICAL),
+    # rule_id maxLength 128, type enum (longest ABNORMAL_CONNECTION_PATTERN).
+    method = models.CharField(max_length=16)
+    rule_id = models.CharField(max_length=128)
 
     detected_at_us = models.DateTimeField()
 
-    type = models.CharField(max_length=25)
+    type = models.CharField(max_length=32)
     severity = models.CharField(
         max_length=8,
         choices=Severity.choices,
