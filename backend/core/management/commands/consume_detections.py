@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from django.core.management.base import BaseCommand
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError, close_old_connections, transaction
 from django.conf import settings
 from django.db.models import F, ExpressionWrapper, DateTimeField
 
@@ -156,8 +156,15 @@ class Command(BaseCommand):
             except DatabaseError:
                 logger.exception(
                     "Database error while processing Kafka batch. "
-                    "Offsets will not be committed."
+                    "Offsets will not be committed; the batch will be retried."
                 )
+                # poll() has already advanced the fetch position, so rewind to
+                # the start of the failed batch; otherwise the next successful
+                # commit would skip (lose) these records.
+                for partition, partition_records in records.items():
+                    consumer.seek(partition, partition_records[0].offset)
+
+                close_old_connections()
                 time.sleep(2)
 
             except KafkaError:
@@ -168,21 +175,12 @@ class Command(BaseCommand):
         if not isinstance(event, dict):
             raise ValueError("Kafka event must be a JSON object")
 
-        # self.validator.validate(event)
+        self.validator.validate(event)
 
-        # detected_at = datetime.fromisoformat(
-        #     event["timestamp"]
-        # )
-
-        # jeden to timestamp a 2. to iso bruh
-
-        detected_at = datetime.fromtimestamp(
-            float(event["timestamp"])
-        )
-
-        window_start = datetime.fromisoformat(
-            event["window_start"]
-        )
+        # DetectionEvent v1: timestamp and window_start are RFC 3339
+        # date-time strings and must carry a UTC offset.
+        detected_at = self.parse_datetime(event["timestamp"], "timestamp")
+        window_start = self.parse_datetime(event["window_start"], "window_start")
 
         duration = timedelta(
             seconds=event["duration_seconds"]
@@ -205,6 +203,15 @@ class Command(BaseCommand):
             "window_start": window_start,
             "duration": duration,
         }
+
+    @staticmethod
+    def parse_datetime(value, field):
+        parsed = datetime.fromisoformat(value)
+
+        if parsed.tzinfo is None:
+            raise ValueError(f"{field} must include a timezone offset: {value!r}")
+
+        return parsed
 
     def save_batch(self, batch):
         with transaction.atomic():

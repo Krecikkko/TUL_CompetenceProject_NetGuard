@@ -80,7 +80,7 @@ class TestAlertGeneration(TestCase):
 
     def _assert_alert(self, alert, flow, window, method, rule_id, alert_type,
                       feature_name, feature_value, severity, confidence):
-        self.assertEqual(alert.method, method)
+        self.assertEqual(alert.method, method.upper())
         self.assertEqual(alert.rule_id, rule_id)
         self.assertEqual(alert.type, alert_type)
         self.assertEqual(alert.severity, severity)
@@ -89,7 +89,7 @@ class TestAlertGeneration(TestCase):
         self.assertEqual(alert.dst_ip, flow.dst_ip)
         self.assertEqual(alert.duration_seconds, window)
         expected_start = TimeUtils.add(TimeUtils.parse(flow.start_time), -window, 0)
-        self.assertEqual(alert.window_start, str(expected_start))
+        self.assertEqual(alert.window_start, TimeUtils.to_string(expected_start))
         self.assertTrue(alert.timestamp)
         self.assertEqual(len(alert.features), 1)
         self.assertEqual(alert.features[0].name, feature_name)

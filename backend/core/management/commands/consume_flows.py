@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from django.core.management.base import BaseCommand
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError, close_old_connections, transaction
 from django.conf import settings
 
 from kafka import KafkaConsumer
@@ -150,8 +150,15 @@ class Command(BaseCommand):
             except DatabaseError:
                 logger.exception(
                     "Database error while processing Kafka batch. "
-                    "Offsets will not be committed."
+                    "Offsets will not be committed; the batch will be retried."
                 )
+                # poll() has already advanced the fetch position, so rewind to
+                # the start of the failed batch; otherwise the next successful
+                # commit would skip (lose) these records.
+                for partition, partition_records in records.items():
+                    consumer.seek(partition, partition_records[0].offset)
+
+                close_old_connections()
                 time.sleep(2)
 
             except KafkaError:
