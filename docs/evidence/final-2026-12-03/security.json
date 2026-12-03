@@ -1,0 +1,219 @@
+[
+ {
+  "id": "TC-027",
+  "requirements": [
+   "NFR06"
+  ],
+  "title": "Authentication",
+  "expected": "Unauthenticated or invalidly authenticated protected API calls are rejected",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": false,
+    "text": "no credentials: {'/flows/': 200, '/windows/': 200, '/detections/': 200} (expected 401/403)"
+   },
+   {
+    "ok": false,
+    "text": "invalid bearer token: {'/flows/': 200, '/windows/': 200, '/detections/': 200} (expected 401/403)"
+   },
+   {
+    "ok": false,
+    "text": "invalid basic credentials: {'/flows/': 200, '/windows/': 200, '/detections/': 200} (expected 401/403)"
+   }
+  ],
+  "notes": [
+   "no authentication classes are configured (backend/config/settings.py) and no view requires a login"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:59:57+00:00",
+  "duration_s": 0.1
+ },
+ {
+  "id": "TC-028",
+  "requirements": [
+   "NFR06"
+  ],
+  "title": "Authorization",
+  "expected": "A non-admin token cannot perform administrative operations",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": false,
+    "text": "administrative API operations with role-based authorization exist (0 permission checks in the backend)"
+   }
+  ],
+  "notes": [
+   "the API is read-only: {'POST': 403, 'PUT': 403, 'DELETE': 403}; it offers no administrative operation (configuration, import, deletion)",
+   "Django admin (port 8000, not proxied by the frontend): a non-staff account is refused; anonymous users are redirected to the login page"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:59:57+00:00",
+  "duration_s": 1.4
+ },
+ {
+  "id": "TC-029",
+  "requirements": [
+   "NFR06"
+  ],
+  "title": "Validation / API abuse",
+  "expected": "Malformed and oversized requests validated; rate/abuse protections tested",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": true,
+    "text": "invalid timestamp: 400 (expected 400/404 without internals)"
+   },
+   {
+    "ok": false,
+    "text": "invalid source address: 500, response exposes debug details (expected 400/404 without internals)"
+   },
+   {
+    "ok": false,
+    "text": "unknown severity: 200 (expected 400/404 without internals)"
+   },
+   {
+    "ok": false,
+    "text": "NUL character: 500, response exposes debug details (expected 400/404 without internals)"
+   },
+   {
+    "ok": true,
+    "text": "id out of range: 404 (expected 400/404 without internals)"
+   },
+   {
+    "ok": true,
+    "text": "non-numeric id: 404 (expected 400/404 without internals)"
+   },
+   {
+    "ok": true,
+    "text": "3 MB request body: 413"
+   },
+   {
+    "ok": true,
+    "text": "20 kB query string: 414"
+   },
+   {
+    "ok": false,
+    "text": "300 requests in 0.4 s: status codes [200] (expected throttling, 429)"
+   },
+   {
+    "ok": true,
+    "text": "no .env file tracked, and the configured secrets appear neither in the repository nor in container logs"
+   },
+   {
+    "ok": true,
+    "text": "published ports are bound to localhost only: ['127.0.0.1:28000', '127.0.0.1:23000', '127.0.0.1:29094']; PostgreSQL is not published"
+   }
+  ],
+  "notes": [
+   "one unauthenticated GET /flows/ returns the complete table (0 rows, 0.0 MB): an amplification risk without pagination"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:59:58+00:00",
+  "duration_s": 1.2
+ },
+ {
+  "id": "TC-031",
+  "requirements": [
+   "NFR08"
+  ],
+  "title": "Operational logs",
+  "expected": "Trace and errors correlated across modules; relevant admin/error events logged",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": true,
+    "text": "importer logs start, finish and ingestion id"
+   },
+   {
+    "ok": true,
+    "text": "importer reports every rejected record with a reason code (8)"
+   },
+   {
+    "ok": true,
+    "text": "flow consumer logs persisted batches"
+   },
+   {
+    "ok": true,
+    "text": "analysis logs the dataset it works on"
+   },
+   {
+    "ok": true,
+    "text": "detection consumer logs each stored detection"
+   },
+   {
+    "ok": false,
+    "text": "analysis logs the creation of a detection"
+   },
+   {
+    "ok": false,
+    "text": "backend consumer logs carry the dataset or ingestion id, so a flow can be followed across modules"
+   },
+   {
+    "ok": true,
+    "text": "flow consumer reports an invalid message with topic, partition and offset"
+   },
+   {
+    "ok": true,
+    "text": "a database outage is logged by the flow consumer"
+   },
+   {
+    "ok": true,
+    "text": "flows received during the outage are stored afterwards: 9 of 9"
+   },
+   {
+    "ok": true,
+    "text": "start-up events are logged"
+   }
+  ],
+  "notes": [],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:59:59+00:00",
+  "duration_s": 46.2
+ },
+ {
+  "id": "TC-032",
+  "requirements": [
+   "NFR09"
+  ],
+  "title": "No production dependency",
+  "expected": "All scenarios run in an isolated environment without real-network access",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "containers have no route to external networks"
+   },
+   {
+    "ok": true,
+    "text": "port-scan: import exit 0, 4644 flows delivered, +4644 flows and +220 detections stored"
+   },
+   {
+    "ok": true,
+    "text": "dos-http-flood: import exit 0, 15491 flows delivered, +15491 flows and +219 detections stored"
+   },
+   {
+    "ok": true,
+    "text": "brute-force: import exit 0, 3997 flows delivered, +3997 flows and +61 detections stored"
+   },
+   {
+    "ok": true,
+    "text": "abnormal-surge: import exit 0, 14267 flows delivered, +14267 flows and +455 detections stored"
+   },
+   {
+    "ok": true,
+    "text": "API answers through the frontend on the isolated network"
+   }
+  ],
+  "notes": [
+   "external access is needed only to build images and download public sample captures"
+  ],
+  "error": null,
+  "commit": "6481ee1af45bd3da3b7ed4aa6519a3e82c2bba33",
+  "started": "2026-12-03T23:12:58+00:00",
+  "duration_s": 95.0
+ }
+]

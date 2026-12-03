@@ -37,7 +37,8 @@ Latency is the time from sending a flow to Kafka until the detection exists. Eac
 one known flow causes its detection.
 
 **Why detections pile up:** for each detection the consumer searches the flow table, which has no suitable index ([#34](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/34)). With a
-test-only index the rate rose from 23 to 378 per second. About 400 detections per second are mostly false alarms ([#27](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/27)).
+test-only index the rate rose from 23 to 378 per second. The load contains only 8 port scans per
+second, so most of the 400 detections per second are false alarms ([#27](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/27)).
 
 ### Resources in run 1
 
@@ -78,7 +79,7 @@ The real importer reads 1.5 million flows (5 minutes of traffic at 5,000 flows/s
 | First flow in Kafka after | 57.9 s | 59.9 s |
 | All flows analysed after | 547.2 s | 568.7 s |
 | All flows stored after | 651.3 s | 1951.4 s |
-| **p95 from import start to detection** | **516.885 s** | 536.518 s |
+| **p95 from import start to detection** | **517 s** | 537 s |
 | Importer memory, highest | 1554 MiB | 1537 MiB |
 
 The importer reads and sorts the complete file before it sends the first flow ([#36](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/36)). The requirement does not define

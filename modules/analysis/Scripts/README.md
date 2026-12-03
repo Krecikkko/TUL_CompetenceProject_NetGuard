@@ -169,7 +169,7 @@ The `kafka` service should be `healthy`, and `kafka-init` should show `Exited (0
 > Want to browse messages in your browser? Start the Kafka UI panel:
 > `docker compose --profile tools up -d kafka-ui` and open <http://localhost:8085>.
 
-See the main [README](../../README.md) for more about the full platform (backend, database, etc.).
+See the main [README](../../../README.md) for more about the full platform (backend, database, etc.).
 
 ---
 
@@ -189,7 +189,7 @@ NetGuard Detection Engine started...
 
 From now on the module waits for flows on the `flows.normalized` topic. When a flow is classified as suspicious, an alert is published to `detections.created` (you can see it in Kafka UI).
 
-> It's normal for nothing else to appear in the terminal — the module is just listening. Flows come from other modules (e.g. `pcap-importer`), or you can send test messages yourself, e.g. with the scripts in [`examples/kafka`](../../examples/kafka).
+> It's normal for nothing else to appear in the terminal — the module is just listening. Flows come from other modules (e.g. `pcap-importer`), or you can send test messages yourself, e.g. with the scripts in [`examples/kafka`](../../../examples/kafka).
 
 ---
 

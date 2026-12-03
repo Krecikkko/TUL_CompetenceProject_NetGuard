@@ -1,0 +1,145 @@
+[
+ {
+  "id": "EXP-01",
+  "requirements": [
+   "NFR04"
+  ],
+  "title": "Poison message: extreme duration (ANALYSIS-006)",
+  "expected": "One contract-valid extreme flow does not end detection",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": false,
+    "text": "the analysis process survives the flow (restarts 0 -> 1)"
+   },
+   {
+    "ok": false,
+    "text": "no OverflowError in the analysis log"
+   },
+   {
+    "ok": true,
+    "text": "a port scan published afterwards on the same partition is detected (1 detections); analysis running: True"
+   }
+  ],
+  "notes": [],
+  "error": null,
+  "commit": "391174897285d7728cab9632afd9d93e1dbae70e",
+  "started": "2026-12-03T22:45:59+00:00",
+  "duration_s": 46.5
+ },
+ {
+  "id": "EXP-02",
+  "requirements": [
+   "NFR04"
+  ],
+  "title": "Poison message: not JSON",
+  "expected": "One undecodable message does not stop the consumers",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": true,
+    "text": "analysis: running True, restarts 1 -> 1, lag after 60 s 0"
+   },
+   {
+    "ok": false,
+    "text": "backend-flow-consumer: running True, restarts 0 -> 9, lag after 60 s 13"
+   }
+  ],
+  "notes": [],
+  "error": null,
+  "commit": "391174897285d7728cab9632afd9d93e1dbae70e",
+  "started": "2026-12-03T22:46:46+00:00",
+  "duration_s": 61.1
+ },
+ {
+  "id": "TC-024",
+  "requirements": [
+   "NFR04"
+  ],
+  "title": "Single-instance failure",
+  "expected": "Restart/kill one processing instance; the full platform continues processing",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "importer A killed during preparation (exit 137, 0 of 148302 flows published): importer B completed 148302 of 148302"
+   },
+   {
+    "ok": true,
+    "text": "every published flow was stored exactly once: 148302 = 0 + 148302"
+   },
+   {
+    "ok": true,
+    "text": "importer A killed during publication (exit 137, 11035 of 148302 flows published): importer B completed 148302 of 148302"
+   },
+   {
+    "ok": true,
+    "text": "every published flow was stored exactly once: 159337 = 11035 + 148302"
+   },
+   {
+    "ok": true,
+    "text": "analysis crashed under load: running again True (restarts 1), detection working at the end of the load True, all consumers caught up True, longest detection delay 46.7 s"
+   },
+   {
+    "ok": true,
+    "text": "analysis crash: API stayed available"
+   },
+   {
+    "ok": true,
+    "text": "backend-flow-consumer crashed under load: running again True (restarts 1), detection working at the end of the load True, all consumers caught up True, longest detection delay 0.1 s"
+   },
+   {
+    "ok": true,
+    "text": "backend-flow-consumer crash: API stayed available"
+   }
+  ],
+  "notes": [
+   "re-running the killed import publishes everything again: 148302 flows, of which 11035 are now stored twice (no resume, no de-duplication)",
+   "an importer killed during preparation has published nothing: the whole input is read and sorted first",
+   "analysis crash reconciliation: 69996 flows accepted, 69996 stored; 0 of 552 probes lost their detection, 0 detected twice",
+   "backend-flow-consumer crash reconciliation: 69994 flows accepted, 69994 stored; 0 of 552 probes lost their detection, 0 detected twice"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T22:03:59+00:00",
+  "duration_s": 463.5
+ },
+ {
+  "id": "TC-025",
+  "requirements": [
+   "NFR04"
+  ],
+  "title": "Delayed / duplicate events",
+  "expected": "Lateness, duplicate and replay behaviour evaluated; replay must not silently corrupt final alerts",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": false,
+    "text": "duplicated messages do not change the alerts: 4 events -> 0 alerts, the same 4 events delivered twice -> 2 alerts [{'name': 'Failed connections amount', 'value': 6}]"
+   },
+   {
+    "ok": false,
+    "text": "duplicated messages are stored once: 8 rows for 4 distinct events"
+   },
+   {
+    "ok": false,
+    "text": "delayed events give the same alerts: {'in order': [(1, 'LOW')], 'second half delayed': []}"
+   },
+   {
+    "ok": true,
+    "text": "same data under a new dataset id: identical alerts (220 and 220)"
+   },
+   {
+    "ok": false,
+    "text": "re-import with the same dataset id gives identical alerts: 220 first, 69 second, 267 differ (issue #12)"
+   }
+  ],
+  "notes": [
+   "semantics for late, duplicate and replayed messages were never agreed (Test Plan appendix B); the criterion used is section 8.4: replay must not silently corrupt alerts"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T22:11:43+00:00",
+  "duration_s": 65.7
+ }
+]
