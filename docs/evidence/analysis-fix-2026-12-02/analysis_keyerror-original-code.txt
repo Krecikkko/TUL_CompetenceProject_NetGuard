@@ -1,0 +1,14 @@
+nfr03-a consumption order: 24011 flows, KeyErrors=0
+nfr03-a sorted by start_time: 24011 flows, KeyErrors=0
+--- first KeyError (nfr03-b consumption order, flow #10559): {"start_time": "2013-02-26T22:06:22.147969Z", "duration_ms": 0.0, "src_ip": "172.16.133.14", "src_port": 62973, "dst_ip": "157.56.238.6", "dst_port": 443, "protocol": "TCP", "packets": 1, "bytes": 40, "tcp_flags": 16}
+Traceback (most recent call last):
+  File "/s/nfr03-analysis-keyerror.py", line 38, in run
+    fp.ClassifyFlow(WebRecordData(**e))
+  File "/app/FlowHandler.py", line 61, in ClassifyFlow
+    flowIpProfile = self.flowData.IPRegistry[flow.src_ip]
+                   ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+KeyError: '172.16.133.14'
+nfr03-b consumption order: 23069 flows, KeyErrors=1
+   flow #10559 start=2013-02-26T22:06:22.147969Z src=172.16.133.14 tcp_flags=16 itself_out_of_order=False (latest start seen before: 2013-02-26T22:06:21.944739Z)
+nfr03-b sorted by start_time: 23069 flows, KeyErrors=0
+all datasets sorted by start_time: 47080 flows, KeyErrors=0

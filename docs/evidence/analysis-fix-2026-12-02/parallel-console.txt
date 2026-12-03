@@ -1,0 +1,123 @@
+evidence directory: <scratch>/ev-fix
+
+== 0. Stack state
+  PASS  analysis running
+  PASS  backend running
+  PASS  backend-flow-consumer running
+  PASS  backend-detection-consumer running
+  PASS  frontend running
+  PASS  kafka running
+  PASS  postgres running
+  analysis container: 2026-12-02T22:06:36.965307648Z restarts=0
+
+== Baseline
+  flows.normalized offsets:   0=7982 1=8648 2=7340 3=10021 4=6779 5=8312
+  detections.created offsets: 0=7221 1=7022 2=8425
+  db flows=49082 detections=22668  (t0=2026-12-02T22:08:09Z)
+  lag netguard-analysis = 0
+  lag netguard-flow-consumer = 0
+  lag netguard-detection-consumer = 0
+
+== 1. Start two importer instances concurrently
+  launched A (pid 54121) and B (pid 54122) at 22:08:15.331
+    utc           A_running  B_running  A_cpu    B_cpu    flows_topic_total
+    22:08:15.338                                          
+    -                                                     
+    -             -          -          49082             
+    22:08:17.825  true       true       99.53%   99.76%   49568
+    22:08:21.390  true       true       100.40%  100.20%  59100
+    22:08:25.735  true       true       102.24%  101.07%  66960
+    22:08:31.175  true       true       101.59%  101.01%  76455
+    22:08:36.482  true       true       105.98%  105.70%  94391
+    22:08:43.321  true       false      -        -        96162
+
+== 2. Importer reports
+  PASS  nfr03-importer-a: exit=0 status=COMPLETED_WITH_REJECTIONS dataset_id=nfr03-a packets=395808 flows=24011 kafka=24011/24011 started=2026-12-02T22:08:17.319830Z completed=2026-12-02T22:08:44.301349Z (27.0s)
+  PASS  nfr03-importer-b: exit=0 status=COMPLETED_WITH_REJECTIONS dataset_id=nfr03-b packets=395807 flows=23069 kafka=23069/23069 started=2026-12-02T22:08:17.309958Z completed=2026-12-02T22:08:42.966767Z (25.7s)
+  PASS  processing intervals overlap for 25.6s (union 27.0s; A 27.0s, B 25.7s)
+
+== 3. Kafka flows.normalized
+  PASS  flows.normalized grew by 47080 = A 24011 + B 23069
+  end offsets: 0=15964 1=17296 2=14672 3=18048 4=13558 5=16624
+<string>:18: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+  messages per dataset (Kafka header netguard-dataset-id): {'nfr03-b': 23069, 'nfr03-a': 24011}
+  invalid FlowEvent v1 messages: 0
+  nfr03-a: flow start_time range 2013-02-26T22:02:35.953172Z .. 2013-02-26T22:04:55.317138Z
+  nfr03-b: flow start_time range 2013-02-26T22:04:55.317601Z .. 2013-02-26T22:07:35.944865Z
+  nfr03-a: producer CreateTime 22:08:21.102000 .. 22:08:44.284000
+  nfr03-b: producer CreateTime 22:08:20.621000 .. 22:08:42.946000
+  partition 0: 7982 msgs, A=4115 B=3867, dataset switches in offset order=853
+  partition 1: 8648 msgs, A=4277 B=4371, dataset switches in offset order=863
+  partition 2: 7332 msgs, A=3634 B=3698, dataset switches in offset order=761
+  partition 3: 8027 msgs, A=4349 B=3678, dataset switches in offset order=789
+  partition 4: 6779 msgs, A=3364 B=3415, dataset switches in offset order=737
+  partition 5: 8312 msgs, A=4272 B=4040, dataset switches in offset order=869
+  PASS  all new flows.normalized messages validate against flow-event.v1
+  PASS  Kafka holds exactly A=24011 and B=23069 messages (by dataset header)
+
+== 4. Backend flow consumer persistence
+  PASS  core_networkflow +47080 rows (= A+B delivered)
+  PASS  rows in nfr03-a time range [2013-02-26T22:02:35.953172Z .. 2013-02-26T22:04:55.317138Z]: 48022 (>= 24011 delivered)
+  PASS  rows in nfr03-b time range [2013-02-26T22:04:55.317601Z .. 2013-02-26T22:07:35.944865Z]: 46138 (>= 23069 delivered)
+  flow-consumer lag = 0
+  PASS  flow consumer: no invalid-message/database errors since t0
+
+== 5. Analysis consumes both datasets and publishes detections
+  PASS  netguard-analysis lag on flows.normalized = 0
+  PASS  analysis container same instance, no restart (2026-12-02T22:06:36.965307648Z restarts=0 running=true)
+  PASS  analysis: no errors logged since t0
+  PASS  detections.created grew by 27269
+  PASS  all 27269 detections validate against detection-event.v1
+  detections by triggering dataset (flow time = window_start + duration), rule, method, window:
+    ('nfr03-a', 'Abnormal_Connection_Big_Payloads', 'RULE', 1): 4454
+    ('nfr03-a', 'Abnormal_Connection_Big_Payloads', 'STATISTICAL', 1): 23
+    ('nfr03-a', 'Abnormal_Connection_Heavy_Traffic', 'RULE', 1): 4736
+    ('nfr03-a', 'Abnormal_Connection_Heavy_Traffic', 'STATISTICAL', 1): 15
+    ('nfr03-a', 'Abnormal_Connection_Heavy_Traffic', 'STATISTICAL', 10): 3
+    ('nfr03-a', 'DoS_Hulk', 'STATISTICAL', 1): 1190
+    ('nfr03-a', 'DoS_Hulk', 'STATISTICAL', 10): 168
+    ('nfr03-a', 'DoS_Hulk', 'STATISTICAL', 60): 51
+    ('nfr03-a', 'DoS_Slowloris', 'RULE', 1): 260
+    ('nfr03-a', 'DoS_Slowloris', 'RULE', 10): 8
+    ('nfr03-a', 'DoS_Slowloris', 'RULE', 60): 2
+    ('nfr03-a', 'DoS_Slowloris', 'STATISTICAL', 1): 1062
+    ('nfr03-a', 'DoS_Slowloris', 'STATISTICAL', 10): 169
+    ('nfr03-a', 'DoS_Slowloris', 'STATISTICAL', 60): 44
+    ('nfr03-a', 'PORT_SCAN', 'RULE', 1): 805
+    ('nfr03-a', 'PORT_SCAN', 'RULE', 10): 210
+    ('nfr03-a', 'PORT_SCAN', 'RULE', 60): 39
+    ('nfr03-a', 'PORT_SCAN', 'STATISTICAL', 1): 604
+    ('nfr03-a', 'PORT_SCAN', 'STATISTICAL', 10): 130
+    ('nfr03-a', 'PORT_SCAN', 'STATISTICAL', 60): 30
+    ('nfr03-b', 'Abnormal_Connection_Big_Payloads', 'RULE', 1): 4215
+    ('nfr03-b', 'Abnormal_Connection_Heavy_Traffic', 'RULE', 1): 4412
+    ('nfr03-b', 'Abnormal_Connection_Heavy_Traffic', 'STATISTICAL', 1): 23
+    ('nfr03-b', 'Abnormal_Connection_Heavy_Traffic', 'STATISTICAL', 10): 3
+    ('nfr03-b', 'DoS_Hulk', 'STATISTICAL', 1): 1364
+    ('nfr03-b', 'DoS_Hulk', 'STATISTICAL', 10): 163
+    ('nfr03-b', 'DoS_Hulk', 'STATISTICAL', 60): 60
+    ('nfr03-b', 'DoS_Slowloris', 'RULE', 1): 198
+    ('nfr03-b', 'DoS_Slowloris', 'RULE', 10): 1
+    ('nfr03-b', 'DoS_Slowloris', 'STATISTICAL', 1): 1051
+    ('nfr03-b', 'DoS_Slowloris', 'STATISTICAL', 10): 142
+    ('nfr03-b', 'DoS_Slowloris', 'STATISTICAL', 60): 45
+    ('nfr03-b', 'PORT_SCAN', 'RULE', 1): 560
+    ('nfr03-b', 'PORT_SCAN', 'RULE', 10): 121
+    ('nfr03-b', 'PORT_SCAN', 'RULE', 60): 22
+    ('nfr03-b', 'PORT_SCAN', 'STATISTICAL', 1): 707
+    ('nfr03-b', 'PORT_SCAN', 'STATISTICAL', 10): 137
+    ('nfr03-b', 'PORT_SCAN', 'STATISTICAL', 60): 42
+
+== 6. Backend detection consumer persistence
+  PASS  core_detection +27269 rows (= Kafka messages)
+  PASS  detection consumer: no errors since t0
+
+== 7. REST API (through frontend nginx)
+  PASS  /api/flows/ count 96162 == db
+  PASS  /api/detections/ count 49937 == db
+
+== 8. Frontend rendering (headless Chrome)
+  PASS  /flows shows 'Flow count: 96162'
+  PASS  /detections shows 'Server count: 49937'
+
+== RESULT: PASSED

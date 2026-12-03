@@ -1,0 +1,2 @@
+docker compose --profile importer run --rm --no-deps --name nfr03-importer-a -v ./data/nfr03:/data/nfr03-nfr03-importer-a:ro pcap-importer --log-format json pcap /data/nfr03-nfr03-importer-a/bigFlows-part1.pcap --dataset-id nfr03-a --json
+docker compose --profile importer run --rm --no-deps --name nfr03-importer-b -v ./data/nfr03:/data/nfr03-nfr03-importer-b:ro pcap-importer --log-format json pcap /data/nfr03-nfr03-importer-b/bigFlows-part2.pcap --dataset-id nfr03-b --json

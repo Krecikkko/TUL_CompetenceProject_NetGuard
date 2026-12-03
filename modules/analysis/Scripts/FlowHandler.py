@@ -35,6 +35,8 @@ class FlowProcessor:
         self.markToCheck = MarkToCheck()
         markToCheck = self.markToCheck
         self.UpdateDetection(flow,1,0) #processing incoming flow
+        # the flow was appended to every window queue: one profile reference per queue entry
+        self.flowData.IPRegistry[self.ProfileIp(flow)].ActiveFlowRefs += len(self.flowData.flowQueues)
         for i in range(0, 3): #process flow leaving detection window
             windowTime = currentFlowTime
             windowTime = TimeUtils.add(windowTime,0,flow.duration_ms)
@@ -48,11 +50,11 @@ class FlowProcessor:
                     self.flowData.flowQueues[i].popleft()
                     self.flowData.flowPatternData.AvgPacketAmount[i]-= 1
                     self.flowData.shouldSendPatternAlerts[i] = True
-                    if(i == 2): #check if the biggest window has no data, it means we can remove record to save memory for long term usability
-                        if(checkedFlow.src_ip != Config.serviceIp):
-                            self.CheckToClearRecord(checkedFlow.src_ip)
-                        else:
-                            self.CheckToClearRecord(checkedFlow.dst_ip)
+                    # release the queue entry's profile reference; the record is removed to save
+                    # memory only once no flow in any window still uses it
+                    profileIp = self.ProfileIp(checkedFlow)
+                    self.flowData.IPRegistry[profileIp].ActiveFlowRefs -= 1
+                    self.CheckToClearRecord(profileIp)
                 else:
                     break
         
@@ -256,8 +258,16 @@ class FlowProcessor:
                 flowDetectionData.AccesedPortsAmount[table] = portCount
                 self.flowData.flowPatternData.PortStats[table].Low(flowDetectionData.AccesedPortsAmount[table])
 
+    def ProfileIp(self, flow:WebRecordData) -> str:
+        # key of the IPRegistry profile a flow is accounted to (same rule as UpdateDetection)
+        return flow.src_ip if flow.src_ip != Config.serviceIp else flow.dst_ip
+
     def CheckToClearRecord(self,ipAdress:str):
         detectionData:FlowDetectionData = self.flowData.IPRegistry[ipAdress]
+        # the counters below can all be 0 while flows still need the profile (e.g. ACK-only
+        # flows), so a profile referenced by any flow in any window is never removed
+        if detectionData.ActiveFlowRefs > 0:
+            return
         #if every data entry is empty, we can get rid of the record
         if (detectionData.AccesedPortsAmount[2] <= 0):
             if(detectionData.OpenConnection[2]<=0):

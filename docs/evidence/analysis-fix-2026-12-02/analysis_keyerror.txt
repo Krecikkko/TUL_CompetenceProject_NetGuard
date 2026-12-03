@@ -1,0 +1,5 @@
+nfr03-a consumption order: 24011 flows, KeyErrors=0
+nfr03-a sorted by start_time: 24011 flows, KeyErrors=0
+nfr03-b consumption order: 23069 flows, KeyErrors=0
+nfr03-b sorted by start_time: 23069 flows, KeyErrors=0
+all datasets sorted by start_time: 47080 flows, KeyErrors=0

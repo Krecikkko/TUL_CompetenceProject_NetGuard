@@ -1,6 +1,7 @@
 from confluent_kafka import Consumer
 import Decoder
 from WebData import *
+from DatasetRouter import DatasetIdFromHeaders
 
 
 class FlowReceiver:
@@ -20,6 +21,11 @@ class FlowReceiver:
         self.consumer.subscribe([topic])
 
     def receive(self, timeout=1.0) -> WebRecordData | None:
+        received = self.receive_with_dataset(timeout)
+        return None if received is None else received[1]
+
+    def receive_with_dataset(self, timeout=1.0) -> tuple[str | None, WebRecordData] | None:
+        """(dataset id from header netguard-dataset-id or None, flow), or None if nothing usable."""
 
         msg = self.consumer.poll(timeout)
 
@@ -36,7 +42,7 @@ class FlowReceiver:
             # Commit only after successful decoding
             self.consumer.commit(message=msg)
 
-            return flow
+            return DatasetIdFromHeaders(msg.headers()), flow
 
         except Exception as e:
             print(f"Message processing error: {e}")

@@ -1,0 +1,5 @@
+One importer run, files only (no Kafka): bigFlows-part1.pcap, --dataset-id nfr03-a --no-kafka; flows.jsonl = publication order
+flows: 24011 earlier than predecessor: 3980
+publication order:      14379
+partition by partition: 4136
+sorted by start_time:   543

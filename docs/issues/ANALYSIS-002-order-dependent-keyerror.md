@@ -7,7 +7,7 @@
 | Found by | NFR03 integration test, offline replay of real Kafka data, 2026-12-02 ([docs/NFR03.md](../NFR03.md)) |
 | Type | robustness defect in internal state handling. It **does not depend on concurrent importers**: it reproduces with a single dataset. |
 | Severity | High if triggered live: an unhandled exception ends the service's main loop, and the service has no restart policy |
-| Status | Open. Reported only; the integration team has not changed the module. Not observed in either live NFR03 run. |
+| Status | **Fixed and verified, pending merge** on branch `fix/analysis-state-and-ordering` (GitHub issue #10 stays open until merged). See [Resolution](#resolution-2026-12-02). The sections up to *Evidence* describe the defect as found and are kept unchanged. |
 
 ## Summary
 
@@ -91,3 +91,56 @@ and a single dataset.
 Observability note: `main.py` reports Kafka and processing errors with `print()` to stdout,
 and the image does not set `PYTHONUNBUFFERED`. As a result `docker compose logs analysis` was
 empty during the runs. Tracebacks go to stderr and would still be visible.
+
+## Resolution (2026-12-02)
+
+### Confirmed root cause
+
+The registry profile's lifetime was decided only from four 60 s counters (`AccesedPortsAmount`,
+`OpenConnection`, `ClosedConnection`, `PSHAmount`). ACK-only TCP flows change none of them, so
+`CheckToClearRecord` deleted profiles that flows in the window queues still used, including
+the profile of the flow being processed. The input order only decides whether another flow of
+the same host keeps a counter non-zero at that moment. The defect itself is not an ordering
+defect: the three recorded flows of `172.16.133.14` up to the failing one (already sorted by
+`start_time`) raise the `KeyError` on their own, and so do two ACK-only flows 61 s apart.
+
+### Correction
+
+A reference count per profile (`FlowDetectionData.ActiveFlowRefs`):
+
+- `ClassifyFlow` adds one reference per window queue the incoming flow is appended to (3).
+- Every eviction from any window queue releases one reference of the evicted flow's profile.
+- `CheckToClearRecord` keeps a profile while `ActiveFlowRefs > 0`. Otherwise it applies the
+  existing counter checks. It is now called on eviction from any window, not only the 60 s
+  one, so a profile is released as soon as its last flow leaves the windows (with unordered
+  input that is not always the 60 s queue).
+- The profile key follows the existing service-IP rule (`ProfileIp`: `src_ip`, or `dst_ip` when
+  `src_ip == Config.serviceIp`).
+
+Detection calculations, thresholds, windows and classification are unchanged. No exception
+is suppressed.
+
+Files: `modules/analysis/Scripts/FlowDetectionParams.py` (`ActiveFlowRefs`) and
+`modules/analysis/Scripts/FlowHandler.py` (`ClassifyFlow`, new `ProfileIp`,
+`CheckToClearRecord`).
+
+### Verification
+
+| Check | Original code | Fixed code |
+|---|---|---|
+| `nfr03-analysis-keyerror.py`, NFR03 run data (21:40) | B consumption order: 1 KeyError | 0 in all 5 runs |
+| `nfr03-analysis-keyerror.py`, re-run data (22:08) | B consumption order: 1 KeyError (same flow #10559) | 0 in all 5 runs |
+| full data, all orders, invariants (no exception, refs = queue entries, no negative counter, no stale profile) | n/a | OK for 117,240 replayed flows |
+| detections, each dataset alone, consumption and sorted order | — | identical alert sequences to the original code; only the exception disappears |
+| `Tests/ProfileLifecycleTests.py` (7 tests, including the recorded input in sorted, consumption and late order) | scenarios raise KeyError | pass |
+
+Evidence: [docs/evidence/analysis-fix-2026-12-02/](../evidence/analysis-fix-2026-12-02/).
+
+### Not changed (remaining)
+
+Only the profile lifecycle is corrected. Detection results still depend on the order of flows
+within a dataset (ANALYSIS-003).
+
+`main.py` still has no handler for unexpected exceptions, and the `analysis` service still has
+no `restart:` policy. The cause of this KeyError is removed, but any other unexpected exception
+would still stop the service.

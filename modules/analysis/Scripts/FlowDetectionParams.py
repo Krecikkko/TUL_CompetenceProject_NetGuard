@@ -15,6 +15,9 @@ class FlowDetectionData:
     OpenConnection: list[int] = field(default_factory=lambda: [0,0,0])
     ClosedConnection: list[int] = field(default_factory=lambda: [0,0,0])
     PSHAmount: list[int] = field(default_factory=lambda: [0,0,0])
+    # Number of window-queue entries (summed over all windows) whose flow is accounted to this
+    # profile. The profile must not be removed while this is > 0 (ANALYSIS-002).
+    ActiveFlowRefs: int = 0
 
 @dataclass
 class FlowPatternData:

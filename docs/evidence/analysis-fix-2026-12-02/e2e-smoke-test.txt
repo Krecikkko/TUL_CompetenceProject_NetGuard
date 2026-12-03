@@ -1,0 +1,54 @@
+
+== 0. Stack up (docker compose up -d --build)
+  PASS  analysis running
+  PASS  backend running
+  PASS  backend-flow-consumer running
+  PASS  backend-detection-consumer running
+  PASS  frontend running
+  PASS  kafka running
+  PASS  postgres running
+
+== Baseline (current offsets and row counts)
+  flows.normalized end offsets:   0=7982 1=8648 2=7332 3=8027 4=6779 5=8312
+  detections.created end offsets: 0=7219 1=7017 2=8419
+  db: flows=47080 detections=22655
+
+== 1-3. Import synscan.pcapng with one pcap-importer instance -> flows.normalized
+  %4|1796249235.316|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:9092/1: Broker: Coordinator load in progress: retrying
+  [COMPLETED] synscan.pcapng -> /data/output/ing-1b5a12730ef3429992d2c611deb69ef6
+    2002 normalised flows imported.
+    packets: examined=2011 in_flows=2011 rejected=0
+    flows: extracted=2002 normalized=2002 rejected=0
+    kafka: topic=flows.normalized delivered=2002/2002
+  PASS  importer status COMPLETED
+  PASS  importer delivered 2002/2002 normalized flows
+  PASS  flows.normalized grew by 2002 messages
+
+== 8a. Backend flow consumer persists the flows
+  PASS  core_networkflow +2002 rows (= delivered)
+
+== 4-6. Analysis consumes flows and publishes detections.created
+  PASS  analysis consumer group lag on flows.normalized = 0
+  PASS  detections.created grew by 13 messages
+  sample message: {"type": "PORT_SCAN", "method": "RULE", "rule_id": "PORT_SCAN", "severity": "LOW", "confidence": 0.10000000000000009, "src_ip": "172.16.0.8", "dst_ip": "64.13.134.52", "timestamp": "2026-12-02T22:07:15.850Z", "window_start": "2010-07-04T20:24:15.340Z", "duration_seconds": 1, "features": [{"name": "Ports Scanned", "value": 11}], "explanation": "Multiple ports were checked by a single user, potentially in an attempt to find vurnabilities"}
+  PASS  all 13 new messages validate against detection-event.v1
+
+== 7-8b. Backend detection consumer persists the detections
+  PASS  core_detection +13 rows (= Kafka messages)
+  PASS  detection consumer logged no invalid-message rejections (last 10m)
+
+== 9. REST API (through the frontend nginx proxy) returns the stored records
+  PASS  /api/flows/ count 49082 == db 49082
+  PASS  /api/detections/ count 22668 == db 22668
+  PASS  13/13 Kafka detections found field-for-field in the API
+  PASS  detection 22668 window start 2010-07-04T20:24:19.591000Z == Kafka window_start 2010-07-04T20:24:19.591Z
+  evidence: kafka={"type": "ABNORMAL_CONNECTION_PATTERN", "method": "STATISTICAL", "rule_id": "Abnormal_Connection_Heavy_Traffic", "severity": "LOW", "confidence": 0.0, "src_ip": "172.16.0.8", "dst_ip": "64.13.134.52", "timestamp": "2026-12-02T22:07:16.401Z", "window_start": "2010-07-04T20:24:19.591Z", "duration_seconds": 1, "features": [{"name": "Average traffic amount", "value": 680}], "explanation": "Observed above average traffic amount, unrelated to the packet"}
+  evidence: api  ={"id": 22668, "method": "STATISTICAL", "rule_id": "Abnormal_Connection_Heavy_Traffic", "detected_at_us": "2026-12-02T22:07:16.401000Z", "type": "ABNORMAL_CONNECTION_PATTERN", "severity": "LOW", "confidence": 0.0, "source_ip": "172.16.0.8", "destination_ip": "64.13.134.52", "key_feature_values": {"Average traffic amount": 680}, "explanation": "Observed above average traffic amount, unrelated to the packet", "window": 22668}
+
+== 10. Frontend renders the data (headless Chrome against http://127.0.0.1:13000)
+  PASS  /flows shows 'Flow count: 49082'
+  PASS  /detections shows 'Server count: 22668'
+  PASS  /detections/22668 shows rule 'Abnormal_Connection_Heavy_Traffic' and its explanation
+
+RESULT: PASSED
+exit=0

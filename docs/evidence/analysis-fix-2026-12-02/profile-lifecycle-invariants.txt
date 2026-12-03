@@ -1,0 +1,5 @@
+nfr03-a consumption: 24011 flows, exceptions=0, invariants OK, registry end=1108 peak(sampled)=1108
+nfr03-a sorted: 24011 flows, exceptions=0, invariants OK, registry end=1470 peak(sampled)=1470
+nfr03-b consumption: 23069 flows, exceptions=0, invariants OK, registry end=1015 peak(sampled)=1013
+nfr03-b sorted: 23069 flows, exceptions=0, invariants OK, registry end=1425 peak(sampled)=1423
+interleaved consumption (A+B): 47080 flows, exceptions=0, invariants OK, registry end=1384 peak(sampled)=1384

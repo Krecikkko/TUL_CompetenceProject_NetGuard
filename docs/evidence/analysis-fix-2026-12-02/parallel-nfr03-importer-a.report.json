@@ -1,0 +1,136 @@
+[
+  {
+    "report_version": 1,
+    "ingestion_id": "ing-9f7062615d72472497ce4c87d4631037",
+    "status": "COMPLETED_WITH_REJECTIONS",
+    "data_imported": true,
+    "summary": "24011 normalised flows imported.",
+    "tool": {
+      "name": "netguard-ingest",
+      "version": "1.0.0",
+      "python": "3.14.10",
+      "dpkt": "1.9.8",
+      "jsonschema": "4.26.0"
+    },
+    "source": {
+      "source_type": "PCAP",
+      "original_filename": "bigFlows-part1.pcap",
+      "path": "/data/nfr03-nfr03-importer-a/bigFlows-part1.pcap",
+      "size_bytes": 183812561,
+      "sha256": "654b384b64263f8ba13a249712591fc7b466be7e05e95ecf5e0f019ba6793295",
+      "dataset_id": "nfr03-a",
+      "format": "pcap"
+    },
+    "config": {
+      "output_root": "/data/output",
+      "idle_timeout_s": 60.0,
+      "active_timeout_s": 1800.0,
+      "max_active_flows": 1000000,
+      "sweep_interval_s": 1.0,
+      "emit_other_protocols": false,
+      "dataset_id": "nfr03-a",
+      "scenario_label": null,
+      "input_format": null,
+      "mapping_profile": null,
+      "assume_timezone": null,
+      "validate_contract": true,
+      "contracts_dir": "/app/contracts/kafka",
+      "max_reject_details": 100000,
+      "kafka_bootstrap_servers": "kafka:9092",
+      "kafka_topic": "flows.normalized"
+    },
+    "started_at": "2026-12-02T22:08:17.319830Z",
+    "completed_at": "2026-12-02T22:08:44.301349Z",
+    "processing_duration_ms": 27087.434,
+    "capture": {
+      "format": "pcap",
+      "byte_order": "little",
+      "version": "2.4",
+      "timestamp_resolution": "microsecond",
+      "snaplen": 65535,
+      "link_types": [
+        1
+      ],
+      "interfaces": [
+        {
+          "interface_id": 0,
+          "link_type": 1,
+          "snaplen": 65535,
+          "ts_resolution": "microsecond",
+          "ts_offset_s": 0
+        }
+      ],
+      "sections": 0,
+      "skipped_blocks": {},
+      "warnings": [],
+      "complete": true,
+      "first_packet_time": "2013-02-26T22:02:35.953172Z",
+      "last_packet_time": "2013-02-26T22:04:55.317365Z"
+    },
+    "packets": {
+      "examined": 395808,
+      "attributed_to_flows": 395614,
+      "rejected": 194,
+      "snaplen_truncated": 0,
+      "out_of_order": 0
+    },
+    "unsupported": {
+      "link_types": {},
+      "network_types": {},
+      "ip_protocols": {
+        "2": 194
+      }
+    },
+    "flow_table": {
+      "idle_timeout_s": 60.0,
+      "active_timeout_s": 1800.0,
+      "max_active_flows": 1000000,
+      "peak_active_flows": 13235,
+      "closed_by_reason": {
+        "IDLE_TIMEOUT": 11179,
+        "ACTIVE_TIMEOUT": 0,
+        "END_OF_CAPTURE": 12832,
+        "FLOW_TABLE_LIMIT": 0
+      }
+    },
+    "flows": {
+      "extracted": 24011,
+      "normalized": 24011,
+      "rejected": 0
+    },
+    "rejections": {
+      "total": 194,
+      "by_code": {
+        "UNSUPPORTED_IP_PROTOCOL": 194
+      },
+      "by_category": {
+        "UNSUPPORTED": 194
+      },
+      "details_written": 194,
+      "details_suppressed": 0
+    },
+    "error": null,
+    "warnings": [],
+    "contract": {
+      "validated": true,
+      "schema": "/app/contracts/kafka/flow-event.v1.schema.json"
+    },
+    "kafka": {
+      "enabled": true,
+      "topic": "flows.normalized",
+      "bootstrap_servers": "kafka:9092",
+      "produced": 24011,
+      "delivered": 24011,
+      "failed": 0,
+      "undelivered": 0,
+      "errors": [],
+      "complete": true
+    },
+    "outputs": {
+      "flows": "flows.jsonl",
+      "provenance": "provenance.jsonl",
+      "rejects": "rejects.jsonl",
+      "report": "report.json"
+    }
+  }
+]

@@ -1,0 +1,546 @@
+FFFFFFFFFFFFFFFFFFF..FFFFFFFFFFFFFFFFFFFE.............F........
+======================================================================
+ERROR: test_flow_state_is_isolated (BasicTests.TestBasicTests.test_flow_state_is_isolated)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/BasicTests.py", line 35, in test_flow_state_is_isolated
+    first.flowData.flowPatternData.PortStats[0].Add(0)
+  File "/m/Scripts/StatisticsList.py", line 23, in Add
+    raise KeyError(f"Value {x} not in multiset")
+KeyError: 'Value -1 not in multiset'
+
+======================================================================
+FAIL: test_rule_big_payloads_each_window (AlertTests.TestAlertGeneration.test_rule_big_payloads_each_window) (window=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_big_payloads_each_window (AlertTests.TestAlertGeneration.test_rule_big_payloads_each_window) (window=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_big_payloads_each_window (AlertTests.TestAlertGeneration.test_rule_big_payloads_each_window) (window=60)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_brute_force_each_window (AlertTests.TestAlertGeneration.test_rule_brute_force_each_window) (window=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_brute_force_each_window (AlertTests.TestAlertGeneration.test_rule_brute_force_each_window) (window=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_brute_force_each_window (AlertTests.TestAlertGeneration.test_rule_brute_force_each_window) (window=60)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_heavy_traffic_each_window (AlertTests.TestAlertGeneration.test_rule_heavy_traffic_each_window) (window=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_heavy_traffic_each_window (AlertTests.TestAlertGeneration.test_rule_heavy_traffic_each_window) (window=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_heavy_traffic_each_window (AlertTests.TestAlertGeneration.test_rule_heavy_traffic_each_window) (window=60)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_hulk_each_window (AlertTests.TestAlertGeneration.test_rule_hulk_each_window) (window=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_hulk_each_window (AlertTests.TestAlertGeneration.test_rule_hulk_each_window) (window=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_hulk_each_window (AlertTests.TestAlertGeneration.test_rule_hulk_each_window) (window=60)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_port_scan_each_window (AlertTests.TestAlertGeneration.test_rule_port_scan_each_window) (window=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_port_scan_each_window (AlertTests.TestAlertGeneration.test_rule_port_scan_each_window) (window=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_port_scan_each_window (AlertTests.TestAlertGeneration.test_rule_port_scan_each_window) (window=60)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_slowloris_each_window (AlertTests.TestAlertGeneration.test_rule_slowloris_each_window) (window=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_slowloris_each_window (AlertTests.TestAlertGeneration.test_rule_slowloris_each_window) (window=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_rule_slowloris_each_window (AlertTests.TestAlertGeneration.test_rule_slowloris_each_window) (window=60)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 104, in _assert_rule_alerts
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_simplified_alert_list_cleans_up_at_each_pattern_cycle (AlertTests.TestAlertGeneration.test_simplified_alert_list_cleans_up_at_each_pattern_cycle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 440, in test_simplified_alert_list_cleans_up_at_each_pattern_cycle
+    self.assertEqual(len(self.alert_crafter.alertQueue), 3)
+AssertionError: 4 != 3
+
+======================================================================
+FAIL: test_zscore_brute_force_each_window (AlertTests.TestAlertGeneration.test_zscore_brute_force_each_window) (window=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 346, in test_zscore_brute_force_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_zscore_brute_force_each_window (AlertTests.TestAlertGeneration.test_zscore_brute_force_each_window) (window=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 346, in test_zscore_brute_force_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_zscore_brute_force_each_window (AlertTests.TestAlertGeneration.test_zscore_brute_force_each_window) (window=60)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 346, in test_zscore_brute_force_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_zscore_hulk_each_window (AlertTests.TestAlertGeneration.test_zscore_hulk_each_window) (window=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 322, in test_zscore_hulk_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_zscore_hulk_each_window (AlertTests.TestAlertGeneration.test_zscore_hulk_each_window) (window=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 322, in test_zscore_hulk_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_zscore_hulk_each_window (AlertTests.TestAlertGeneration.test_zscore_hulk_each_window) (window=60)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 322, in test_zscore_hulk_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_zscore_packet_amount_each_window (AlertTests.TestAlertGeneration.test_zscore_packet_amount_each_window) (window=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 369, in test_zscore_packet_amount_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'CRITICAL' != 'Severe'
+- CRITICAL
++ Severe
+
+
+======================================================================
+FAIL: test_zscore_packet_amount_each_window (AlertTests.TestAlertGeneration.test_zscore_packet_amount_each_window) (window=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 369, in test_zscore_packet_amount_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'CRITICAL' != 'Severe'
+- CRITICAL
++ Severe
+
+
+======================================================================
+FAIL: test_zscore_packet_amount_each_window (AlertTests.TestAlertGeneration.test_zscore_packet_amount_each_window) (window=60)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 369, in test_zscore_packet_amount_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'CRITICAL' != 'Severe'
+- CRITICAL
++ Severe
+
+
+======================================================================
+FAIL: test_zscore_packet_size_each_window (AlertTests.TestAlertGeneration.test_zscore_packet_size_each_window) (window=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 394, in test_zscore_packet_size_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'CRITICAL' != 'Severe'
+- CRITICAL
++ Severe
+
+
+======================================================================
+FAIL: test_zscore_packet_size_each_window (AlertTests.TestAlertGeneration.test_zscore_packet_size_each_window) (window=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 394, in test_zscore_packet_size_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'CRITICAL' != 'Severe'
+- CRITICAL
++ Severe
+
+
+======================================================================
+FAIL: test_zscore_packet_size_each_window (AlertTests.TestAlertGeneration.test_zscore_packet_size_each_window) (window=60)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 394, in test_zscore_packet_size_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'CRITICAL' != 'Severe'
+- CRITICAL
++ Severe
+
+
+======================================================================
+FAIL: test_zscore_port_scan_each_window (AlertTests.TestAlertGeneration.test_zscore_port_scan_each_window) (window=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 267, in test_zscore_port_scan_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'CRITICAL' != 'Severe'
+- CRITICAL
++ Severe
+
+
+======================================================================
+FAIL: test_zscore_port_scan_each_window (AlertTests.TestAlertGeneration.test_zscore_port_scan_each_window) (window=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 267, in test_zscore_port_scan_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'CRITICAL' != 'Severe'
+- CRITICAL
++ Severe
+
+
+======================================================================
+FAIL: test_zscore_port_scan_each_window (AlertTests.TestAlertGeneration.test_zscore_port_scan_each_window) (window=60)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 267, in test_zscore_port_scan_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'CRITICAL' != 'Severe'
+- CRITICAL
++ Severe
+
+
+======================================================================
+FAIL: test_zscore_slowloris_each_window (AlertTests.TestAlertGeneration.test_zscore_slowloris_each_window) (window=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 297, in test_zscore_slowloris_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_zscore_slowloris_each_window (AlertTests.TestAlertGeneration.test_zscore_slowloris_each_window) (window=10)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 297, in test_zscore_slowloris_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_zscore_slowloris_each_window (AlertTests.TestAlertGeneration.test_zscore_slowloris_each_window) (window=60)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/AlertTests.py", line 297, in test_zscore_slowloris_each_window
+    self._assert_statistical_alert(
+  File "/m/Tests/AlertTests.py", line 133, in _assert_statistical_alert
+    self._assert_alert(
+  File "/m/Tests/AlertTests.py", line 86, in _assert_alert
+    self.assertEqual(alert.severity, severity)
+AssertionError: 'MEDIUM' != 'Medium'
+- MEDIUM
++ Medium
+
+
+======================================================================
+FAIL: test_basic (BasicTests.TestBasicTests.test_basic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/BasicTests.py", line 28, in test_basic
+    self.assertEqual(self.flowHandler.flowData.IPRegistry["192.0.2.10"].OpenConnection[0],1)
+AssertionError: 0 != 1
+
+======================================================================
+FAIL: test_detection (DetectionTests.TestBasicTests.test_detection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/m/Tests/DetectionTests.py", line 121, in test_detection
+    self.assertEqual(self.flowHandler.flowData.IPRegistry["192.0.2.10"].OpenConnection[0],1)
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 39 tests in 1.396s
+
+FAILED (failures=39, errors=1)
+ReceivedFlow
+Processed 5000 flows in 0.118 seconds.
+Generated 223 alerts:
