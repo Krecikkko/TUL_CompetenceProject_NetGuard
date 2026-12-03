@@ -1,0 +1,6 @@
+# Test-only override: the analysis service runs under scripts/analysis-003-record-consumption.py
+services:
+  analysis:
+    command: ["python", "/rec/analysis-003-record-consumption.py"]
+    volumes:
+      - ./scripts:/rec:ro

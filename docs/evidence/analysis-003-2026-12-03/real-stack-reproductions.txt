@@ -1,0 +1,108 @@
+##### ANALYSIS-001, par-1
+datasets: nfr03-a=24011 flows, nfr03-b=23069 flows; live detections file: yes
+rule/method/window                                   isolated A+B  seq A->B interleaved legacy shared    LIVE
+('Abnormal_Connection_Big_Payloads', 'RULE', 1)                 0         0           0            33       0
+('Abnormal_Connection_Heavy_Traffic', 'STATISTICAL', 1)           24        24          24            10      24
+('Abnormal_Connection_Heavy_Traffic', 'STATISTICAL', 10)            3         3           3             0       3
+('DoS_Hulk', 'STATISTICAL', 1)                               1439      1439        1439          1049    1439
+('DoS_Hulk', 'STATISTICAL', 10)                               259       259         259           184     259
+('DoS_Hulk', 'STATISTICAL', 60)                                72        72          72            69      72
+('DoS_Slowloris', 'RULE', 60)                                   1         1           1             7       1
+('DoS_Slowloris', 'STATISTICAL', 1)                          1411      1411        1411          1046    1411
+('DoS_Slowloris', 'STATISTICAL', 10)                          266       266         266           243     266
+('DoS_Slowloris', 'STATISTICAL', 60)                           62        62          62            65      62
+('PORT_SCAN', 'RULE', 1)                                      221       221         221           253     221
+('PORT_SCAN', 'RULE', 10)                                     200       200         200           202     200
+('PORT_SCAN', 'RULE', 60)                                      65        65          65            59      65
+('PORT_SCAN', 'STATISTICAL', 1)                              1501      1501        1501          1026    1501
+('PORT_SCAN', 'STATISTICAL', 10)                              270       270         270           189     270
+('PORT_SCAN', 'STATISTICAL', 60)                               52        52          52            37      52
+TOTAL                                                        5846      5846        5846          4472    5846
+A_alone: alerts by triggering dataset {'nfr03-a': 2857}; exceptions 0
+B_alone: alerts by triggering dataset {'nfr03-b': 2989}; exceptions 0
+A_then_B_sequential: alerts by triggering dataset {'nfr03-a': 2857, 'nfr03-b': 2989}; exceptions 0
+interleaved_router: alerts by triggering dataset {'nfr03-b': 2989, 'nfr03-a': 2857}; exceptions 0
+interleaved_legacy_shared: alerts by triggering dataset {'nfr03-b': 1882, 'nfr03-a': 2590}; exceptions 0
+content equivalence per dataset (all alert fields except creation timestamp):
+  nfr03-a: alone vs interleaved_router: IDENTICAL (2857 vs 2857 alerts, 0 differing)
+  nfr03-a: alone vs A_then_B_sequential: IDENTICAL (2857 vs 2857 alerts, 0 differing)
+  nfr03-a: alone vs interleaved_legacy_shared: DIFFERENT (2857 vs 2590 alerts, 5135 differing)
+  nfr03-a: alone vs interleaved_router, same alert order: True
+  nfr03-b: alone vs interleaved_router: IDENTICAL (2989 vs 2989 alerts, 0 differing)
+  nfr03-b: alone vs A_then_B_sequential: IDENTICAL (2989 vs 2989 alerts, 0 differing)
+  nfr03-b: alone vs interleaved_legacy_shared: DIFFERENT (2989 vs 1882 alerts, 4619 differing)
+  nfr03-b: alone vs interleaved_router, same alert order: True
+##### ANALYSIS-002, par-1
+nfr03-a consumption order: 24011 flows, KeyErrors=0
+nfr03-a sorted by start_time: 24011 flows, KeyErrors=0
+nfr03-b consumption order: 23069 flows, KeyErrors=0
+nfr03-b sorted by start_time: 23069 flows, KeyErrors=0
+all datasets sorted by start_time: 47080 flows, KeyErrors=0
+##### ANALYSIS-001, par-2
+datasets: nfr03-a=24011 flows, nfr03-b=23069 flows; live detections file: yes
+rule/method/window                                   isolated A+B  seq A->B interleaved legacy shared    LIVE
+('Abnormal_Connection_Big_Payloads', 'RULE', 1)                 0         0           0           186       0
+('Abnormal_Connection_Heavy_Traffic', 'RULE', 1)                0         0           0           178       0
+('Abnormal_Connection_Heavy_Traffic', 'STATISTICAL', 1)           24        24          24            10      24
+('Abnormal_Connection_Heavy_Traffic', 'STATISTICAL', 10)            3         3           3             0       3
+('DoS_Hulk', 'STATISTICAL', 1)                               1439      1439        1439          1037    1439
+('DoS_Hulk', 'STATISTICAL', 10)                               259       259         259           179     259
+('DoS_Hulk', 'STATISTICAL', 60)                                72        72          72            65      72
+('DoS_Slowloris', 'RULE', 60)                                   1         1           1             7       1
+('DoS_Slowloris', 'STATISTICAL', 1)                          1411      1411        1411          1028    1411
+('DoS_Slowloris', 'STATISTICAL', 10)                          266       266         266           241     266
+('DoS_Slowloris', 'STATISTICAL', 60)                           62        62          62            64      62
+('PORT_SCAN', 'RULE', 1)                                      221       221         221           272     221
+('PORT_SCAN', 'RULE', 10)                                     200       200         200           202     200
+('PORT_SCAN', 'RULE', 60)                                      65        65          65            57      65
+('PORT_SCAN', 'STATISTICAL', 1)                              1501      1501        1501           999    1501
+('PORT_SCAN', 'STATISTICAL', 10)                              270       270         270           172     270
+('PORT_SCAN', 'STATISTICAL', 60)                               52        52          52            34      52
+TOTAL                                                        5846      5846        5846          4731    5846
+A_alone: alerts by triggering dataset {'nfr03-a': 2857}; exceptions 0
+B_alone: alerts by triggering dataset {'nfr03-b': 2989}; exceptions 0
+A_then_B_sequential: alerts by triggering dataset {'nfr03-a': 2857, 'nfr03-b': 2989}; exceptions 0
+interleaved_router: alerts by triggering dataset {'nfr03-b': 2989, 'nfr03-a': 2857}; exceptions 0
+interleaved_legacy_shared: alerts by triggering dataset {'nfr03-b': 1868, 'nfr03-a': 2863}; exceptions 0
+content equivalence per dataset (all alert fields except creation timestamp):
+  nfr03-a: alone vs interleaved_router: IDENTICAL (2857 vs 2857 alerts, 0 differing)
+  nfr03-a: alone vs A_then_B_sequential: IDENTICAL (2857 vs 2857 alerts, 0 differing)
+  nfr03-a: alone vs interleaved_legacy_shared: DIFFERENT (2857 vs 2863 alerts, 5418 differing)
+  nfr03-a: alone vs interleaved_router, same alert order: True
+  nfr03-b: alone vs interleaved_router: IDENTICAL (2989 vs 2989 alerts, 0 differing)
+  nfr03-b: alone vs A_then_B_sequential: IDENTICAL (2989 vs 2989 alerts, 0 differing)
+  nfr03-b: alone vs interleaved_legacy_shared: DIFFERENT (2989 vs 1868 alerts, 4559 differing)
+  nfr03-b: alone vs interleaved_router, same alert order: True
+##### ANALYSIS-002, par-2
+nfr03-a consumption order: 24011 flows, KeyErrors=0
+nfr03-a sorted by start_time: 24011 flows, KeyErrors=0
+nfr03-b consumption order: 23069 flows, KeyErrors=0
+nfr03-b sorted by start_time: 23069 flows, KeyErrors=0
+all datasets sorted by start_time: 47080 flows, KeyErrors=0
+##### ANALYSIS-003
+/runs/par-1/ev
+ nfr03-a: flows=24011 ending earlier than their predecessor=0
+   1 s window: wrong contents after 0 flows; de-duplication resets=136, reset boundary moved backwards=0
+  10 s window: wrong contents after 0 flows; de-duplication resets=12, reset boundary moved backwards=0
+  60 s window: wrong contents after 0 flows; de-duplication resets=1, reset boundary moved backwards=0
+  detections=2857 content+order sha256=56b1a1266a438a46; raised by a flow longer than the reported window=948
+ nfr03-b: flows=23069 ending earlier than their predecessor=0
+   1 s window: wrong contents after 0 flows; de-duplication resets=157, reset boundary moved backwards=0
+  10 s window: wrong contents after 0 flows; de-duplication resets=15, reset boundary moved backwards=0
+  60 s window: wrong contents after 0 flows; de-duplication resets=1, reset boundary moved backwards=0
+  detections=2989 content+order sha256=77c306dd8e707952; raised by a flow longer than the reported window=1122
+ live service: 5846 detections, replay: 5846, differing contents: 0
+/runs/par-2/ev
+ nfr03-a: flows=24011 ending earlier than their predecessor=0
+   1 s window: wrong contents after 0 flows; de-duplication resets=136, reset boundary moved backwards=0
+  10 s window: wrong contents after 0 flows; de-duplication resets=12, reset boundary moved backwards=0
+  60 s window: wrong contents after 0 flows; de-duplication resets=1, reset boundary moved backwards=0
+  detections=2857 content+order sha256=56b1a1266a438a46; raised by a flow longer than the reported window=948
+  compared with the first input: IDENTICAL (0 differing detections)
+ nfr03-b: flows=23069 ending earlier than their predecessor=0
+   1 s window: wrong contents after 0 flows; de-duplication resets=157, reset boundary moved backwards=0
+  10 s window: wrong contents after 0 flows; de-duplication resets=15, reset boundary moved backwards=0
+  60 s window: wrong contents after 0 flows; de-duplication resets=1, reset boundary moved backwards=0
+  detections=2989 content+order sha256=77c306dd8e707952; raised by a flow longer than the reported window=1122
+  compared with the first input: IDENTICAL (0 differing detections)
+ live service: 5846 detections, replay: 5846, differing contents: 0

@@ -168,8 +168,10 @@ def genuine_tcp_flow(config) -> NormalizedFlow:
     from netguard_ingest.pipeline import ingest_pcap
     from conftest import read_jsonl
     output_dir = ingest_pcap(genuine("tcp_handshake.pcapng"), config).output_dir
-    event = read_jsonl(output_dir / "flows.jsonl")[0]
-    flow_id = read_jsonl(output_dir / "provenance.jsonl")[0]["flow_id"]
+    events = read_jsonl(output_dir / "flows.jsonl")
+    index = next(i for i, e in enumerate(events) if e["dst_port"] == 80)
+    event = events[index]
+    flow_id = read_jsonl(output_dir / "provenance.jsonl")[index]["flow_id"]
     return NormalizedFlow(
         flow_id=flow_id, start_time=parse_timestamp(event["start_time"]), duration_ms=event["duration_ms"],
         src_ip=event["src_ip"], src_port=event["src_port"], dst_ip=event["dst_ip"], dst_port=event["dst_port"],

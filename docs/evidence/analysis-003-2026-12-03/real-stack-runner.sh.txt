@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# run.sh <scenario>: one scenario on a fresh compose project (empty volumes)
+set -uo pipefail
+R=<repository>; S=<work directory>
+cd $R; SC=$1; EV=$S/runs/$SC; mkdir -p $EV
+export KAFKA_HOST_PORT=19094 FRONTEND_URL=http://127.0.0.1:13000 COMPOSE_PROJECT_NAME=netguard-a003-$SC \
+  COMPOSE_FILE=compose.yaml:compose.override.yaml:scripts/compose.nfr03-isolated.yaml:scripts/compose.analysis-003-recorder.yaml
+docker volume ls -q | grep -q "^${COMPOSE_PROJECT_NAME}_" && { echo "volumes exist, not fresh"; exit 3; }
+docker compose up -d --build >$EV/up.log 2>&1 || { tail -20 $EV/up.log; exit 4; }
+docker compose --profile importer build pcap-importer >>$EV/up.log 2>&1
+[[ $SC == control ]] && docker build -q -t netguard-a003-control-pcap-importer --build-context contracts=$S/base/contracts/kafka $S/base/modules/pcap-importer >>$EV/up.log
+for _ in $(seq 60); do curl -fsS $FRONTEND_URL/api/health/ >/dev/null 2>&1 && break; sleep 1; done
+poll() { while [[ ! -f $EV/stop ]]; do for n in nfr03-importer-a nfr03-importer-b; do
+  v=$(docker exec $n cat /proc/1/status 2>/dev/null | awk '/VmHWM/{print $2}'); [[ -n "$v" ]] && echo "$v" >$EV/$n.vmhwm_kb; done; sleep 0.2; done; }
+rm -f $EV/stop; poll & PP=$!
+case $SC in
+  smoke) scripts/e2e-smoke-test.sh >$EV/console.txt 2>&1; echo "exit=$?" >>$EV/console.txt ;;
+  solo-a|solo-b)
+    f=bigFlows-part$([[ $SC == solo-a ]] && echo 1 || echo 2).pcap; ds=nfr03-${SC#solo-}
+    docker compose --profile importer run --rm --no-deps --name nfr03-importer-${SC#solo-} -v "$R/data/nfr03:/d:ro" \
+      pcap-importer --log-format json pcap /d/$f --dataset-id $ds --json >$EV/nfr03-importer-${SC#solo-}.report.json 2>$EV/importer.log
+    echo "exit=$?" >$EV/console.txt ;;
+  par-*|control) scripts/nfr03-parallel-importers.sh data/nfr03/bigFlows-part1.pcap data/nfr03/bigFlows-part2.pcap $EV/ev >$EV/console.txt 2>&1; echo "exit=$?" >>$EV/console.txt
+    cp $EV/ev/*.report.json $EV/ ;;
+  samepart) sed -e "s/\bnfr03-a\b/nfr03-e/g; s/\bnfr03-b\b/nfr03-f/g" -e "s#^cd \"\$(dirname.*#cd $R#" scripts/nfr03-parallel-importers.sh >$EV/script.sh
+    bash $EV/script.sh data/nfr03/bigFlows-part1.pcap data/nfr03/bigFlows-part2.pcap $EV/ev >$EV/console.txt 2>&1; echo "exit=$?" >>$EV/console.txt
+    cp $EV/ev/*.report.json $EV/ ;;
+esac
+touch $EV/stop; wait $PP
+# settle: wait for all three consumer groups to reach lag 0, then collect
+for _ in $(seq 120); do
+  L=$(docker compose exec -T kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka:9092 --describe --all-groups 2>/dev/null | awk '$2=="flows.normalized"||$2=="detections.created"{s+=$6} END{print s+0}')
+  [[ $L == 0 ]] && break; sleep 2; done; echo "total lag=$L" >$EV/state.txt; sleep 5
+docker compose cp analysis:/tmp/consumption.jsonl $EV/consumption.jsonl >/dev/null 2>&1
+docker compose exec -T kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server kafka:9092 --topic detections.created \
+  --from-beginning --property print.timestamp=true --timeout-ms 15000 2>/dev/null >$EV/detections.tsv
+sql() { docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "$0"' "$1"; }
+F=$(sql 'select count(*) from core_networkflow'); D=$(sql 'select count(*) from core_detection')
+{ echo "db flows=$F detections=$D"
+  echo "api flows=$(curl -fsS $FRONTEND_URL/api/flows/ | python3 -Ic 'import json,sys;print(json.load(sys.stdin)["count"])') detections=$(curl -fsS $FRONTEND_URL/api/detections/ | python3 -Ic 'import json,sys;print(json.load(sys.stdin)["count"])')"
+  for u in /flows:"Flow count: $F" /detections:"Server count: $D"; do
+    docker run --rm --network host zenika/alpine-chrome:124 --no-sandbox --headless --disable-gpu --virtual-time-budget=20000 --dump-dom "$FRONTEND_URL${u%%:*}" 2>/dev/null | sed 's/<[^>]*>/ /g' | tr -s ' \n' ' ' | grep -q "${u#*:}" && echo "frontend ${u%%:*} OK (${u#*:})" || echo "frontend ${u%%:*} MISSING (${u#*:})"; done
+  docker compose ps -aq | xargs docker inspect -f '{{.Name}} {{.State.Status}} exit={{.State.ExitCode}} restarts={{.RestartCount}}'; } >>$EV/state.txt 2>&1
+docker compose logs analysis backend-flow-consumer backend-detection-consumer >$EV/services.log 2>&1
+docker compose down >/dev/null 2>&1   # keeps the volumes
+echo "done $SC $(date -u +%T)"

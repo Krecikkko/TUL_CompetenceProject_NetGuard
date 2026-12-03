@@ -1,0 +1,49 @@
+### bigFlows-part1: capture import, then two shuffled JSONL exports of it
+o1
+ flows.jsonl: flows=24011 ending earlier than their predecessor=0
+   1 s window: wrong contents after 0 flows; de-duplication resets=136, reset boundary moved backwards=0
+  10 s window: wrong contents after 0 flows; de-duplication resets=12, reset boundary moved backwards=0
+  60 s window: wrong contents after 0 flows; de-duplication resets=1, reset boundary moved backwards=0
+  detections=2857 content+order sha256=56b1a1266a438a46; raised by a flow longer than the reported window=948
+o1-s1
+ flows.jsonl: flows=24011 ending earlier than their predecessor=0
+   1 s window: wrong contents after 0 flows; de-duplication resets=136, reset boundary moved backwards=0
+  10 s window: wrong contents after 0 flows; de-duplication resets=12, reset boundary moved backwards=0
+  60 s window: wrong contents after 0 flows; de-duplication resets=1, reset boundary moved backwards=0
+  detections=2857 content+order sha256=56b1a1266a438a46; raised by a flow longer than the reported window=948
+  compared with the first input: IDENTICAL (0 differing detections)
+o1-s2
+ flows.jsonl: flows=24011 ending earlier than their predecessor=0
+   1 s window: wrong contents after 0 flows; de-duplication resets=136, reset boundary moved backwards=0
+  10 s window: wrong contents after 0 flows; de-duplication resets=12, reset boundary moved backwards=0
+  60 s window: wrong contents after 0 flows; de-duplication resets=1, reset boundary moved backwards=0
+  detections=2857 content+order sha256=56b1a1266a438a46; raised by a flow longer than the reported window=948
+  compared with the first input: IDENTICAL (0 differing detections)
+### bigFlows-part2: capture import, then two shuffled JSONL exports of it
+o2
+ flows.jsonl: flows=23069 ending earlier than their predecessor=0
+   1 s window: wrong contents after 0 flows; de-duplication resets=157, reset boundary moved backwards=0
+  10 s window: wrong contents after 0 flows; de-duplication resets=15, reset boundary moved backwards=0
+  60 s window: wrong contents after 0 flows; de-duplication resets=1, reset boundary moved backwards=0
+  detections=2989 content+order sha256=77c306dd8e707952; raised by a flow longer than the reported window=1122
+o2-s1
+ flows.jsonl: flows=23069 ending earlier than their predecessor=0
+   1 s window: wrong contents after 0 flows; de-duplication resets=157, reset boundary moved backwards=0
+  10 s window: wrong contents after 0 flows; de-duplication resets=15, reset boundary moved backwards=0
+  60 s window: wrong contents after 0 flows; de-duplication resets=1, reset boundary moved backwards=0
+  detections=2989 content+order sha256=77c306dd8e707952; raised by a flow longer than the reported window=1122
+  compared with the first input: IDENTICAL (0 differing detections)
+o2-s2
+ flows.jsonl: flows=23069 ending earlier than their predecessor=0
+   1 s window: wrong contents after 0 flows; de-duplication resets=157, reset boundary moved backwards=0
+  10 s window: wrong contents after 0 flows; de-duplication resets=15, reset boundary moved backwards=0
+  60 s window: wrong contents after 0 flows; de-duplication resets=1, reset boundary moved backwards=0
+  detections=2989 content+order sha256=77c306dd8e707952; raised by a flow longer than the reported window=1122
+  compared with the first input: IDENTICAL (0 differing detections)
+### bigFlows-part1 as published by the importer before the change (312de73)
+before
+ flows.jsonl: flows=24011 ending earlier than their predecessor=4968
+   1 s window: wrong contents after 384 flows (every 50th flow checked, by count); de-duplication resets=131, reset boundary moved backwards=0
+  10 s window: wrong contents after 370 flows (every 50th flow checked, by count); de-duplication resets=12, reset boundary moved backwards=0
+  60 s window: wrong contents after 283 flows (every 50th flow checked, by count); de-duplication resets=1, reset boundary moved backwards=0
+  detections=14379 content+order sha256=06b2b5c23894f467; raised by a flow longer than the reported window=2459
