@@ -173,6 +173,8 @@ Details: [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md).
 
 `CI` runs for every pull request: all suites above, Compose checks, image builds and the end-to-end smoke test. Everything passes except the three
 failing analysis modules. The longer `System test campaign` workflow starts on demand.
+It [ran once](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/actions/runs/47226999968) on GitHub. All 32 recorded tests had the same
+status as on the test machine, so the run is red because of the known defects.
 
 ## 7. Residual risks
 
