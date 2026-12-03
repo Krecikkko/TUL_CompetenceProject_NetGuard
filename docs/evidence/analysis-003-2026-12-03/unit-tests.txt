@@ -1,0 +1,11 @@
+Unit tests on branch fix/flow-event-ordering, 2026-12-03 (Python 3.14, outside Docker).
+
+### Importer: python -m pytest (in modules/pcap-importer)
+211 passed in 5.09s
+
+### Analysis: python -m unittest discover -s Tests -p '*Tests.py' (in modules/analysis)
+Ran 39 tests in 1.021s
+FAILED (failures=39, errors=1)
+
+Failing tests and subtests, compared with ../analysis-fix-2026-12-02/unit-tests-final.txt (commit 312de73):
+identical (40 entries)

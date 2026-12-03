@@ -28,7 +28,9 @@ docker compose --profile importer run --rm pcap-importer pcap /data/input/synsca
 
 The importer prints `kafka: topic=flows.normalized delivered=N/N`. `synscan.pcapng` yields 2002 flows, and the analysis module raises `PORT_SCAN` detections for it.
 
-Importing the same capture again publishes and stores its flows a second time, because flows are not de-duplicated.
+Importing the same capture again publishes and stores its flows a second time, because flows are not de-duplicated. If less than 15 minutes have passed since the last import, the analysis module also continues in the state of that import, so the detections can differ (GitHub issue #12). Use a new `--dataset-id` to avoid this.
+
+The importer publishes nothing until it has read the whole file, because it sorts the flows by end time first.
 
 ## 3. Observe Kafka messages
 

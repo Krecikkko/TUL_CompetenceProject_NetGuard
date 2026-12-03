@@ -221,7 +221,7 @@ Produce **laboratory** data only. The importer validates PCAP/flow inputs; the s
 1. Normalize to a **unidirectional** flow with fields required by `flow-event.v1.schema.json`.
 2. Send only the ten contract fields. Dataset/run provenance and ground-truth labels are **not** part of the message; keep them in separate metadata or an evaluation store.
 3. Validate before send. Use UTF-8 JSON.
-4. Produce to `flows.normalized`; proposed Kafka key is `src_ip`.
+4. Produce to `flows.normalized`; the Kafka key is the dataset ID (`src_ip` if there is none). Publish the flows of a dataset by end time.
 5. Wait for delivery acknowledgement; log topic/partition/offset and the flow 5-tuple, avoiding secrets and sensitive contents.
 6. Set timestamp fields consistently, preferably RFC 3339 UTC; agree on byte-counting and flow timeout conventions.
 
@@ -230,7 +230,7 @@ Produce **laboratory** data only. The importer validates PCAP/flow inputs; the s
 1. Both instances subscribe to `flows.normalized` with `group.id=netguard-analysis`.
 2. Validate input. Flows carry no ground-truth label; `prepare_flow_for_detection` in the sample still strips `scenario_label` as a defensive guard.
 3. Aggregate the mandated **1 s, 10 s and 60 s** windows and run deterministic rules plus a statistical/ML method.
-4. Use configured grouping and late-event policies. **Proposed key `src_ip` does not by itself support complete destination-grouped DoS analysis.** Document repartitioning/state-sharing strategy before claiming full detection coverage.
+4. Use configured grouping and late-event policies. **The Kafka key does not by itself support complete destination-grouped DoS analysis.** Document repartitioning/state-sharing strategy before claiming full detection coverage.
 5. Publish a validated `DetectionEvent` to `detections.created`, key `src_ip` (proposed). v1 detections cannot list contributing flows; they relate to flows only through `src_ip`, `dst_ip` and the window (`window_start`, `duration_seconds`).
 6. Only commit consumed offsets after the required processing/output step succeeds; implement a recovery strategy for failures between output publication and commit.
 

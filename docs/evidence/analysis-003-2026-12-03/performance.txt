@@ -1,0 +1,14 @@
+Importer in one process with a stub producer (no broker); BASE = 312de73, NEW = this change. One run each.
+
+bigFlows-part1.pcap (24,011 flows)
+  BASE total= 7.52s first_publish=2.05s                           peakRSS= 56MB
+  NEW  total= 7.52s first_publish=4.55s read+extract=4.49s sort=0.06s peakRSS= 64MB  publishing 8,091 flows/s
+bigFlows.pcap (42,755 flows)
+  BASE total=14.69s first_publish=2.24s                           peakRSS= 56MB
+  NEW  total=15.48s first_publish=9.53s read+extract=9.41s sort=0.11s peakRSS= 76MB  publishing 7,185 flows/s
+JSON-lines dataset (240,110 records: part1 repeated 10 times, 10 minutes apart)
+  BASE total=46.34s first_publish=0.06s                           peakRSS= 44MB
+  NEW  total=38.72s first_publish=7.53s read+extract=7.10s sort=0.43s peakRSS=324MB  publishing 7,699 flows/s
+
+FlowProcessor alone, real flows re-timed to end at 5,000 flows/s (60 s of data): 18,840, 14,043, 13,233 flows/s
+for flows 1-100k, 100k-200k, 200k-300k. No Kafka, no Docker, no database. Not an NFR01 test.

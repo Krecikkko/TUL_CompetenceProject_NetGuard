@@ -49,6 +49,11 @@ def imported(result):
     return native_records(result.output_dir)
 
 
+def sources(result, rows):
+    """The input row of every imported flow (flows are emitted in end-time order, not input order)."""
+    return [rows[p["record_number"] - 1] for p in read_jsonl(result.output_dir / "provenance.jsonl")]
+
+
 def rejects(result):
     return read_jsonl(result.output_dir / "rejects.jsonl")
 
@@ -58,20 +63,21 @@ def test_native_jsonl_round_trip(tmp_path, config, genuine_events):
     assert result.status == "COMPLETED" and result.report["warnings"] == []
     flows = imported(result)
     assert len(flows) == len(genuine_events)
-    for original, new in zip(genuine_events, flows):
+    for original, new in zip(sources(result, genuine_events), flows, strict=True):
         assert {k: new[k] for k in COMPARED} == {k: original[k] for k in COMPARED}
         assert new["source_type"] == "FLOW_DATASET" and new["flow_id"] != original["flow_id"]
     provenance = read_jsonl(result.output_dir / "provenance.jsonl")
-    assert [p["source_flow_id"] for p in provenance] == [e["flow_id"] for e in genuine_events]
+    assert [p["source_flow_id"] for p in provenance] == [e["flow_id"] for e in sources(result, genuine_events)]
     assert {p["original_source_type"] for p in provenance} == {"PCAP"}
-    assert [p["record_number"] for p in provenance] == list(range(1, len(flows) + 1))
+    assert sorted(p["record_number"] for p in provenance) == list(range(1, len(flows) + 1))
 
 
 def test_native_csv_missing_versus_zero(tmp_path, config, genuine_events):
     result = ingest_flow_dataset(write_csv(tmp_path / "export.csv", genuine_events), config)
     assert result.status == "COMPLETED"
     flows = imported(result)
-    for original, new in zip(genuine_events, flows):
+    assert len(flows) == len(genuine_events)
+    for original, new in zip(sources(result, genuine_events), flows, strict=True):
         assert {k: new[k] for k in COMPARED} == {k: original[k] for k in COMPARED}
     assert any(f["protocol"] == "ICMP" and f["src_port"] is None and f["tcp_flags"] is None for f in flows)
     assert any(f["duration_ms"] == 0.0 for f in flows)          # genuine zero kept as zero, not missing
@@ -125,7 +131,7 @@ def test_custom_mapping_profile(tmp_path, config, genuine_events):
     cfg = IngestionConfig(output_root=config.output_root, mapping_profile=str(tmp_path / "profile.json"))
     result = ingest_flow_dataset(tmp_path / "argus.csv", cfg)
     assert result.status == "COMPLETED", result.report
-    for original, new in zip(genuine_events, imported(result)):
+    for original, new in zip(sources(result, genuine_events), imported(result), strict=True):
         assert {k: new[k] for k in COMPARED} == {k: original[k] for k in COMPARED}
     assert result.report["dataset"]["mapping_profile"]["profile"] == "test-argus-like"
 

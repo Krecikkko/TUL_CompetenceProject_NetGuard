@@ -359,3 +359,13 @@ and was not changed.
 | Other unexpected exceptions stop `analysis`, which has no restart policy | Not addressed |
 | Dataset id missing from DetectionEvent, DB and API | Not addressed |
 | 16 older analysis unit tests fail | Not addressed |
+
+## 10. Flow ordering (ANALYSIS-003, 2026-12-03)
+
+The order problem in §9.4 is now addressed in the importer: flows are published by end time, and the
+Kafka key is the dataset id instead of `src_ip` (§2.1 describes the earlier state). Each importer still
+runs independently. One dataset now uses one partition, so two datasets use at most two of the six.
+
+The NFR03 test was repeated on the real stack with this change (2026-12-03) and passed in both runs.
+The results in §4 and §9 are for the earlier importer. Results and limitations:
+[ANALYSIS-003](issues/ANALYSIS-003-flow-ordering.md).

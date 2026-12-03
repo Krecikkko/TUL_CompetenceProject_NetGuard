@@ -1,0 +1,105 @@
+##### smoke
+total lag=0
+db flows=2002 detections=13
+api flows=2002 detections=13
+frontend /flows OK (Flow count: 2002)
+frontend /detections OK (Server count: 13)
+/netguard-a003-smoke-analysis-1 running exit=0 restarts=0
+/netguard-a003-smoke-backend-1 running exit=0 restarts=0
+/netguard-a003-smoke-backend-detection-consumer-1 running exit=0 restarts=0
+/netguard-a003-smoke-backend-flow-consumer-1 running exit=0 restarts=0
+/netguard-a003-smoke-frontend-1 running exit=0 restarts=0
+/netguard-a003-smoke-kafka-1 running exit=0 restarts=0
+/netguard-a003-smoke-kafka-init-1 exited exit=0 restarts=0
+/netguard-a003-smoke-migrate-1 exited exit=0 restarts=0
+/netguard-a003-smoke-postgres-1 running exit=0 restarts=0
+##### solo-a
+total lag=0
+db flows=24011 detections=2857
+api flows=24011 detections=2857
+frontend /flows OK (Flow count: 24011)
+frontend /detections OK (Server count: 2857)
+/netguard-a003-solo-a-analysis-1 running exit=0 restarts=0
+/netguard-a003-solo-a-backend-1 running exit=0 restarts=0
+/netguard-a003-solo-a-backend-detection-consumer-1 running exit=0 restarts=0
+/netguard-a003-solo-a-backend-flow-consumer-1 running exit=0 restarts=0
+/netguard-a003-solo-a-frontend-1 running exit=0 restarts=0
+/netguard-a003-solo-a-kafka-1 running exit=0 restarts=0
+/netguard-a003-solo-a-kafka-init-1 exited exit=0 restarts=0
+/netguard-a003-solo-a-migrate-1 exited exit=0 restarts=0
+/netguard-a003-solo-a-postgres-1 running exit=0 restarts=0
+##### solo-b
+total lag=0
+db flows=23069 detections=2989
+api flows=23069 detections=2989
+frontend /flows OK (Flow count: 23069)
+frontend /detections OK (Server count: 2989)
+/netguard-a003-solo-b-analysis-1 running exit=0 restarts=0
+/netguard-a003-solo-b-backend-1 running exit=0 restarts=0
+/netguard-a003-solo-b-backend-detection-consumer-1 running exit=0 restarts=0
+/netguard-a003-solo-b-backend-flow-consumer-1 running exit=0 restarts=0
+/netguard-a003-solo-b-frontend-1 running exit=0 restarts=0
+/netguard-a003-solo-b-kafka-1 running exit=0 restarts=0
+/netguard-a003-solo-b-kafka-init-1 exited exit=0 restarts=0
+/netguard-a003-solo-b-migrate-1 exited exit=0 restarts=0
+/netguard-a003-solo-b-postgres-1 running exit=0 restarts=0
+##### par-1
+total lag=0
+db flows=47080 detections=5846
+api flows=47080 detections=5846
+frontend /flows OK (Flow count: 47080)
+frontend /detections OK (Server count: 5846)
+/netguard-a003-par-1-analysis-1 running exit=0 restarts=0
+/netguard-a003-par-1-backend-1 running exit=0 restarts=0
+/netguard-a003-par-1-backend-detection-consumer-1 running exit=0 restarts=0
+/netguard-a003-par-1-backend-flow-consumer-1 running exit=0 restarts=0
+/netguard-a003-par-1-frontend-1 running exit=0 restarts=0
+/netguard-a003-par-1-kafka-1 running exit=0 restarts=0
+/netguard-a003-par-1-kafka-init-1 exited exit=0 restarts=0
+/netguard-a003-par-1-migrate-1 exited exit=0 restarts=0
+/netguard-a003-par-1-postgres-1 running exit=0 restarts=0
+##### par-2
+total lag=0
+db flows=47080 detections=5846
+api flows=47080 detections=5846
+frontend /flows OK (Flow count: 47080)
+frontend /detections OK (Server count: 5846)
+/netguard-a003-par-2-analysis-1 running exit=0 restarts=0
+/netguard-a003-par-2-backend-1 running exit=0 restarts=0
+/netguard-a003-par-2-backend-detection-consumer-1 running exit=0 restarts=0
+/netguard-a003-par-2-backend-flow-consumer-1 running exit=0 restarts=0
+/netguard-a003-par-2-frontend-1 running exit=0 restarts=0
+/netguard-a003-par-2-kafka-1 running exit=0 restarts=0
+/netguard-a003-par-2-kafka-init-1 exited exit=0 restarts=0
+/netguard-a003-par-2-migrate-1 exited exit=0 restarts=0
+/netguard-a003-par-2-postgres-1 running exit=0 restarts=0
+##### samepart
+total lag=0
+db flows=47080 detections=5846
+api flows=47080 detections=5846
+frontend /flows OK (Flow count: 47080)
+frontend /detections OK (Server count: 5846)
+/netguard-a003-samepart-analysis-1 running exit=0 restarts=0
+/netguard-a003-samepart-backend-1 running exit=0 restarts=0
+/netguard-a003-samepart-backend-detection-consumer-1 running exit=0 restarts=0
+/netguard-a003-samepart-backend-flow-consumer-1 running exit=0 restarts=0
+/netguard-a003-samepart-frontend-1 running exit=0 restarts=0
+/netguard-a003-samepart-kafka-1 running exit=0 restarts=0
+/netguard-a003-samepart-kafka-init-1 exited exit=0 restarts=0
+/netguard-a003-samepart-migrate-1 exited exit=0 restarts=0
+/netguard-a003-samepart-postgres-1 running exit=0 restarts=0
+##### control
+total lag=0
+db flows=47080 detections=26652
+api flows=47080 detections=26652
+frontend /flows OK (Flow count: 47080)
+frontend /detections OK (Server count: 26652)
+/netguard-a003-control-analysis-1 running exit=0 restarts=0
+/netguard-a003-control-backend-1 running exit=0 restarts=0
+/netguard-a003-control-backend-detection-consumer-1 running exit=0 restarts=0
+/netguard-a003-control-backend-flow-consumer-1 running exit=0 restarts=0
+/netguard-a003-control-frontend-1 running exit=0 restarts=0
+/netguard-a003-control-kafka-1 running exit=0 restarts=0
+/netguard-a003-control-kafka-init-1 exited exit=0 restarts=0
+/netguard-a003-control-migrate-1 exited exit=0 restarts=0
+/netguard-a003-control-postgres-1 running exit=0 restarts=0

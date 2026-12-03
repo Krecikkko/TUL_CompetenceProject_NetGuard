@@ -1,0 +1,8 @@
+Two importers at the same time -> librdkafka MOCK broker (4 partitions) -> unmodified analysis classes. Not the Compose stack.
+r1 flows 47080 det {'nfr03-a': 2857, 'nfr03-b': 2989} out-of-end-order {} | consume 4.9s = 9652/s | flow latency p50/p95/max [0.98, 1.29, 1.31] | detection latency p50/p95/max [0.95, 1.29, 1.31] | content {'nfr03-a': 'c326b68b', 'nfr03-b': '24076962'}
+r2 flows 47080 det {'nfr03-a': 2857, 'nfr03-b': 2989} out-of-end-order {} | consume 5.2s = 9071/s | flow latency p50/p95/max [0.96, 1.62, 1.64] | detection latency p50/p95/max [0.92, 1.62, 1.64] | content {'nfr03-a': 'c326b68b', 'nfr03-b': '24076962'}
+same flows 47080 det {'nfr03-a': 2857, 'nfr03-c': 2989} out-of-end-order {} | consume 4.8s = 9714/s | flow latency p50/p95/max [1.03, 1.37, 1.39] | detection latency p50/p95/max [0.99, 1.37, 1.39] | content {'nfr03-a': 'c326b68b', 'nfr03-c': '24076962'}
+partitions {3: {'nfr03-a', 'nfr03-c'}}
+Run 'same' (both datasets on one partition), from import start:
+  nfr03-a: 2026-12-03T10:46:21.471149Z .. 2026-12-03T10:46:30.235506Z; detection latency p50/p95/max [7.65, 9.88, 10.09]
+  nfr03-c: 2026-12-03T10:46:21.471604Z .. 2026-12-03T10:46:30.144817Z; detection latency p50/p95/max [7.77, 9.81, 10.05]

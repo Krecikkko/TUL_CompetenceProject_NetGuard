@@ -1,0 +1,120 @@
+== smoke
+  PASS  2002 flows processed, each once, without a gap in the offsets of partitions [5]
+  PASS  synscan-3ef7a9011bcc: 2002 flows, partition [5]
+  PASS  synscan-3ef7a9011bcc: end times never decrease in processing order
+  PASS  synscan-3ef7a9011bcc: 0 neighbours with equal end time follow the tie-break key
+  PASS  synscan-3ef7a9011bcc: 13 detections, content+order sha256=34db44c06839045c
+  PASS  synscan-3ef7a9011bcc: 13 of 13 detections found in detections.created
+        detection latency from Kafka publication of the flow: p50=531 p95=942 max=942 ms
+  PASS  detections.created holds 13 messages, all accounted for
+        analysis: 2002 flows in 1.4 s = 1407 flows/s
+== solo-a
+  PASS  24011 flows processed, each once, without a gap in the offsets of partitions [1]
+  PASS  nfr03-a: 24011 flows, partition [1]
+  PASS  nfr03-a: end times never decrease in processing order
+  PASS  nfr03-a: 23 neighbours with equal end time follow the tie-break key
+  PASS  nfr03-a: 2857 detections, content+order sha256=56b1a1266a438a46
+  PASS  nfr03-a: 2857 of 2857 detections found in detections.created
+        detection latency from Kafka publication of the flow: p50=21 p95=26 max=35 ms
+        detection latency from import start: p50=10613 p95=14119 max=14509 ms
+        importer: first publication after 6616 ms, total 14528 ms, 1653 flows/s, peak RSS 68 MB
+  PASS  detections.created holds 2857 messages, all accounted for
+        analysis: 24011 flows in 7.9 s = 3046 flows/s
+== solo-b
+  PASS  23069 flows processed, each once, without a gap in the offsets of partitions [3]
+  PASS  nfr03-b: 23069 flows, partition [3]
+  PASS  nfr03-b: end times never decrease in processing order
+  PASS  nfr03-b: 17 neighbours with equal end time follow the tie-break key
+  PASS  nfr03-b: 2989 detections, content+order sha256=77c306dd8e707952
+  PASS  nfr03-b: 2989 of 2989 detections found in detections.created
+        detection latency from Kafka publication of the flow: p50=20 p95=24 max=34 ms
+        detection latency from import start: p50=10380 p95=13440 max=13806 ms
+        importer: first publication after 6710 ms, total 13801 ms, 1672 flows/s, peak RSS 68 MB
+  PASS  detections.created holds 2989 messages, all accounted for
+        analysis: 23069 flows in 7.1 s = 3268 flows/s
+== par-1
+  PASS  47080 flows processed, each once, without a gap in the offsets of partitions [1, 3]
+  PASS  nfr03-a: 24011 flows, partition [1]
+  PASS  nfr03-a: end times never decrease in processing order
+  PASS  nfr03-a: 23 neighbours with equal end time follow the tie-break key
+  PASS  nfr03-a: 2857 detections, content+order sha256=56b1a1266a438a46, identical to run solo-a
+  PASS  nfr03-a: 2857 of 2857 detections found in detections.created
+        detection latency from Kafka publication of the flow: p50=1729 p95=3425 max=3569 ms
+        detection latency from import start: p50=13845 p95=19702 max=20233 ms
+        importer: first publication after 7683 ms, total 16811 ms, 1428 flows/s, peak RSS 68 MB
+  PASS  nfr03-b: 23069 flows, partition [3]
+  PASS  nfr03-b: end times never decrease in processing order
+  PASS  nfr03-b: 17 neighbours with equal end time follow the tie-break key
+  PASS  nfr03-b: 2989 detections, content+order sha256=77c306dd8e707952, identical to run solo-b
+  PASS  nfr03-b: 2989 of 2989 detections found in detections.created
+        detection latency from Kafka publication of the flow: p50=1763 p95=3336 max=3560 ms
+        detection latency from import start: p50=13974 p95=19266 max=19980 ms
+        importer: first publication after 7578 ms, total 16431 ms, 1404 flows/s, peak RSS 68 MB
+  PASS  detections.created holds 5846 messages, all accounted for
+        analysis: 47080 flows in 12.6 s = 3728 flows/s
+  PASS  importers overlap for 16.4 s, publishing overlaps for 8.8 s; analysis switched dataset 843 times
+== par-2
+  PASS  47080 flows processed, each once, without a gap in the offsets of partitions [1, 3]
+  PASS  nfr03-a: 24011 flows, partition [1]
+  PASS  nfr03-a: end times never decrease in processing order
+  PASS  nfr03-a: 23 neighbours with equal end time follow the tie-break key
+  PASS  nfr03-a: 2857 detections, content+order sha256=56b1a1266a438a46, identical to run solo-a
+  PASS  nfr03-a: 2857 of 2857 detections found in detections.created
+        detection latency from Kafka publication of the flow: p50=2168 p95=3864 max=3906 ms
+        detection latency from import start: p50=13541 p95=18851 max=19241 ms
+        importer: first publication after 7829 ms, total 15480 ms, 1551 flows/s, peak RSS 69 MB
+  PASS  nfr03-b: 23069 flows, partition [3]
+  PASS  nfr03-b: end times never decrease in processing order
+  PASS  nfr03-b: 17 neighbours with equal end time follow the tie-break key
+  PASS  nfr03-b: 2989 detections, content+order sha256=77c306dd8e707952, identical to run solo-b
+  PASS  nfr03-b: 2989 of 2989 detections found in detections.created
+        detection latency from Kafka publication of the flow: p50=2121 p95=3656 max=3878 ms
+        detection latency from import start: p50=13385 p95=18113 max=18744 ms
+        importer: first publication after 7712 ms, total 14879 ms, 1550 flows/s, peak RSS 68 MB
+  PASS  detections.created holds 5846 messages, all accounted for
+        analysis: 47080 flows in 11.5 s = 4084 flows/s
+  PASS  importers overlap for 14.9 s, publishing overlaps for 7.0 s; analysis switched dataset 679 times
+== samepart
+  PASS  47080 flows processed, each once, without a gap in the offsets of partitions [4]
+  PASS  nfr03-e: 24011 flows, partition [4]
+  PASS  nfr03-e: end times never decrease in processing order
+  PASS  nfr03-e: 23 neighbours with equal end time follow the tie-break key
+  PASS  nfr03-e: 2857 detections, content+order sha256=56b1a1266a438a46, identical to run solo-a
+  PASS  nfr03-e: 2857 of 2857 detections found in detections.created
+        detection latency from Kafka publication of the flow: p50=1804 p95=3514 max=3819 ms
+        detection latency from import start: p50=13422 p95=18798 max=19525 ms
+        importer: first publication after 8005 ms, total 15777 ms, 1522 flows/s, peak RSS 69 MB
+  PASS  nfr03-f: 23069 flows, partition [4]
+  PASS  nfr03-f: end times never decrease in processing order
+  PASS  nfr03-f: 17 neighbours with equal end time follow the tie-break key
+  PASS  nfr03-f: 2989 detections, content+order sha256=77c306dd8e707952, identical to run solo-b
+  PASS  nfr03-f: 2989 of 2989 detections found in detections.created
+        detection latency from Kafka publication of the flow: p50=1824 p95=3467 max=3803 ms
+        detection latency from import start: p50=13673 p95=18668 max=19471 ms
+        importer: first publication after 7975 ms, total 15680 ms, 1471 flows/s, peak RSS 68 MB
+  PASS  detections.created holds 5846 messages, all accounted for
+        analysis: 47080 flows in 11.5 s = 4083 flows/s
+  PASS  importers overlap for 15.7 s, publishing overlaps for 7.7 s; analysis switched dataset 741 times
+
+### Negative control: importer from before the change (312de73), same test. The FAIL lines are expected.
+== control
+  PASS  47080 flows processed, each once, without a gap in the offsets of partitions [0, 1, 2, 3, 4, 5]
+  FAIL  nfr03-a: 24011 flows, partition [0, 1, 2, 3, 4, 5]
+  FAIL  nfr03-a: end times never decrease in processing order
+  FAIL  nfr03-a: 6 neighbours with equal end time follow the tie-break key
+  FAIL  nfr03-a: 13709 detections, content+order sha256=1300caedd8f3e4c3
+  PASS  nfr03-a: 13709 of 13709 detections found in detections.created
+        detection latency from Kafka publication of the flow: p50=1601 p95=2466 max=2492 ms
+        detection latency from import start: p50=17547 p95=19815 max=19937 ms
+        importer: first publication after 3648 ms, total 17569 ms, 1367 flows/s, peak RSS 57 MB
+  FAIL  nfr03-b: 23069 flows, partition [0, 1, 2, 3, 4, 5]
+  FAIL  nfr03-b: end times never decrease in processing order
+  FAIL  nfr03-b: 4 neighbours with equal end time follow the tie-break key
+  FAIL  nfr03-b: 12943 detections, content+order sha256=c51c41f8feacc28f
+  PASS  nfr03-b: 12943 of 12943 detections found in detections.created
+        detection latency from Kafka publication of the flow: p50=1521 p95=2401 max=2488 ms
+        detection latency from import start: p50=17373 p95=19380 max=19585 ms
+        importer: first publication after 3184 ms, total 17114 ms, 1348 flows/s, peak RSS 57 MB
+  PASS  detections.created holds 26652 messages, all accounted for
+        analysis: 47080 flows in 16.7 s = 2816 flows/s
+  PASS  importers overlap for 17.1 s, publishing overlaps for 13.4 s; analysis switched dataset 1605 times
