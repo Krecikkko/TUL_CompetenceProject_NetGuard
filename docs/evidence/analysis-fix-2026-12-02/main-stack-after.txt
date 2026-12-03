@@ -1,0 +1,4 @@
+main stack flows/detections: 53105 22239
+main flows.normalized: flows.normalized:0:7987 flows.normalized:1:8652 flows.normalized:2:7356 flows.normalized:3:14009 flows.normalized:4:6779 flows.normalized:5:8322
+main detections.created: detections.created:0:7144 detections.created:1:7143 detections.created:2:7962
+main analysis container: 2026-12-02T15:28:21.936770127Z running=true image=sha256:c635d1d8427da0c2263dbd82130cf6769dc94f2d011b1e95cf6bd519185efd40

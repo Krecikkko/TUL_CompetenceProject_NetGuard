@@ -1,6 +1,6 @@
-"""NFR03 evidence tool: reproduce the order-dependent KeyError in the UNMODIFIED
-analysis module (FlowHandler.py:61) and show that it depends on input order
-(see docs/issues/ANALYSIS-002).
+"""NFR03 / ANALYSIS-002 evidence tool: check the analysis code in the image for the profile
+lifecycle KeyError (see docs/issues/ANALYSIS-002). Code from before the fix (commit 25ae575)
+raises it for recorded NFR03 data; the fixed code must report KeyErrors=0 for every run.
 
 For each dataset the exact FlowEvents published to Kafka are replayed through a
 fresh FlowProcessor (a) in consumption-like order (partitions merged by producer

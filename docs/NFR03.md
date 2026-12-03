@@ -10,6 +10,14 @@
 > correct for interleaved datasets**. That is a separate module issue
 > ([ANALYSIS-001](issues/ANALYSIS-001-interleaved-dataset-state-interference.md)) and outside
 > the scope of NFR03.
+>
+> **Update (2026-12-02, 22:08 UTC, branch `fix/analysis-state-and-ordering`, pending merge):**
+> ANALYSIS-001 and ANALYSIS-002 are fixed in the analysis module and were re-verified end to end
+> (§9). Both integration tests pass again. Detections of concurrent datasets now come from
+> independent per-dataset state: no rule/window appears that the datasets do not trigger alone,
+> and live is −2.8 % against isolated, where it was −19 %. Analysis results are
+> still not fully reliable: they depend on input order within one dataset (§9.4), and other
+> limitations remain (§9.5). Sections 1–8 are the original record and are kept as they were.
 
 Final verification: 2026-12-02, 21:40 UTC, on an **isolated** Compose project
 (`netguard-nfr03`), branch `feature/parallel-importers` (based on `main` @ 3242485). The
@@ -22,7 +30,7 @@ execution.
 |---|---|---|---|
 | 1 | **Concurrent importer operation.** Two importer instances actively process independent inputs at the same time. | **Verified** | §4.1: processing intervals overlap for 26.5 s of a 26.8 s union, both containers ≈100 % CPU throughout, both exit 0 |
 | 2 | **End-to-end data transmission.** Output of both instances passes through Kafka, analysis, both backend consumers, PostgreSQL, the REST API and the frontend, with exact counts. | **Verified** | §4.2–4.5: 47,080 = 24,011 + 23,069 flows at every stage; 22,655 detections in Kafka = DB = API = frontend |
-| 3 | **Correctness of analysis results for interleaved datasets.** | **Not correct.** This is an existing analysis-module defect, not an NFR03 or integration failure. | §5 and [ANALYSIS-001](issues/ANALYSIS-001-interleaved-dataset-state-interference.md): live detections are −19 % against processing each dataset alone, rule types appear that neither dataset triggers, and results vary between runs |
+| 3 | **Correctness of analysis results for interleaved datasets.** | **Not correct** at the time. This was an existing analysis-module defect, not an NFR03 or integration failure. **After the fix (§9): no cross-dataset interference; the remaining live variation comes from order within a dataset.** | §5 and [ANALYSIS-001](issues/ANALYSIS-001-interleaved-dataset-state-interference.md): live detections are −19 % against processing each dataset alone, rule types appear that neither dataset triggers, and results vary between runs |
 
 NFR03 concerns results 1 and 2, and both are verified. Result 3 limits what the system's
 detections mean under concurrent input. It is reported to the analysis module owner and was
@@ -240,10 +248,13 @@ Limitations of this verdict:
    ([ANALYSIS-001](issues/ANALYSIS-001-interleaved-dataset-state-interference.md)).
    Concurrent importers are verified for transport and persistence, but the detections derived
    from interleaved datasets differ from per-dataset results and are not reproducible between
-   runs.
+   runs. *Update: the interference is fixed (§9). Live results still vary somewhat between runs
+   because of the order within each dataset (§9.4), with or without concurrent importers.*
 3. **Latent availability risk in analysis**
    ([ANALYSIS-002](issues/ANALYSIS-002-order-dependent-keyerror.md)). This is independent of
-   NFR03, but more input disorder does not make it less likely.
+   NFR03, but more input disorder does not make it less likely. *Update: the cause is fixed
+   (§9). `main.py` still has no handler for other unexpected exceptions, and `analysis` still has
+   no restart policy.*
 4. **No dataset identity downstream.** The dataset id exists only in Kafka headers and importer
    provenance; it is not in the DB, the DetectionEvent or the API. Per-importer attribution in
    this test relies on time-disjoint datasets.
@@ -254,7 +265,9 @@ Limitations of this verdict:
    deferred item.
 7. **Weak analysis log check:** `analysis` writes with `print()` and Python output buffering is
    not disabled, so its log was empty. The "no analysis errors" check therefore relies on lag 0,
-   the same container and 0 restarts, not on log content.
+   the same container and 0 restarts, not on log content. *Update: the analysis service now
+   logs dataset-state creation and removal with `flush=True`, so its log is no longer empty.
+   Other `print()` output is still buffered.*
 
 ## 7. Outlook: NFR04 (not tested)
 
@@ -273,11 +286,76 @@ consumers do not depend on a specific producer. Things to expect:
 |---|---|
 | `scripts/nfr03-parallel-importers.sh` | test harness (non-destructive, delta-based) |
 | `scripts/compose.nfr03-isolated.yaml` | test-only Compose override for the isolated project |
-| `scripts/nfr03-analysis-replay.py`, `scripts/nfr03-analysis-keyerror.py` | offline replay tools for ANALYSIS-001/002 (unmodified module code) |
+| `scripts/nfr03-analysis-replay.py`, `scripts/nfr03-analysis-keyerror.py` | offline replay tools for ANALYSIS-001/002. The replay was adapted in §9 to run through the production `DatasetRouter`; the legacy shared-state scenario is kept as a column |
 | `docs/evidence/nfr03-2026-12-02/` | final-run evidence (summaries, reports, logs, replay outputs); ≈100 KB |
-| `docs/issues/ANALYSIS-001-…md`, `docs/issues/ANALYSIS-002-…md` | issues for the analysis module owner |
+| `docs/evidence/analysis-fix-2026-12-02/` | re-verification after the analysis fixes (§9); ≈140 KB |
+| `docs/issues/ANALYSIS-001-…md`, `docs/issues/ANALYSIS-002-…md` | issues for the analysis module owner, with a resolution section each |
 | `.gitignore` | `data/nfr03/` (≈740 MB of captures, never committed) |
 
 Not committed: the PCAP files, the full Kafka dumps (`kafka_flows.tsv` 19 MB,
 `kafka_detections.jsonl` 10 MB), the API JSON dumps and the full detection-consumer log.
 Regenerate them with §3.3.
+
+## 9. Re-verification after the analysis fixes (2026-12-02, 22:08 UTC)
+
+Branch `fix/analysis-state-and-ordering` (base 25ae575). The analysis image was rebuilt and
+run on the same isolated project `netguard-nfr03`; its earlier data was kept and every check is
+delta-based. The normal stack was identical before and after. Evidence:
+[docs/evidence/analysis-fix-2026-12-02/](evidence/analysis-fix-2026-12-02/).
+
+### 9.1 Changes (analysis module only)
+
+- **ANALYSIS-002:** the IP profile carries a reference count of the window-queue entries that
+  use it, and is removed only when that count is 0
+  ([resolution](issues/ANALYSIS-002-order-dependent-keyerror.md#resolution-2026-12-02)).
+- **ANALYSIS-001:** there is one `FlowProcessor` + `AlertCrafterLogic` per dataset, selected by
+  the existing header `netguard-dataset-id`. Messages without it share one default state, which
+  is the previous behaviour. An idle dataset's state is dropped after 15 min
+  ([resolution](issues/ANALYSIS-001-interleaved-dataset-state-interference.md#resolution-2026-12-02)).
+
+### 9.2 Integration tests
+
+| Test | Before fixes | After fixes |
+|---|---|---|
+| `scripts/e2e-smoke-test.sh` (synscan, 1 importer) | PASSED | **PASSED**: 2,002 flows; 13 detections in Kafka = DB = API = frontend |
+| `scripts/nfr03-parallel-importers.sh` | PASSED: 47,080 flows; 22,655 detections | **PASSED**, exit 0: overlap 25.6 s of 27.0 s; 47,080 = 24,011 + 23,069 flows at every stage; 27,269 detections in Kafka = DB = API = frontend; analysis lag 0, no restart, no errors logged |
+
+Unit tests: 19 → 39 test methods. The same 16 older test methods fail before and after, and all 20
+new ones pass ([explanation of the counts](evidence/analysis-fix-2026-12-02/README.md#reading-the-unit-test-counts)).
+
+### 9.3 Detection results (replay of the run's published flows, plus live)
+
+| | Isolated A+B | Interleaved, router | Legacy shared state | Live |
+|---|---:|---:|---:|---:|
+| Before (21:40 run) | 28,092 | — | 23,139 | 22,655 |
+| After (22:08 run) | 28,063 | 28,063, identical content per dataset | 23,155 | 27,269 |
+
+Rule/window combinations that no dataset triggers alone: 317 + 55 live before, 0 after.
+
+### 9.4 Unresolved: order within one dataset (ANALYSIS-003)
+
+The window logic still assumes `start_time` order, which a single importer's stream does not
+provide. As a result, the live output differs from any offline replay and varies between
+runs:
+
+- dataset A alone: live 13,725 vs replay 14,365;
+- dataset A concurrent with B: live 14,003 vs replay 14,445;
+- dataset A, one state, the same flows in three orders: 14,469 (consumption), 4,136 (partition by
+  partition), 543 (sorted by `start_time`). None of these is a ground truth.
+
+This is a pre-existing property that is independent of concurrency. It is tracked as ANALYSIS-003
+and was not changed.
+
+### 9.5 Status overview
+
+| Topic | Status |
+|---|---|
+| IP profile removed while still in use (`KeyError`, ANALYSIS-002) | **Resolved** |
+| Interference between datasets with different ids (ANALYSIS-001) | **Resolved** |
+| Results depend on flow order within a dataset (ANALYSIS-003) | **Unresolved** |
+| Dataset state expires after 15 min without flows (processing time) | By design: later flows of that dataset start a fresh state |
+| Same dataset id imported again before expiration | **Limitation:** continues in the old state, so detections differ from the first import ([details](issues/ANALYSIS-001-interleaved-dataset-state-interference.md#limitations-of-dataset-state)) |
+| Messages without a dataset id, or importers sharing one id | **Limitation:** they share one state |
+| Other unexpected exceptions stop `analysis`, which has no restart policy | Not addressed |
+| Dataset id missing from DetectionEvent, DB and API | Not addressed |
+| 16 older analysis unit tests fail | Not addressed |

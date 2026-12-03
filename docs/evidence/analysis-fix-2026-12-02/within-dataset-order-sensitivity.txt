@@ -1,0 +1,8 @@
+nfr03-a: 24011 flows; consumption-order flows with start_time earlier than predecessor: 5967
+   consumption(CreateTime merge)    total=14469
+   partition-by-partition           total=4136
+   sorted by start_time             total=543
+nfr03-b: 23069 flows; consumption-order flows with start_time earlier than predecessor: 6078
+   consumption(CreateTime merge)    total=13623
+   partition-by-partition           total=3664
+   sorted by start_time             total=482
