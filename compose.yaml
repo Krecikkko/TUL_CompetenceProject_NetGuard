@@ -93,6 +93,9 @@ services:
 
     restart: unless-stopped
 
+    deploy:
+      replicas: ${FLOW_CONSUMER_REPLICAS:-1}
+
     env_file:
       - .env
 
@@ -128,6 +131,9 @@ services:
     command: python manage.py consume_detections
 
     restart: unless-stopped
+
+    deploy:
+      replicas: ${DETECTION_CONSUMER_REPLICAS:-1}
 
     env_file:
       - .env
@@ -195,6 +201,15 @@ services:
 
   analysis:
     build: ./modules/analysis/Scripts
+
+    # An analysis crash (e.g. ANALYSIS-006) must not end detection for good (NFR04).
+    restart: unless-stopped
+
+    # Instances share the six partitions of flows.normalized. All flows of one dataset are on one
+    # partition, so each dataset keeps its complete analysis state in one instance.
+    deploy:
+      replicas: ${ANALYSIS_REPLICAS:-1}
+
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     depends_on:
