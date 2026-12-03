@@ -9,6 +9,7 @@ import json
 import re
 import secrets
 import sys
+import tempfile
 import time
 import urllib.parse
 from datetime import datetime, timezone
@@ -130,35 +131,34 @@ def tc031(c):
 
 @case("TC-032", ["NFR09"], "No production dependency", "All scenarios run in an isolated environment without real-network access")
 def tc032(c):
-    net = f"{lib.os.environ['COMPOSE_PROJECT_NAME']}-network"
-    cid = {s: container(s) for s in ("analysis", "backend", "backend-flow-consumer", "backend-detection-consumer", "postgres", "kafka")}
-    # cut the running containers off from every external network: an internal network has no gateway
-    inner = net + "-internal"
-    run("docker", "network", "create", "--internal", inner)
+    # deploy the stack again, empty, on an internal network: it has no gateway, so no container reaches anything outside
+    override = lib.Path(tempfile.mkdtemp()) / "internal.yaml"
+    override.write_text("networks:\n  netguard:\n    internal: true\n")
+    normal = lib.os.environ["COMPOSE_FILE"]
+    compose("--profile", "importer", "down", "-v", "--remove-orphans")
+    lib.os.environ["COMPOSE_FILE"] = f"{normal}:{override}"
     try:
-        for s, i in cid.items():
-            run("docker", "network", "connect", "--alias", s, inner, i)
-            run("docker", "network", "disconnect", net, i)
+        compose("up", "-d", "--wait", timeout=600)
         py = "import socket; socket.setdefaulttimeout(3); socket.create_connection(('1.1.1.1', 443))"
-        c.check(run("docker", "exec", cid["backend"], "python", "-c", py, check=False).returncode != 0, "containers have no route to external networks")
-        run("docker", "restart", *(cid[s] for s in ("analysis", "backend", "backend-flow-consumer", "backend-detection-consumer")))
-        time.sleep(20)
-        before = int(sql("select count(*) from core_networkflow")[0][0]), int(sql("select count(*) from core_detection")[0][0])
-        image = run("docker", "inspect", "-f", "{{.Image}}", compose("--profile", "importer", "run", "-d", "--no-deps", "pcap-importer", "--version").stdout.strip()).stdout.strip()
-        p = run("docker", "run", "--rm", "--network", inner, "-e", "NETGUARD_INGEST_KAFKA_BOOTSTRAP_SERVERS=kafka:9092", "-v", f"{FX}:/data/systest:ro", image,
-                "flows", "/data/systest/port-scan.jsonl", "--dataset-id", f"tc032-{RUN}", check=False)
-        c.check(p.returncode == 0 and "delivered=4644/4644" in p.stdout, f"import on the isolated network: {p.stdout.splitlines()[-1].strip() if p.stdout else p.stderr[-200:]}")
-        for _ in range(60):
-            after = int(sql("select count(*) from core_networkflow")[0][0]), int(sql("select count(*) from core_detection")[0][0])
-            if after[0] - before[0] == 4644 and after[1] > before[1]:
-                break
-            time.sleep(2)
-        c.check(after[0] - before[0] == 4644 and after[1] > before[1], f"flows and detections stored without any external network: +{after[0] - before[0]} flows, +{after[1] - before[1]} detections")
+        c.check(compose("exec", "-T", "backend", "python", "-c", py, check=False).returncode != 0, "containers have no route to external networks")
+        for name in ("port-scan", "dos-http-flood", "brute-force", "abnormal-surge"):
+            rows = lambda: (count("core_networkflow"), count("core_detection"), sql("select count(distinct type) from core_detection")[0][0])
+            before = rows()
+            rc, rep, out = import_file(FX / f"{name}.jsonl", f"tc032-{name}-{RUN}")
+            n, after = rep["kafka"]["delivered"] if rep else 0, rows()
+            for _ in range(120):
+                if after[0] - before[0] == n and after[1] > before[1]:
+                    break
+                time.sleep(1)
+                after = rows()
+            c.check(rc == 0 and n and after[0] - before[0] == n and after[1] > before[1],
+                    f"{name}: import exit {rc}, {n} flows delivered, +{after[0] - before[0]} flows and +{after[1] - before[1]} detections stored")
+        py = "import urllib.request as u; print(u.urlopen('http://frontend/api/detections/').status)"
+        c.check("200" in compose("exec", "-T", "backend", "python", "-c", py, check=False).stdout, "API answers through the frontend on the isolated network")
     finally:
-        for s, i in cid.items():
-            run("docker", "network", "connect", "--alias", s, net, i, check=False)
-            run("docker", "network", "disconnect", "-f", inner, i, check=False)
-        run("docker", "network", "rm", inner)
+        compose("--profile", "importer", "down", "-v", "--remove-orphans")
+        lib.os.environ["COMPOSE_FILE"] = normal
+        compose("up", "-d", "--wait", timeout=600)
     c.note("external access is needed only to build images and download public sample captures")
 
 
