@@ -18,3 +18,6 @@ data/pcap-input/*
 
 # NFR03 parallel-importer test captures (downloaded / derived, not committed)
 data/nfr03/
+
+# Output of scripts/test-modules.sh and the system test campaign
+test-results/

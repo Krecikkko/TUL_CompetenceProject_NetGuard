@@ -1,0 +1,241 @@
+"""Shared helpers for the NetGuard system tests. Needs the isolated stack and environment
+variables of scripts/system-test/env.sh; only reads from or publishes to that stack."""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+import traceback
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from confluent_kafka import Consumer, Producer, TopicPartition
+
+ROOT = Path(__file__).resolve().parents[2]
+if "netguard-systest" not in os.environ.get("COMPOSE_PROJECT_NAME", "") and not os.environ.get("SYSTEST_ALLOW_ANY_PROJECT"):
+    sys.exit("refusing to run: source scripts/system-test/env.sh first (isolated stack only)")
+API, FRONTEND, BOOTSTRAP = os.environ["API_URL"], os.environ["FRONTEND_URL"], os.environ["KAFKA_BOOTSTRAP_SERVERS"]
+FLOWS, DETECTIONS = "flows.normalized", "detections.created"
+GROUPS = {"netguard-analysis": FLOWS, "netguard-flow-consumer": FLOWS, "netguard-detection-consumer": DETECTIONS}
+
+
+def run(*cmd, check=True, timeout=600, **kw):
+    p = subprocess.run([str(c) for c in cmd], cwd=ROOT, capture_output=True, text=True, timeout=timeout, **kw)
+    if check and p.returncode:
+        raise RuntimeError(f"{' '.join(map(str, cmd))[:200]} -> {p.returncode}\n{p.stderr[-1500:]}")
+    return p
+
+
+def compose(*args, **kw):
+    return run("docker", "compose", *args, **kw)
+
+
+def container(service):
+    return compose("ps", "-aq", service).stdout.split()[0]
+
+
+def sql(query):
+    out = compose("exec", "-T", "postgres", "sh", "-c",
+                  'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tA -F "|" -c "$0"', query).stdout
+    return [line.split("|") for line in out.splitlines() if line]
+
+
+def count(table):
+    return int(sql(f"select count(*) from {table}")[0][0])
+
+
+def http(path, method="GET", headers=None, data=None, base=API, timeout=60):
+    """(status, body text, headers); never raises for HTTP errors."""
+    req = urllib.request.Request(base + path, method=method, headers=headers or {}, data=data)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read().decode("utf-8", "replace"), dict(r.headers)
+    except urllib.error.HTTPError as e:
+        return e.code, e.read().decode("utf-8", "replace"), dict(e.headers)
+
+
+def get(path):
+    status, body, _ = http(path)
+    if status != 200:
+        raise RuntimeError(f"GET {path} -> {status}")
+    return json.loads(body)
+
+
+# ------------------------------------------------------------------------------- Kafka
+def _client(group="systest-reader"):
+    return Consumer({"bootstrap.servers": BOOTSTRAP, "group.id": group, "enable.auto.commit": False,
+                     "auto.offset.reset": "earliest"})
+
+
+def partitions(topic):
+    c = _client()
+    n = len(c.list_topics(topic, timeout=20).topics[topic].partitions)
+    c.close()
+    return range(n)
+
+
+def end_offsets(topic):
+    c = _client()
+    ends = {p: c.get_watermark_offsets(TopicPartition(topic, p), timeout=20)[1]
+            for p in c.list_topics(topic, timeout=20).topics[topic].partitions}
+    c.close()
+    return ends
+
+
+def lag(group):
+    topic = GROUPS[group]
+    c = _client(group)  # reads committed offsets only, never subscribes, so it does not join the group
+    tps = [TopicPartition(topic, p) for p in c.list_topics(topic, timeout=20).topics[topic].partitions]
+    total = 0
+    for tp in c.committed(tps, timeout=20):
+        low, high = c.get_watermark_offsets(tp, timeout=20)
+        total += high - (tp.offset if tp.offset >= 0 else low)
+    c.close()
+    return total
+
+
+def read_range(topic, start, end):
+    """All messages in [start, end) as dicts with value, headers, partition, offset, timestamp."""
+    c, out, want = _client(), [], sum(end[p] - start.get(p, 0) for p in end)
+    c.assign([TopicPartition(topic, p, start.get(p, 0)) for p in end if end[p] > start.get(p, 0)])
+    deadline = time.time() + 120
+    while len(out) < want and time.time() < deadline:
+        for m in c.consume(1000, 1.0):
+            if not m.error() and m.offset() < end[m.partition()]:
+                out.append({"value": json.loads(m.value()), "partition": m.partition(), "offset": m.offset(),
+                            "timestamp": m.timestamp()[1], "key": (m.key() or b"").decode(),
+                            "headers": {k: v.decode() for k, v in m.headers() or []}})
+    c.close()
+    if len(out) < want:
+        raise RuntimeError(f"read {len(out)} of {want} messages from {topic}")
+    return out
+
+
+def publish(events, dataset_id):
+    """Publish FlowEvents the way the importer does (same key and dataset header)."""
+    p = Producer({"bootstrap.servers": BOOTSTRAP, "enable.idempotence": True, "linger.ms": 20})
+    for e in events:
+        p.produce(FLOWS, key=dataset_id.encode(), value=json.dumps(e).encode(),
+                  headers=[("netguard-dataset-id", dataset_id.encode())])
+        p.poll(0)
+    assert p.flush(30) == 0
+
+
+def settle(timeout=600, stable=3):
+    """Wait until every consumer group has caught up and no new detections appear."""
+    deadline, last, since = time.time() + timeout, None, time.time()
+    while time.time() < deadline:
+        now = (sum(lag(g) for g in GROUPS), sum(end_offsets(DETECTIONS).values()))
+        if now[0] or now != last:
+            last, since = now, time.time()
+        elif time.time() - since >= stable:
+            return
+        time.sleep(0.5)
+    raise RuntimeError(f"pipeline did not settle within {timeout}s: lag={[(g, lag(g)) for g in GROUPS]}")
+
+
+# ---------------------------------------------------------------------------- importer
+def import_file(path, dataset_id=None, kind=None, extra=()):
+    """Run one real pcap-importer container; returns (exit code, report or None, output text)."""
+    path = Path(path).resolve()
+    kind = kind or ("pcap" if path.suffix in (".pcap", ".pcapng", ".cap") else "flows")
+    args = ["--dataset-id", dataset_id] if dataset_id else []
+    p = compose("--profile", "importer", "run", "--rm", "--no-deps", "-T", "-v", f"{path.parent}:/data/systest:ro",
+                "pcap-importer", kind, f"/data/systest/{path.name}", "--json", *args, *extra, check=False, timeout=3600)
+    try:
+        report = json.loads(p.stdout)[0]
+    except (ValueError, IndexError):
+        report = None
+    return p.returncode, report, p.stdout + p.stderr
+
+
+class Delta:
+    """Everything one experiment added to the topics and tables."""
+
+    def __init__(self):
+        self.flow0, self.det0 = end_offsets(FLOWS), end_offsets(DETECTIONS)
+        self.db_flow0, self.db_det0 = count("core_networkflow"), count("core_detection")
+        self.max_id = int(sql("select coalesce(max(id),0) from core_detection")[0][0])
+
+    def collect(self):
+        settle()
+        self.flows = read_range(FLOWS, self.flow0, end_offsets(FLOWS))
+        self.detections = [m["value"] for m in read_range(DETECTIONS, self.det0, end_offsets(DETECTIONS))]
+        self.db_flows = count("core_networkflow") - self.db_flow0
+        self.db_dets = count("core_detection") - self.db_det0
+        return self
+
+
+def parse_time(s):
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def trigger_time(d):
+    """Start time of the flow that triggered a detection (window_start + W, see AlertCrafter)."""
+    return parse_time(d["window_start"]) + timedelta(seconds=d["duration_seconds"])
+
+
+# --------------------------------------------------------------------- result recorder
+CASES = []
+
+
+def case(tc, reqs, title, expected):
+    def wrap(fn):
+        CASES.append((tc, reqs, title, expected, fn))
+        return fn
+    return wrap
+
+
+class Recorder:
+    def __init__(self, evidence):
+        self.checks, self.notes, self.evidence = [], [], evidence
+
+    def check(self, ok, text):
+        """An acceptance condition; any failing one makes the test case FAIL."""
+        self.checks.append({"ok": bool(ok), "text": text})
+        print(f"  {'ok  ' if ok else 'FAIL'} {text}", flush=True)
+        return bool(ok)
+
+    def note(self, text):
+        """An observation without influence on the status."""
+        self.notes.append(text)
+        print(f"  note {text}", flush=True)
+
+    def save(self, name, data):
+        self.evidence.mkdir(parents=True, exist_ok=True)
+        text = data if isinstance(data, str) else json.dumps(data, indent=1, default=str)
+        (self.evidence / name).write_text(text.rstrip("\n") + "\n")
+
+
+def main(suite, evidence, only=()):
+    """Run all registered cases and write <evidence>/<suite>.json. Exit 1 if any case did not pass."""
+    evidence = Path(evidence)
+    commit = run("git", "rev-parse", "HEAD").stdout.strip()
+    results = []
+    target = evidence / f"{suite}.json"
+    if only and target.exists():
+        results = [r for r in json.loads(target.read_text()) if r["id"] not in only]
+    for tc, reqs, title, expected, fn in CASES:
+        if only and tc not in only:
+            continue
+        print(f"\n== {tc} {title}", flush=True)
+        rec, t0, error = Recorder(evidence), time.time(), None
+        try:
+            fn(rec)
+            status = "PASS" if rec.checks and all(c["ok"] for c in rec.checks) else "FAIL"
+        except Exception:  # the harness could not finish the test: not a verdict about the system
+            error, status = re.sub(r"/(home|tmp)/\S+/", "", traceback.format_exc()[-1500:]), "BLOCKED"
+            print(error)
+        print(f"-> {tc} {status}", flush=True)
+        results.append({"id": tc, "requirements": reqs, "title": title, "expected": expected, "status": status,
+                        "checks": rec.checks, "notes": rec.notes, "error": error, "commit": commit,
+                        "started": datetime.fromtimestamp(t0, timezone.utc).isoformat(timespec="seconds"),
+                        "duration_s": round(time.time() - t0, 1)})
+        evidence.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(sorted(results, key=lambda r: r["id"]), indent=1) + "\n")
+    bad = [r["id"] for r in results if r["status"] != "PASS"]
+    print(f"\n{len(results) - len(bad)} passed, {len(bad)} not passed: {' '.join(bad)}")
+    sys.exit(1 if bad else 0)
