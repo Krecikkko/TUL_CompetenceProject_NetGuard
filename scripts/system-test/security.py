@@ -153,7 +153,7 @@ def tc032(c):
                 after = rows()
             c.check(rc == 0 and n and after[0] - before[0] == n and after[1] > before[1],
                     f"{name}: import exit {rc}, {n} flows delivered, +{after[0] - before[0]} flows and +{after[1] - before[1]} detections stored")
-        py = "import urllib.request as u; print(u.urlopen('http://frontend/api/detections/').status)"
+        py = "import urllib.request as u; print(u.urlopen(u.Request('http://frontend/api/detections/', headers={'Host': 'localhost'})).status)"
         c.check("200" in compose("exec", "-T", "backend", "python", "-c", py, check=False).stdout, "API answers through the frontend on the isolated network")
     finally:
         compose("--profile", "importer", "down", "-v", "--remove-orphans")

@@ -141,7 +141,7 @@ bash infrastructure/kafka/smoke-test.sh
 ```
 
 Run the contract validator and producer/consumer tests using the separate scripts
-already documented in `contracts/kafka/README.md` and `docs/kafka-integration.md`.
+already documented in `contracts/kafka/README.md` and `docs/NetGuard_Kafka_Integration_Guide_EN.md`.
 
 This diagnostics layer supports NFR08 (observability), NFR03 (checking multiple
 processing consumers), NFR04 (watching lag across worker restart), and the NetGuard

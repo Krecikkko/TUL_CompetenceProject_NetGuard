@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| GitHub issue | none yet |
+| GitHub issue | [#33](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/33) |
 | Component | `modules/analysis` |
 | Status | **Open**, nothing implemented. Found during ANALYSIS-003 |
 
@@ -31,5 +31,6 @@ One flow from 2026, passed directly to `DatasetRouter.ClassifyFlow`:
 
 ## Impact
 
-One such flow stops detection for all datasets. The `analysis` service has no restart policy in `compose.yaml`.
+One such flow ends the analysis process. Since the final system test, `compose.yaml` restarts it, so detection continues,
+but the analysis state of all datasets is lost.
 Real traffic is very unlikely to contain such a duration. A faulty or manipulated dataset could.
