@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-DC=(docker compose -f compose.yaml)
+DC=(docker compose)
 "${DC[@]}" up -d --wait kafka
 "${DC[@]}" up --exit-code-from kafka-init kafka-init
 for topic in flows.normalized detections.created; do
