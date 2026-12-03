@@ -32,7 +32,7 @@ for r in runs:
 sys.exit(not (runs and all(r["nfr01_sustained"] and r["nfr02_p95_le_3s"] for r in runs)))
 P
       exit $rc ) ;;
-    capacity) ( scaled; fresh && "$PY" "$T/importer_capacity.py" "$WORK" "$EV" ) ;;
+    capacity) ( scaled; fresh && mkdir -p "$WORK/capacity" && "$PY" "$T/importer_capacity.py" "$WORK/capacity" "$EV" ) ;;
     parallel) [[ -f data/nfr03/bigFlows-part1.pcap ]] || { echo "missing data/nfr03 captures"; return 1; }
       fresh && TIMEOUT=1200 scripts/nfr03-parallel-importers.sh data/nfr03/bigFlows-part1.pcap data/nfr03/bigFlows-part2.pcap "$EV/parallel" ;;
     *) echo "unknown stage: $1"; return 2 ;;

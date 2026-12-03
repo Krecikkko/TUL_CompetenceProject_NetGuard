@@ -183,7 +183,7 @@ def tc025(c):
 def exp01(c):
     settle()
     ds = f"exp01-{RUN}"
-    bad = probe(datetime.now(timezone.utc), 1, 0.1, "10.77.41.1")
+    bad = probe(datetime.now(timezone.utc), 2, 0.1, "10.77.41.1")[:1]
     bad[0]["duration_ms"] = 260000000000000
     before = state("analysis")
     publish(bad, ds)

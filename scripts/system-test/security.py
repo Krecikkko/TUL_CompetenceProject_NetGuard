@@ -141,7 +141,8 @@ def tc032(c):
             run("docker", "network", "disconnect", net, i)
         py = "import socket; socket.setdefaulttimeout(3); socket.create_connection(('1.1.1.1', 443))"
         c.check(run("docker", "exec", cid["backend"], "python", "-c", py, check=False).returncode != 0, "containers have no route to external networks")
-        time.sleep(15)
+        run("docker", "restart", *(cid[s] for s in ("analysis", "backend", "backend-flow-consumer", "backend-detection-consumer")))
+        time.sleep(20)
         before = int(sql("select count(*) from core_networkflow")[0][0]), int(sql("select count(*) from core_detection")[0][0])
         image = run("docker", "inspect", "-f", "{{.Image}}", compose("--profile", "importer", "run", "-d", "--no-deps", "pcap-importer", "--version").stdout.strip()).stdout.strip()
         p = run("docker", "run", "--rm", "--network", inner, "-e", "NETGUARD_INGEST_KAFKA_BOOTSTRAP_SERVERS=kafka:9092", "-v", f"{FX}:/data/systest:ro", image,

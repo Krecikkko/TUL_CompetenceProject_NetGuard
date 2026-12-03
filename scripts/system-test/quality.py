@@ -41,7 +41,7 @@ def detections(name):
 def metrics(tp, fp, tn, fn):
     div = lambda a, b: round(a / b, 3) if b else "N/A"
     p, r = div(tp, tp + fp), div(tp, tp + fn)
-    f1 = "N/A" if "N/A" in (p, r) or p + r == 0 else round(2 * p * r / (p + r), 3)
+    f1 = "N/A" if "N/A" in (p, r) or p + r == 0 else round(2 * tp / (2 * tp + fp + fn), 3)
     return {"TP": tp, "FP": fp, "TN": tn, "FN": fn, "precision": p, "recall": r, "F1": f1, "FPR": div(fp, fp + tn), "FNR": div(fn, fn + tp)}
 
 
