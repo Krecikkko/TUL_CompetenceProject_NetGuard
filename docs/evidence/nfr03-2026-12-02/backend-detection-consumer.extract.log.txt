@@ -1,0 +1,10 @@
+# backend-detection-consumer log since t0: filtered extract (full log: 22912 lines, not committed)
+# lines matching 'Invalid Kafka message|Database error|Traceback': 0
+# 'Saved N detections.' batch total: 22655
+backend-detection-consumer-1  | Saved detection. Rule=PORT_SCAN Type=PORT_SCAN Severity=CRITICAL Window=1 Flows=6
+backend-detection-consumer-1  | Saved detection. Rule=PORT_SCAN Type=PORT_SCAN Severity=LOW Window=2 Flows=10
+backend-detection-consumer-1  | Saved detection. Rule=DoS_Slowloris Type=DOS_LIKE Severity=CRITICAL Window=3 Flows=3
+...
+backend-detection-consumer-1  | Saved detection. Rule=DoS_Hulk Type=DOS_LIKE Severity=LOW Window=22654 Flows=0
+backend-detection-consumer-1  | Saved detection. Rule=DoS_Slowloris Type=DOS_LIKE Severity=CRITICAL Window=22655 Flows=0
+backend-detection-consumer-1  | Saved 61 detections.

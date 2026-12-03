@@ -1,0 +1,28 @@
+rule/method/window                                   isolated A+B  seq A->B interleaved    LIVE
+('Abnormal_Connection_Big_Payloads', 'RULE', 1)              8988      9074        6505    6384
+('Abnormal_Connection_Big_Payloads', 'STATISTICAL', 1)           33        69           0       0
+('Abnormal_Connection_Heavy_Traffic', 'RULE', 1)             9457      9543        6647    6524
+('Abnormal_Connection_Heavy_Traffic', 'RULE', 10)               0         0         403     317
+('Abnormal_Connection_Heavy_Traffic', 'STATISTICAL', 1)           39        17          24      24
+('Abnormal_Connection_Heavy_Traffic', 'STATISTICAL', 10)            6         3           0       0
+('DoS_Hulk', 'RULE', 1)                                         0         0          53      55
+('DoS_Hulk', 'STATISTICAL', 1)                               2624      2648        2299    2267
+('DoS_Hulk', 'STATISTICAL', 10)                               329       353         291     258
+('DoS_Hulk', 'STATISTICAL', 60)                               109       130          86      89
+('DoS_Slowloris', 'RULE', 1)                                  468       481        1254    1218
+('DoS_Slowloris', 'RULE', 10)                                   9        13          39      27
+('DoS_Slowloris', 'RULE', 60)                                   2         7           6       9
+('DoS_Slowloris', 'STATISTICAL', 1)                          2139      2154        2078    2075
+('DoS_Slowloris', 'STATISTICAL', 10)                          314       328         305     278
+('DoS_Slowloris', 'STATISTICAL', 60)                           88        95          92      95
+('PORT_SCAN', 'RULE', 1)                                     1385      1402        1392    1370
+('PORT_SCAN', 'RULE', 10)                                     334       358         339     323
+('PORT_SCAN', 'RULE', 60)                                      61        74          58      76
+('PORT_SCAN', 'STATISTICAL', 1)                              1368      1379        1041    1043
+('PORT_SCAN', 'STATISTICAL', 10)                              266       277         183     172
+('PORT_SCAN', 'STATISTICAL', 60)                               73        78          44      51
+TOTAL                                                       28092     28483       23139   22655
+A_alone: alerts by triggering dataset {'nfr03-a': 14469}; exceptions 0
+B_alone: alerts by triggering dataset {'nfr03-b': 13623}; exceptions {'KeyError': 1}
+A_then_B_sequential: alerts by triggering dataset {'nfr03-a': 14469, 'nfr03-b': 14014}; exceptions {'KeyError': 1}
+interleaved_concurrent: alerts by triggering dataset {'nfr03-b': 12659, 'nfr03-a': 10480}; exceptions 0

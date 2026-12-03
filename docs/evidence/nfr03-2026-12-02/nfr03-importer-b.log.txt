@@ -1,0 +1,7 @@
+ Volume netguard-nfr03_ingestion_output Creating 
+ Volume netguard-nfr03_ingestion_output Created 
+ Container nfr03-importer-b Creating 
+ Container nfr03-importer-b Created 
+{"ts": "2026-12-02T21:40:11+0000", "level": "INFO", "logger": "netguard_ingest", "message": "ingestion started source_type=PCAP file=/data/nfr03-nfr03-importer-b/bigFlows-part2.pcap", "ingestion_id": "ing-b5c85f6063d64fcd99c9c26390f04068", "source_file": "/data/nfr03-nfr03-importer-b/bigFlows-part2.pcap"}
+%4|1796247611.588|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:9092/1: Broker: Coordinator load in progress: retrying
+{"ts": "2026-12-02T21:40:37+0000", "level": "INFO", "logger": "netguard_ingest", "message": "ingestion finished status=COMPLETED_WITH_REJECTIONS flows=23069 rejections=92 output=/data/output/ing-b5c85f6063d64fcd99c9c26390f04068", "ingestion_id": "ing-b5c85f6063d64fcd99c9c26390f04068", "source_file": "/data/nfr03-nfr03-importer-b/bigFlows-part2.pcap"}
