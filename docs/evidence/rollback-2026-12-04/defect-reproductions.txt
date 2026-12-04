@@ -1,0 +1,66 @@
+### #9: python -m unittest DatasetIsolationTests (restored code; all 3 tests fail, as expected)
+test_identical_ips_in_different_datasets_do_not_interfere (DatasetIsolationTests.DatasetIsolationTests.test_identical_ips_in_different_datasets_do_not_interfere) ... FAIL
+test_isolated_and_combined_results_are_identical (DatasetIsolationTests.DatasetIsolationTests.test_isolated_and_combined_results_are_identical) ... 
+  test_isolated_and_combined_results_are_identical (DatasetIsolationTests.DatasetIsolationTests.test_isolated_and_combined_results_are_identical) (interleaving=1) ... FAIL
+  test_isolated_and_combined_results_are_identical (DatasetIsolationTests.DatasetIsolationTests.test_isolated_and_combined_results_are_identical) (interleaving=2) ... FAIL
+  test_isolated_and_combined_results_are_identical (DatasetIsolationTests.DatasetIsolationTests.test_isolated_and_combined_results_are_identical) (interleaving=3) ... FAIL
+  test_isolated_and_combined_results_are_identical (DatasetIsolationTests.DatasetIsolationTests.test_isolated_and_combined_results_are_identical) [one after the other] ... FAIL
+test_same_scan_in_two_datasets_is_reported_for_both (DatasetIsolationTests.DatasetIsolationTests.test_same_scan_in_two_datasets_is_reported_for_both) ... FAIL
+AssertionError: Counter({'{"confidence": 0.10000000000000009, "ds[765 chars]: 1}) != Counter()
+AssertionError: False is not true : detections differ
+AssertionError: False is not true : detections differ
+AssertionError: False is not true : detections differ
+AssertionError: False is not true : detections differ
+AssertionError: Count[345 chars] "PORT_SCAN", "window_start": "2025-01-15T12:29:59.100Z"}': 1}) != Count[345 chars] "PORT_SCAN", "window_start": "2025-01-15T12:29:59.100Z"}': 2})
+Ran 3 tests in 1.053s
+FAILED (failures=6)
+
+### #10: python -m unittest ProfileLifecycleTests (restored code; 5 of 7 tests fail, as expected)
+test_ack_only_flows_do_not_delete_profile_early (ProfileLifecycleTests.ProfileLifecycleTests.test_ack_only_flows_do_not_delete_profile_early) ... ERROR
+test_counters_consistent_for_mixed_flows (ProfileLifecycleTests.ProfileLifecycleTests.test_counters_consistent_for_mixed_flows) ... ok
+test_expired_unused_profiles_are_removed (ProfileLifecycleTests.ProfileLifecycleTests.test_expired_unused_profiles_are_removed) ... ok
+test_profile_kept_while_active_flows_use_it (ProfileLifecycleTests.ProfileLifecycleTests.test_profile_kept_while_active_flows_use_it) ... ERROR
+test_recorded_failing_input_no_keyerror (ProfileLifecycleTests.ProfileLifecycleTests.test_recorded_failing_input_no_keyerror) ... ERROR
+test_recorded_input_sorted_and_consumption_orders (ProfileLifecycleTests.ProfileLifecycleTests.test_recorded_input_sorted_and_consumption_orders) ... 
+  test_recorded_input_sorted_and_consumption_orders (ProfileLifecycleTests.ProfileLifecycleTests.test_recorded_input_sorted_and_consumption_orders) (order='consumption') ... ERROR
+  test_recorded_input_sorted_and_consumption_orders (ProfileLifecycleTests.ProfileLifecycleTests.test_recorded_input_sorted_and_consumption_orders) (order='sorted') ... ERROR
+test_service_originated_flows_reference_destination_profile (ProfileLifecycleTests.ProfileLifecycleTests.test_service_originated_flows_reference_destination_profile) ... FAIL
+KeyError: '192.0.2.10'
+KeyError: '192.0.2.10'
+KeyError: '172.16.133.14'
+KeyError: '172.16.133.14'
+KeyError: '172.16.133.14'
+AssertionError: Items in the first set but not the second:
+Ran 7 tests in 0.006s
+FAILED (failures=1, errors=5)
+
+### #10 on the running stack: two valid ACK-only flows of one host, 61 s apart
+analysis Exited (1) 11 seconds ago
+ReceivedFlow
+Traceback (most recent call last):
+  File "/app/main.py", line 64, in <module>
+    main()
+NetGuard Detection Engine started...
+NetGuard Detection Engine stopped.
+  File "/app/main.py", line 44, in main
+    flow_processor.ClassifyFlow(flow)
+  File "/app/FlowHandler.py", line 61, in ClassifyFlow
+    flowIpProfile = self.flowData.IPRegistry[flow.src_ip] 
+                    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+KeyError: '192.0.2.10'
+
+### #11: scripts/analysis-003-verify.py on the importer output of bigFlows-part1.pcap (exit code 1)
+<scratch>/a003/ing-a286d17aeaa541c8a4370ac591098a3d
+ flows.jsonl: flows=24011 ending earlier than their predecessor=4968
+   1 s window: wrong contents after 384 flows (every 50th flow checked, by count); de-duplication resets=131, reset boundary moved backwards=0
+  10 s window: wrong contents after 370 flows (every 50th flow checked, by count); de-duplication resets=12, reset boundary moved backwards=0
+  60 s window: wrong contents after 283 flows (every 50th flow checked, by count); de-duplication resets=1, reset boundary moved backwards=0
+  detections=14379 content+order sha256=06b2b5c23894f467; raised by a flow longer than the reported window=2459
+
+### #12: the same flows twice through one FlowProcessor, as in the service
+first import: 14379 detections
+same data again: 5676 detections
+
+### Control: the same unittest modules on commit 119b7b1, which has the reverted fixes
+Ran 10 tests in 0.982s
+OK

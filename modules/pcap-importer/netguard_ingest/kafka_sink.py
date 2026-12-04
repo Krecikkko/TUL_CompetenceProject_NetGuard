@@ -1,9 +1,9 @@
 """Kafka publisher for normalised flows (topic ``flows.normalized``).
 
 The message value is the FlowEvent v1 object (exactly the contract fields).
-The key is the dataset id (``src_ip`` for messages without one), so all flows
-of one dataset land on one partition and are consumed in the order in which
-they were published, which is what the analysis module's time windows need.
+The key is ``src_ip``, as in ``examples/kafka/common.kafka_key``, so all flows
+of one source land on one partition in order, which is what the analysis
+module's per-source time windows need.
 
 Provenance that is not part of the contract travels as message headers, so
 consumers can trace an event back to its ingestion (F15) without the payload
@@ -85,10 +85,9 @@ class KafkaFlowPublisher:
     def publish(self, event: dict[str, Any], headers: dict[str, str | None]) -> None:
         value = json.dumps(event, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
         kafka_headers = [(k, v.encode("utf-8")) for k, v in headers.items() if v is not None]
-        key = headers.get(HEADER_DATASET_ID) or event["src_ip"]
         while True:
             try:
-                self._producer.produce(self.topic, key=key.encode("utf-8"), value=value,
+                self._producer.produce(self.topic, key=event["src_ip"].encode("utf-8"), value=value,
                                        headers=kafka_headers, on_delivery=self._on_delivery)
                 break
             except BufferError:

@@ -16,7 +16,7 @@ The importer also accepts and publishes it.
 
 ## Reproduction
 
-One flow from 2026, passed directly to `DatasetRouter.ClassifyFlow`:
+One flow from 2026, passed directly to `FlowProcessor.ClassifyFlow`:
 
 | `duration_ms` | Result |
 |---|---|
@@ -26,7 +26,7 @@ One flow from 2026, passed directly to `DatasetRouter.ClassifyFlow`:
 
 ## Affected code
 
-- `modules/analysis/Scripts/FlowHandler.py:42`: the calculation that fails.
+- `modules/analysis/Scripts/FlowHandler.py:40`: the calculation that fails.
 - `modules/analysis/Scripts/main.py`: only `KeyboardInterrupt` is caught, so the service ends.
 
 ## Impact

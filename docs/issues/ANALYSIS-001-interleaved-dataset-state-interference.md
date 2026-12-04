@@ -7,7 +7,7 @@
 | Found by | NFR03 parallel-importer integration test, 2026-12-02 ([docs/NFR03.md](../NFR03.md)) |
 | Type | correctness defect in the module's internal state handling (not an integration-boundary defect) |
 | Severity | Medium: the service keeps running and emits valid DetectionEvents, but with two concurrent importers the detections it emits differ from what the same data gives when processed alone |
-| Status | **Fixed and verified, pending merge** on branch `fix/analysis-state-and-ordering` (GitHub issue #9 stays open until merged). See [Resolution](#resolution-2026-12-02). The sections up to *Expected behaviour* describe the defect as found and are kept unchanged; the reproduction commands there refer to the script version of commit 25ae575. |
+| Status | **Open.** The fix from PR #14 was reverted on 2026-12-04, because the analysis module belongs to another area. GitHub issue #9. The current code behaves as described up to *Expected behaviour*. Reproduction without Docker: `modules/analysis/Tests/known_defects/DatasetIsolationTests.py` |
 
 ## Summary
 
@@ -120,6 +120,9 @@ same time. Possible directions, which the integration team did not implement:
 Any of these is a change to the module's internal design and is left to its owner.
 
 ## Resolution (2026-12-02)
+
+> **Historical: this solution is no longer in the code.** It was part of `main` from PR #14 until the rollback of 2026-12-04
+> and can be read in commit `312de73`. It shows one possible approach, not the required one. All results below are for that version.
 
 ### Confirmed root cause
 

@@ -32,7 +32,7 @@ Source: [`window-and-content-verification.txt`](../evidence/analysis-003-2026-12
 ## Affected code
 
 - `modules/analysis/Scripts/AlertCrafter.py:53`: calculates `window_start` from `flow.start_time`.
-- `modules/analysis/Scripts/FlowHandler.py:40-47`: removes flows from the windows by end time.
+- `modules/analysis/Scripts/FlowHandler.py:38-45`: removes flows from the windows by end time.
 
 ## Impact
 

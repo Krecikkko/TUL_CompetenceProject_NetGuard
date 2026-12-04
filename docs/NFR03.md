@@ -18,6 +18,10 @@
 > and live is −2.8 % against isolated, where it was −19 %. Analysis results are
 > still not fully reliable: they depend on input order within one dataset (§9.4), and other
 > limitations remain (§9.5). Sections 1–8 are the original record and are kept as they were.
+>
+> **Update (2026-12-04): the fixes for ANALYSIS-001, -002 and -003 were reverted.** They were application changes outside the
+> scope of the integration work. The three defects are open again, and §9 and §10 are historical. The application
+> code is again the version tested in §1–8, but the NFR03 test was not repeated.
 
 Final verification: 2026-12-02, 21:40 UTC, on an **isolated** Compose project
 (`netguard-nfr03`), branch `feature/parallel-importers` (based on `main` @ 3242485). The
@@ -286,7 +290,7 @@ consumers do not depend on a specific producer. Things to expect:
 |---|---|
 | `scripts/nfr03-parallel-importers.sh` | test harness (non-destructive, delta-based) |
 | `scripts/compose.nfr03-isolated.yaml` | test-only Compose override for the isolated project |
-| `scripts/nfr03-analysis-replay.py`, `scripts/nfr03-analysis-keyerror.py` | offline replay tools for ANALYSIS-001/002. The replay was adapted in §9 to run through the production `DatasetRouter`; the legacy shared-state scenario is kept as a column |
+| `scripts/nfr03-analysis-replay.py`, `scripts/nfr03-analysis-keyerror.py` | offline replay tools for ANALYSIS-001/002. The results in §9 were made with the versions in commit `312de73` |
 | `docs/evidence/nfr03-2026-12-02/` | final-run evidence (summaries, reports, logs, replay outputs); ≈100 KB |
 | `docs/evidence/analysis-fix-2026-12-02/` | re-verification after the analysis fixes (§9); ≈140 KB |
 | `docs/issues/ANALYSIS-001-…md`, `docs/issues/ANALYSIS-002-…md` | issues for the analysis module owner, with a resolution section each |
@@ -296,7 +300,9 @@ Not committed: the PCAP files, the full Kafka dumps (`kafka_flows.tsv` 19 MB,
 `kafka_detections.jsonl` 10 MB), the API JSON dumps and the full detection-consumer log.
 Regenerate them with §3.3.
 
-## 9. Re-verification after the analysis fixes (2026-12-02, 22:08 UTC)
+## 9. Historical: re-verification after the analysis fixes (2026-12-02, 22:08 UTC)
+
+> The fixes were reverted on 2026-12-04. "Resolved" in this section refers to commit `312de73`.
 
 Branch `fix/analysis-state-and-ordering` (base 25ae575). The analysis image was rebuilt and
 run on the same isolated project `netguard-nfr03`; its earlier data was kept and every check is
@@ -360,7 +366,9 @@ and was not changed.
 | Dataset id missing from DetectionEvent, DB and API | Not addressed |
 | 16 older analysis unit tests fail | Not addressed |
 
-## 10. Flow ordering (ANALYSIS-003, 2026-12-03)
+## 10. Historical: flow ordering (ANALYSIS-003, 2026-12-03)
+
+> This change was reverted on 2026-12-04. The Kafka key is `src_ip` again, and flows are published when they close.
 
 The order problem in §9.4 is now addressed in the importer: flows are published by end time, and the
 Kafka key is the dataset id instead of `src_ip` (§2.1 describes the earlier state). Each importer still

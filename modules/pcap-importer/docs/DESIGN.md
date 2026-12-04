@@ -8,7 +8,7 @@ Architecture position (NetGuard Application Architecture, *Ingestion Tier*):
 
 ```text
 prepared PCAP / flow files ──► [PCAP/Flow Importer] ──┬─► FlowEvent v1 JSON-lines (+ provenance, report)
-                                 this subsystem         └─► Kafka flows.normalized (optional, key = dataset id)
+                                 this subsystem         └─► Kafka flows.normalized (optional, key = src_ip)
 ```
 
 | Component | Module | Responsibility |
@@ -303,17 +303,12 @@ When publishing to Kafka, `flow_id`, `ingestion_id`, `source_type` and
   tier, so no database is used.
 * **Kafka (optional)**: when bootstrap servers are configured, every flow written
   to `flows.jsonl` is also produced to `flows.normalized` (idempotent producer,
-  `acks=all`, key = dataset id, or `src_ip` for messages without one, so one
-  dataset's flows stay in order on one partition). Each ingestion flushes at its
+  `acks=all`, key `src_ip` as in `examples/kafka/common.kafka_key`, so one
+  source's flows stay ordered on one partition). Each ingestion flushes at its
   end; `report.json` → `kafka` records produced/delivered/failed counts, and an
-  incomplete delivery adds a warning and makes the CLI exit with code 4.
-* **Order**: flows are written and published by end time (`start_time +
-  duration_ms`), the rule by which the analysis module expires flows from its
-  windows. Ties are ordered by start time, then by flow content, so the order
-  does not depend on the order of the input. The whole input is read and sorted
-  before the first flow is written or published. If reading fails, no flow is
-  written or published. The order holds within one ingestion: concurrent
-  ingestions that share a dataset id are interleaved.
+  incomplete delivery adds a warning and makes the CLI exit with code 4. Flows
+  are published as they are produced, so a run that fails midway may already
+  have published some flows; its files are still complete and traceable.
 * **Traceability**: the Kafka headers (or the line position in `flows.jsonl`)
   give `flow_id` and `ingestion_id`; these lead to `provenance.jsonl`, and from
   there to the packet index and file offset (PCAP) or the record and line number
@@ -322,14 +317,8 @@ When publishing to Kafka, `flow_id`, `ingestion_id`, `source_type` and
 
 ## 13. Performance and resources
 
-* Input is streamed: one packet record or dataset line in memory at a time.
-* All flows of one input are held in memory until they are sorted: about 0.5 KB
-  per flow for captures and 1.2 KB per record for datasets (240,110 records:
-  324 MB peak, 44 MB before sorting was added). `max_active_flows` bounds only the
-  flow table, not this total.
-* Nothing is published while the input is read. For a capture with 42,755 flows
-  the first flow was published after 9.5 s, of which sorting took 0.1 s.
-* SHA-256 is computed in 1 MiB chunks.
+* Streaming throughout: one packet record or dataset line in memory at a time.
+  SHA-256 is computed in 1 MiB chunks.
 * The flow table is an `OrderedDict` with O(1) updates, a periodic idle sweep
   and a hard limit.
 * Addresses are converted once and cached (up to 65,536 entries).
