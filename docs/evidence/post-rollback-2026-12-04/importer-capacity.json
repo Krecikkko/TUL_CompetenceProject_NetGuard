@@ -1,0 +1,54 @@
+{
+ "flows": 1500000,
+ "file_mb": 290,
+ "exit_code": 0,
+ "status": "COMPLETED",
+ "importer_seconds": 829.8,
+ "importer_flows_per_s": 1808,
+ "importer_peak_memory_mib": 67,
+ "seconds_until_first_flow_published": 2.5,
+ "analysis_finished_after_s": 833.0,
+ "flow_persistence_finished_after_s": 833.1,
+ "end_to_end_flows_per_s": 1801,
+ "flows_in_database": 1500000,
+ "latency_s_import_start_to_publication": {
+  "samples": 300,
+  "min": 0.212,
+  "p50": 407.002,
+  "p95": 783.07,
+  "p99": 818.458,
+  "max": 826.762
+ },
+ "latency_s_publication_to_detection": {
+  "samples": 300,
+  "min": 0.004,
+  "p50": 0.017,
+  "p95": 0.022,
+  "p99": 0.024,
+  "max": 0.566
+ },
+ "latency_s_import_start_to_detection": {
+  "samples": 300,
+  "min": 0.778,
+  "p50": 407.022,
+  "p95": 783.089,
+  "p99": 818.477,
+  "max": 826.776
+ },
+ "probe_scans": 300,
+ "detections": 917198,
+ "host_pause_s": -0.0,
+ "valid_run": true,
+ "lag_when_import_ended": {
+  "netguard-analysis": 0,
+  "netguard-flow-consumer": 0,
+  "netguard-detection-consumer": 892384
+ },
+ "observed_s": 858.1,
+ "lag_at_end": {
+  "netguard-analysis": 0,
+  "netguard-flow-consumer": 0,
+  "netguard-detection-consumer": 891884
+ },
+ "analysis_crashes": []
+}

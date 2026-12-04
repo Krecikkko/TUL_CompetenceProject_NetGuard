@@ -1,0 +1,8 @@
+{
+ "killed_after_flows_published_by_both": 1821,
+ "exit_code_killed": 137,
+ "flows_from_killed": 0,
+ "flows_from_survivor": 148302,
+ "records_per_import": 148302,
+ "database_rows_added": 148302
+}

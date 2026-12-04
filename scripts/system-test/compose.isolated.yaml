@@ -1,0 +1,16 @@
+# Test-only Compose override: runs the unmodified NetGuard services as a second,
+# isolated project (own network, volumes and host ports) next to a normal stack.
+# Loaded by scripts/system-test/env.sh. It deliberately does NOT include
+# compose.override.yaml, so the images under test are the ones that were built
+# (gunicorn, no source bind mount) and cannot change during a benchmark.
+networks:
+  netguard:
+    name: ${COMPOSE_PROJECT_NAME:-netguard-systest}-network
+
+services:
+  backend:
+    ports: !override
+      - "127.0.0.1:${BACKEND_HOST_PORT:-28000}:8000"
+  frontend:
+    ports: !override
+      - "127.0.0.1:${FRONTEND_HOST_PORT:-23000}:80"

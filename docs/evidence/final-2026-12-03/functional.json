@@ -1,0 +1,776 @@
+[
+ {
+  "id": "TC-001",
+  "requirements": [
+   "F01"
+  ],
+  "title": "Valid PCAP/flow input",
+  "expected": "Import valid labelled data; accepted counts preserved and reported",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "known-packets.pcap: exit 0, COMPLETED, 4 flows (expected 4)"
+   },
+   {
+    "ok": true,
+    "text": "known-packets.pcap: Kafka +4, database +4"
+   },
+   {
+    "ok": true,
+    "text": "known-packets.pcap: report carries the input SHA-256"
+   },
+   {
+    "ok": true,
+    "text": "ds06-valid.csv: exit 0, COMPLETED, 20 flows (expected 20)"
+   },
+   {
+    "ok": true,
+    "text": "ds06-valid.csv: Kafka +20, database +20"
+   },
+   {
+    "ok": true,
+    "text": "ds06-valid.csv: report carries the input SHA-256"
+   },
+   {
+    "ok": true,
+    "text": "normal.jsonl: exit 0, COMPLETED, 3428 flows (expected 3428)"
+   },
+   {
+    "ok": true,
+    "text": "normal.jsonl: Kafka +3428, database +3428"
+   },
+   {
+    "ok": true,
+    "text": "normal.jsonl: report carries the input SHA-256"
+   },
+   {
+    "ok": true,
+    "text": "synscan.pcapng (public sample): 2002 flows"
+   }
+  ],
+  "notes": [],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:35:10+00:00",
+  "duration_s": 33.1
+ },
+ {
+  "id": "TC-002",
+  "requirements": [
+   "F01"
+  ],
+  "title": "Invalid import",
+  "expected": "Corrupt/unsupported input rejected with an actionable error, no partial silent corruption",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "ds06-corrupt.pcap as pcap: exit 1, UNSUPPORTED_FILE_FORMAT: not a pcap/pcapng capture (magic bytes 74686973); nothing published"
+   },
+   {
+    "ok": true,
+    "text": "ds06-empty.jsonl as flows: exit 1, FILE_EMPTY: input file is empty; nothing published"
+   },
+   {
+    "ok": true,
+    "text": "ds06-unsupported.xlsx as flows: exit 1, UNSUPPORTED_FILE_FORMAT: cannot infer dataset format from extension '.xlsx'; use --format csv|jsonl; nothing published"
+   },
+   {
+    "ok": true,
+    "text": "ds06-unsupported.xlsx as pcap: exit 1, UNSUPPORTED_FILE_FORMAT: not a pcap/pcapng capture (magic bytes 504b0304); nothing published"
+   },
+   {
+    "ok": true,
+    "text": "ds06-bad-header.csv as flows: exit 1, INVALID_DATASET_HEADER: dataset header lacks required columns ['bytes', 'dst_ip', 'dst_port', 'duration_ms', 'pack; nothing published"
+   },
+   {
+    "ok": true,
+    "text": "does-not-exist.pcap as pcap: exit 1, FILE_NOT_FOUND: input file does not exist: /data/systest/does-not-exist.pcap; nothing published"
+   },
+   {
+    "ok": true,
+    "text": "10 valid + 8 invalid records: {'read': 18, 'accepted': 10, 'rejected': 8}, codes {'INVALID_COUNTER': 1, 'INVALID_DURATION': 1, 'INVALID_IP_ADDRESS': 1, 'INVALID_PORT': 1, 'INVALID_PROTOCOL': 1, 'INVALID_TIMESTAMP': 1, 'MALFORMED_RECORD': 1, 'MISSING_REQUIRED_FIELD': 1}, Kafka +10, database +10"
+   },
+   {
+    "ok": true,
+    "text": "truncated capture: COMPLETED_WITH_REJECTIONS, warning 'capture incomplete (TRUNCATED_CAPTURE at byte 562); flows describe only the 6 pa'"
+   }
+  ],
+  "notes": [
+   "a partly rejected import exits 0 (COMPLETED_WITH_REJECTIONS) unless --fail-on-rejections is given"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:35:43+00:00",
+  "duration_s": 21.0
+ },
+ {
+  "id": "TC-003",
+  "requirements": [
+   "F02"
+  ],
+  "title": "Flow model coverage",
+  "expected": "Mandatory flow fields populated correctly from known packets",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "TCP 10.20.0.5:443 -> 10.10.0.10:40000: expected (0.0, 1, 40, 18) (ms, packets, bytes, flags), got [(0.0, 1, 40, 18)]"
+   },
+   {
+    "ok": true,
+    "text": "UDP 10.10.0.10:40001 -> 10.10.0.2:53: expected (0.0, 1, 58, None) (ms, packets, bytes, flags), got [(0.0, 1, 58, None)]"
+   },
+   {
+    "ok": true,
+    "text": "ICMP 10.10.0.10:None -> 10.20.0.5:None: expected (0.0, 1, 52, None) (ms, packets, bytes, flags), got [(0.0, 1, 52, None)]"
+   },
+   {
+    "ok": true,
+    "text": "TCP 10.10.0.10:40000 -> 10.20.0.5:443: expected (250.0, 4, 260, 27) (ms, packets, bytes, flags), got [(250.0, 4, 260, 27)]"
+   },
+   {
+    "ok": true,
+    "text": "all fields identical in PostgreSQL"
+   },
+   {
+    "ok": true,
+    "text": "missing optional TCP flags are accepted and stored as NULL, not 0"
+   }
+  ],
+  "notes": [],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:36:04+00:00",
+  "duration_s": 12.8
+ },
+ {
+  "id": "TC-004",
+  "requirements": [
+   "F03"
+  ],
+  "title": "Feature formulas",
+  "expected": "Packets/s, bytes/s, connections/window, unique ports/hosts and new-connection rate match references",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": true,
+    "text": "unique destination ports: reported [{'name': 'Ports Scanned', 'value': 11}], reference 11"
+   },
+   {
+    "ok": true,
+    "text": "total_network_flows: API 11, reference 11"
+   },
+   {
+    "ok": true,
+    "text": "packets_per_second: API 22.0, reference 22.0"
+   },
+   {
+    "ok": true,
+    "text": "bytes_per_second: API 2200.0, reference 2200.0"
+   },
+   {
+    "ok": true,
+    "text": "active_connections: API 11, reference 11"
+   },
+   {
+    "ok": false,
+    "text": "unique destination addresses calculated and exposed"
+   },
+   {
+    "ok": false,
+    "text": "new-connection rate calculated and exposed"
+   }
+  ],
+  "notes": [
+   "statistics are read with the detection consumer held back until all flows were stored (formula test without the race, see TC-020)",
+   "source search for both missing features: no implementation found"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:36:17+00:00",
+  "duration_s": 19.4
+ },
+ {
+  "id": "TC-005",
+  "requirements": [
+   "F04"
+  ],
+  "title": "Streaming integration",
+  "expected": "Events reach processing through the broker and are consumed continuously",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "detections published during the stream ([1, 5, 9, 13, 17] at seconds 1,5,9,...)"
+   },
+   {
+    "ok": true,
+    "text": "consumer lag stays bounded while streaming (max 0)"
+   },
+   {
+    "ok": true,
+    "text": "flows Kafka 240 = database 240; detections Kafka 20 = database 20"
+   }
+  ],
+  "notes": [],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:36:37+00:00",
+  "duration_s": 665.9
+ },
+ {
+  "id": "TC-006",
+  "requirements": [
+   "F05"
+  ],
+  "title": "Window boundaries",
+  "expected": "Independent 1 s, 10 s and 60 s aggregation including boundary timestamps",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "11 ports in exactly 1 s: windows [1], expected [1]"
+   },
+   {
+    "ok": true,
+    "text": "11 ports in 1.001 s: windows [], expected []"
+   },
+   {
+    "ok": true,
+    "text": "21 ports in exactly 10 s: windows [10], expected [10]"
+   },
+   {
+    "ok": true,
+    "text": "21 ports in 10.01 s: windows [], expected []"
+   },
+   {
+    "ok": true,
+    "text": "51 ports in exactly 60 s: windows [60], expected [60]"
+   },
+   {
+    "ok": true,
+    "text": "51 ports in 60.06 s: windows [], expected []"
+   },
+   {
+    "ok": true,
+    "text": "10 ports in 0.5 s (threshold not exceeded): windows [], expected []"
+   },
+   {
+    "ok": true,
+    "text": "51 ports in 0.9 s: windows [1, 10, 60], expected [1, 10, 60]"
+   }
+  ],
+  "notes": [
+   "ANALYSIS-005 reproduced: 30 s long flows end (and are windowed) at 00:00:30-00:00:31, the detection reports a window ending 00:00:01"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:47:43+00:00",
+  "duration_s": 18.2
+ },
+ {
+  "id": "TC-007",
+  "requirements": [
+   "F06",
+   "F14"
+  ],
+  "title": "Port Scan",
+  "expected": "Labelled scan yields a PORT_SCAN detection; benign control does not",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "port-scan (monitored service 127.1.1.1): 41 matching PORT_SCAN detections {'RULE': 35, 'STATISTICAL': 6}"
+   },
+   {
+    "ok": true,
+    "text": "normal control: 0 PORT_SCAN detections {}"
+   }
+  ],
+  "notes": [
+   "detected by rule: port-scan (monitored service 10.20.0.5): 29 matching PORT_SCAN detections {'RULE': 26, 'STATISTICAL': 3}",
+   "normal control with the service at another address: 189 PORT_SCAN detections"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:48:01+00:00",
+  "duration_s": 41.4
+ },
+ {
+  "id": "TC-008",
+  "requirements": [
+   "F06",
+   "F14"
+  ],
+  "title": "DoS-like/flood",
+  "expected": "High-volume directed traffic yields a DOS_LIKE detection; benign control does not",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": true,
+    "text": "dos-http-flood (monitored service 127.1.1.1): 32 matching DOS_LIKE detections {'STATISTICAL': 5, 'RULE': 27}"
+   },
+   {
+    "ok": true,
+    "text": "dos-held-open (monitored service 127.1.1.1): 9 matching DOS_LIKE detections {'RULE': 9}"
+   },
+   {
+    "ok": false,
+    "text": "normal control: 1 DOS_LIKE detections {'STATISTICAL': 1}"
+   }
+  ],
+  "notes": [
+   "detected by rule: dos-http-flood (monitored service 10.20.0.5): 90 matching DOS_LIKE detections {'STATISTICAL': 4, 'RULE': 86}",
+   "detected by rule: dos-held-open (monitored service 10.20.0.5): 17 matching DOS_LIKE detections {'RULE': 16, 'STATISTICAL': 1}",
+   "NOT detected by rule: dos-syn-flood (monitored service 127.1.1.1): 0 matching DOS_LIKE detections {}",
+   "NOT detected by rule: dos-syn-flood (monitored service 10.20.0.5): 0 matching DOS_LIKE detections {}",
+   "NOT detected by rule: dos-distributed (monitored service 127.1.1.1): 2903 matching DOS_LIKE detections {'STATISTICAL': 2903}",
+   "detected by rule: dos-distributed (monitored service 10.20.0.5): 97 matching DOS_LIKE detections {'RULE': 43, 'STATISTICAL': 54}",
+   "normal control with the service at another address: 56 DOS_LIKE detections"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:48:42+00:00",
+  "duration_s": 142.3
+ },
+ {
+  "id": "TC-009",
+  "requirements": [
+   "F06",
+   "F14"
+  ],
+  "title": "Brute Force-like",
+  "expected": "Repeated same-service attempts yield an appropriate classified alert; benign retries evaluated (control: section 8.2)",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": true,
+    "text": "brute-force (monitored service 127.1.1.1): 89 matching BRUTE_FORCE_LIKE detections {'RULE': 77, 'STATISTICAL': 12}"
+   },
+   {
+    "ok": false,
+    "text": "normal control: 96 BRUTE_FORCE_LIKE detections {'RULE': 94, 'STATISTICAL': 2}"
+   }
+  ],
+  "notes": [
+   "NOT detected by rule: brute-force (monitored service 10.20.0.5): 0 matching BRUTE_FORCE_LIKE detections {}",
+   "normal control with the service at another address: 0 BRUTE_FORCE_LIKE detections"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:51:04+00:00",
+  "duration_s": 32.2
+ },
+ {
+  "id": "TC-010",
+  "requirements": [
+   "F06",
+   "F14"
+  ],
+  "title": "Abnormal pattern",
+  "expected": "Baseline shift yields an appropriate abnormal connection detection (control: section 8.2)",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": true,
+    "text": "abnormal-surge: 10 matching detections {('Abnormal_Connection_Heavy_Traffic', 'STATISTICAL'): 10}"
+   },
+   {
+    "ok": true,
+    "text": "abnormal-transfer: 61 matching detections {('Abnormal_Connection_Big_Payloads', 'RULE'): 61}"
+   },
+   {
+    "ok": false,
+    "text": "normal control: 7 ABNORMAL_CONNECTION_PATTERN detections {('Abnormal_Connection_Big_Payloads', 'STATISTICAL', 1): 7}"
+   }
+  ],
+  "notes": [
+   "abnormal-fan-out: 1 matching detections {('Abnormal_Connection_Heavy_Traffic', 'STATISTICAL'): 1}",
+   "of these, 61 come from the rule-based detector (default rules: > 2,500 flows/s or > 1 GB per 10 s)"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:51:37+00:00",
+  "duration_s": 64.6
+ },
+ {
+  "id": "TC-013",
+  "requirements": [
+   "F08"
+  ],
+  "title": "Detection schema",
+  "expected": "ID, timestamp, type, severity, confidence in [0,1], source, destination and window stored",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "8962 stored detections, all of id, detected_at_us, type, severity, confidence, source_ip, destination_ip, window, method, rule_id present (0 incomplete)"
+   },
+   {
+    "ok": true,
+    "text": "detection IDs unique"
+   },
+   {
+    "ok": true,
+    "text": "types ['ABNORMAL_CONNECTION_PATTERN', 'BRUTE_FORCE_LIKE', 'DOS_LIKE', 'PORT_SCAN']"
+   },
+   {
+    "ok": true,
+    "text": "confidence within [0,1]"
+   }
+  ],
+  "notes": [
+   "the ID is assigned by the database; the Kafka DetectionEvent has none"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:52:41+00:00",
+  "duration_s": 0.3
+ },
+ {
+  "id": "TC-014",
+  "requirements": [
+   "F09"
+  ],
+  "title": "Explainable alert",
+  "expected": "Textual rationale and key measured feature values",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "8962 detections carry an explanation and feature values"
+   },
+   {
+    "ok": true,
+    "text": "value is the measured feature behind the rule (> 10 ports/1 s): {'name': 'Ports Scanned', 'value': 41}"
+   }
+  ],
+  "notes": [
+   "example: 'Multiple ports were checked by a single user, potentially in an attempt to find vurnabilities'; threshold and z-score are not part of the evidence, one feature per detection"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:52:42+00:00",
+  "duration_s": 0.4
+ },
+ {
+  "id": "TC-015",
+  "requirements": [
+   "F10"
+  ],
+  "title": "Persistence and restart",
+  "expected": "Flows, detections, configuration and history survive a restart",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": true,
+    "text": "flows/detections/windows identical after restarting database and backend: (143618, 8962, 8962)"
+   },
+   {
+    "ok": true,
+    "text": "new data is persisted after the restart"
+   },
+   {
+    "ok": false,
+    "text": "detection configuration persisted; tables: core_detection, core_networkflow, core_timewindow, core_windowflow"
+   }
+  ],
+  "notes": [],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:52:42+00:00",
+  "duration_s": 18.1
+ },
+ {
+  "id": "TC-016",
+  "requirements": [
+   "F11"
+  ],
+  "title": "API endpoints",
+  "expected": "Current, historical, statistical and alert data with valid schemas",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "GET /health/: 200,  records, 0.0 MB"
+   },
+   {
+    "ok": true,
+    "text": "GET /flows/: 200, 143630 records, 54.7 MB"
+   },
+   {
+    "ok": true,
+    "text": "GET /windows/: 200, 8963 records, 1.0 MB"
+   },
+   {
+    "ok": true,
+    "text": "GET /detections/: 200, 8963 records, 3.7 MB"
+   },
+   {
+    "ok": true,
+    "text": "GET /detections/8963/: 200"
+   },
+   {
+    "ok": true,
+    "text": "GET /detections/8963/window/: 200"
+   },
+   {
+    "ok": true,
+    "text": "GET /windows/8963/: 200"
+   },
+   {
+    "ok": true,
+    "text": "GET /windows/8963/statistics/: 200"
+   },
+   {
+    "ok": true,
+    "text": "GET /windows/8963/flows/: 200"
+   },
+   {
+    "ok": true,
+    "text": "GET /windows/8963/detection/: 200"
+   },
+   {
+    "ok": true,
+    "text": "GET /flows/143630/: 200"
+   },
+   {
+    "ok": true,
+    "text": "unknown id: 404"
+   }
+  ],
+  "notes": [
+   "statistics exist per stored detection window only; there is no endpoint for current or overall traffic statistics",
+   "no pagination and no flow filters: /flows/ always returns the whole table"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:53:00+00:00",
+  "duration_s": 6.2
+ },
+ {
+  "id": "TC-017",
+  "requirements": [
+   "F12"
+  ],
+  "title": "Dashboard",
+  "expected": "Live traffic, alerts, statistics and drill-down to detection evidence",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "overview shows 8963 detections and 143630 flows (= database)"
+   },
+   {
+    "ok": true,
+    "text": "overview shows the severity distribution {'MEDIUM': '2185', 'CRITICAL': '3082', 'LOW': '3696'}"
+   },
+   {
+    "ok": true,
+    "text": "overview renders two charts"
+   },
+   {
+    "ok": true,
+    "text": "detection list shows the database count"
+   },
+   {
+    "ok": true,
+    "text": "detail of #105 shows type, severity, source, explanation and feature value 11"
+   },
+   {
+    "ok": true,
+    "text": "traffic explorer shows the database flow count"
+   },
+   {
+    "ok": true,
+    "text": "time window page renders"
+   },
+   {
+    "ok": true,
+    "text": "new detections appear on the open page without reload (8963 -> 8964, 30 s polling)"
+   },
+   {
+    "ok": true,
+    "text": "no JavaScript errors []"
+   }
+  ],
+  "notes": [],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:53:06+00:00",
+  "duration_s": 48.1
+ },
+ {
+  "id": "TC-018",
+  "requirements": [
+   "F13"
+  ],
+  "title": "History filters",
+  "expected": "Time/type/severity/source filters produce correctly constrained results",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "API ?type=PORT_SCAN: 1866 of 8964 records, reference 1866"
+   },
+   {
+    "ok": true,
+    "text": "API ?severity=LOW: 3697 of 8964 records, reference 3697"
+   },
+   {
+    "ok": true,
+    "text": "API ?source_ip=127.1.1.1: 1214 of 8964 records, reference 1214"
+   },
+   {
+    "ok": true,
+    "text": "API ?start_timestamp_us=2026-12-03T21%3A49%3A54.390000Z&end_timestamp_us=2026-12-03T21%3A50%3A0: 2243 of 8964 records, reference 2243"
+   },
+   {
+    "ok": true,
+    "text": "API ?type=BRUTE_FORCE_LIKE&severity=LOW&start_timestamp_us=2026-12-03T21%3A49%3A54.390000Z: 838 of 8964 records, reference 838"
+   },
+   {
+    "ok": true,
+    "text": "API ?severity=NONE: 0 of 8964 records, reference 0"
+   },
+   {
+    "ok": true,
+    "text": "history page filter (severity MEDIUM, type PORT_SCAN): 500 records, reference 500"
+   },
+   {
+    "ok": true,
+    "text": "the rendered table holds only matching rows"
+   }
+  ],
+  "notes": [],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:53:54+00:00",
+  "duration_s": 3.5
+ },
+ {
+  "id": "TC-019",
+  "requirements": [
+   "F14"
+  ],
+  "title": "Simulator modes",
+  "expected": "Normal plus all four anomaly types reproducibly generated by the simulator",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": false,
+    "text": "modules/traffic-simulator contains an implementation (0 files besides .gitkeep)"
+   },
+   {
+    "ok": false,
+    "text": "Compose defines a simulator service"
+   }
+  ],
+  "notes": [
+   "the simulator is excluded from this campaign by the project owner; scripts/system-test/fixtures.py is test data, not a simulator"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:53:58+00:00",
+  "duration_s": 0.1
+ },
+ {
+  "id": "TC-020",
+  "requirements": [
+   "F15",
+   "NFR08"
+  ],
+  "title": "End-to-end trace",
+  "expected": "A selected input record can be followed to its detection, API and dashboard",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": true,
+    "text": "input -> Kafka: 4644 flows carry a unique netguard-flow-id header"
+   },
+   {
+    "ok": false,
+    "text": "a correlation identifier is stored with flows or detections (columns: byte_count, confidence, destination_ip, destination_port, detected_at_us, duration_us, explanation, id, key_feature_values, method, packet_count, protocol, rule_id, severity, source_ip, source_port, start_timestamp_us, tcp_flags, type, window_id)"
+   },
+   {
+    "ok": false,
+    "text": "detections name their dataset or triggering flow (fields: type, method, rule_id, severity, confidence, src_ip, dst_ip, timestamp, window_start, duration_seconds, features, explanation)"
+   },
+   {
+    "ok": false,
+    "text": "triggering flow linked to its detection through /windows/<id>/flows/: 4 of 35 (21 detections have no linked flow at all)"
+   }
+  ],
+  "notes": [
+   "same import with the detection consumer held back until all flows were stored: 20 of 35 linked, 0 without any flow (the difference is the race between the two backend consumers)"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:53:58+00:00",
+  "duration_s": 30.7
+ },
+ {
+  "id": "TC-035",
+  "requirements": [
+   "F06",
+   "F09"
+  ],
+  "title": "Configurable thresholds",
+  "expected": "Changing documented thresholds changes the decision, with correct evidence",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "default threshold 10: 8 ports no detection, 15 ports detection"
+   },
+   {
+    "ok": true,
+    "text": "threshold changed to 5: 8 ports detected, first alert at [6] ports (expected 6)"
+   },
+   {
+    "ok": true,
+    "text": "default restored: 8 ports no detection"
+   }
+  ],
+  "notes": [
+   "thresholds are Python constants (modules/analysis/Scripts/Config.py): changing them needs a rebuilt image or a mounted file plus a restart"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:54:29+00:00",
+  "duration_s": 119.4
+ },
+ {
+  "id": "TC-036",
+  "requirements": [
+   "F08",
+   "F10"
+  ],
+  "title": "Severity/confidence validity",
+  "expected": "Severity within LOW/MEDIUM/HIGH/CRITICAL, confidence bounded, persisted and retrievable",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "severities {'LOW': 3824, 'MEDIUM': 2224, 'CRITICAL': 3139}"
+   },
+   {
+    "ok": true,
+    "text": "confidence in [0,1]: min 0.0, max 1.0"
+   },
+   {
+    "ok": true,
+    "text": "all 9187 severity/confidence pairs identical in the API"
+   }
+  ],
+  "notes": [
+   "HIGH is never produced: FlowHandler.JudgeSeverity returns only LOW, MEDIUM or CRITICAL"
+  ],
+  "error": null,
+  "commit": "fd03ddd111a51840a64b8d24600f08b4ae23313c",
+  "started": "2026-12-03T21:56:28+00:00",
+  "duration_s": 1.4
+ }
+]

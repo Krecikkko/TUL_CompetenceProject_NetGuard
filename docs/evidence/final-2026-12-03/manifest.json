@@ -1,0 +1,1439 @@
+{
+ "generator": "scripts/system-test/fixtures.py",
+ "origin": "synthetic, written by the generator; no captured traffic",
+ "authorization": "project-owned laboratory data, free to use",
+ "event_time_base": "2026-01-10T12:00:00.000000Z",
+ "datasets": [
+  {
+   "id": "DS-01",
+   "file": "normal.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 101,
+   "records": 3428,
+   "label": "NORMAL",
+   "expected_type": null,
+   "role": "functional",
+   "monitored_service": "127.1.1.1",
+   "sha256": "7eb3ea9e5c51c507f0eb5713efa9321ae31738016fda7639e08d943f8832ef3a"
+  },
+  {
+   "id": "DS-02",
+   "file": "port-scan.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 200,
+   "records": 4644,
+   "label": "PORT_SCAN",
+   "expected_type": "PORT_SCAN",
+   "role": "functional",
+   "monitored_service": "127.1.1.1",
+   "affected_source": "10.66.200.7",
+   "affected_destination": "127.1.1.1",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "d24e81e92129f190e5ff14e3ca096648dc5cac00b725a274bd9209cdadd512f0"
+  },
+  {
+   "id": "DS-03",
+   "file": "dos-http-flood.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 201,
+   "records": 15491,
+   "label": "DOS_LIKE",
+   "expected_type": "DOS_LIKE",
+   "role": "functional",
+   "monitored_service": "127.1.1.1",
+   "affected_source": "10.66.200.7",
+   "affected_destination": "127.1.1.1",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "fd4afe1f2992d1b0996e7ac046e15745eb085683f04b5bca9285f34f985f007e"
+  },
+  {
+   "id": "DS-03",
+   "file": "dos-held-open.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 202,
+   "records": 4606,
+   "label": "DOS_LIKE",
+   "expected_type": "DOS_LIKE",
+   "role": "functional",
+   "monitored_service": "127.1.1.1",
+   "affected_source": "10.66.200.7",
+   "affected_destination": "127.1.1.1",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "3f875fffeb120bd4e9d92d6c73e5a95e79a5bcc5413dfd65169d0447cb99625c"
+  },
+  {
+   "id": "DS-03",
+   "file": "dos-syn-flood.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 203,
+   "records": 9469,
+   "label": "DOS_LIKE",
+   "expected_type": "DOS_LIKE",
+   "role": "functional",
+   "monitored_service": "127.1.1.1",
+   "affected_source": "10.66.200.7",
+   "affected_destination": "127.1.1.1",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "b7790421def597779fd081937a620836903b67b28a6f9da7fc17819681f40e48"
+  },
+  {
+   "id": "DS-03",
+   "file": "dos-distributed.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 204,
+   "records": 15940,
+   "label": "DOS_LIKE",
+   "expected_type": "DOS_LIKE",
+   "role": "functional",
+   "monitored_service": "127.1.1.1",
+   "affected_source": null,
+   "affected_destination": "127.1.1.1",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "7f2607c5b656d4b45425c9ebfd6fa3f0699b31db40bd47355ef8771f6a2728f7"
+  },
+  {
+   "id": "DS-04",
+   "file": "brute-force.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 205,
+   "records": 3997,
+   "label": "BRUTE_FORCE_LIKE",
+   "expected_type": "BRUTE_FORCE_LIKE",
+   "role": "functional",
+   "monitored_service": "127.1.1.1",
+   "affected_source": "10.66.200.7",
+   "affected_destination": "127.1.1.1",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "5af0259bcfe2dfd6aaaa7ee5db04a82a9356a398a29882052a92f796de0db24c"
+  },
+  {
+   "id": "DS-05",
+   "file": "abnormal-surge.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 206,
+   "records": 14267,
+   "label": "ABNORMAL_CONNECTION_PATTERN",
+   "expected_type": "ABNORMAL_CONNECTION_PATTERN",
+   "role": "functional",
+   "monitored_service": "127.1.1.1",
+   "affected_source": null,
+   "affected_destination": "127.1.1.1",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "401c20f1a725e6b828b974c5e58a96d75a62a3707a0f18d60f520fec73ad8272"
+  },
+  {
+   "id": "DS-05",
+   "file": "abnormal-transfer.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 207,
+   "records": 3510,
+   "label": "ABNORMAL_CONNECTION_PATTERN",
+   "expected_type": "ABNORMAL_CONNECTION_PATTERN",
+   "role": "functional",
+   "monitored_service": "127.1.1.1",
+   "affected_source": "10.66.200.7",
+   "affected_destination": "127.1.1.1",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "5b7f6ef19a892314ea045a21c5a5c84446d73c55c14e25ebe4a251f0ffbfc3f1"
+  },
+  {
+   "id": "DS-05",
+   "file": "abnormal-fan-out.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 208,
+   "records": 4728,
+   "label": "ABNORMAL_CONNECTION_PATTERN",
+   "expected_type": "ABNORMAL_CONNECTION_PATTERN",
+   "role": "functional",
+   "monitored_service": "127.1.1.1",
+   "affected_source": "10.66.200.7",
+   "affected_destination": null,
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "91772357d690a9c862f22af3cc5e20d409420bb19c2d5203359597e39aef07df"
+  },
+  {
+   "id": "DS-01",
+   "file": "normal-other-service.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 101,
+   "records": 3428,
+   "label": "NORMAL",
+   "expected_type": null,
+   "role": "functional",
+   "monitored_service": "10.20.0.5",
+   "sha256": "ab401d052961c46a15dc7087c88bfb01d0bf61c4ef8f6a47fcd76b2924c99f8b"
+  },
+  {
+   "id": "DS-02",
+   "file": "port-scan-other-service.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 200,
+   "records": 4644,
+   "label": "PORT_SCAN",
+   "expected_type": "PORT_SCAN",
+   "role": "functional",
+   "monitored_service": "10.20.0.5",
+   "affected_source": "10.66.200.7",
+   "affected_destination": "10.20.0.5",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "54094eb4ee0bd9e9cb8a854bb4cfa9f9398bbcc14b3a0cd3a924ef1ea011a355"
+  },
+  {
+   "id": "DS-03",
+   "file": "dos-http-flood-other-service.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 201,
+   "records": 15491,
+   "label": "DOS_LIKE",
+   "expected_type": "DOS_LIKE",
+   "role": "functional",
+   "monitored_service": "10.20.0.5",
+   "affected_source": "10.66.200.7",
+   "affected_destination": "10.20.0.5",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "2696153d72c07d948ccb68feae7a143c680f5bbd99cfbb6e9e38ac317e7a523b"
+  },
+  {
+   "id": "DS-03",
+   "file": "dos-held-open-other-service.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 202,
+   "records": 4606,
+   "label": "DOS_LIKE",
+   "expected_type": "DOS_LIKE",
+   "role": "functional",
+   "monitored_service": "10.20.0.5",
+   "affected_source": "10.66.200.7",
+   "affected_destination": "10.20.0.5",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "64ad062ce644287404e9b20967ea0d2b6935c4e57ef5867f93a913ac6e37e0df"
+  },
+  {
+   "id": "DS-03",
+   "file": "dos-syn-flood-other-service.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 203,
+   "records": 9469,
+   "label": "DOS_LIKE",
+   "expected_type": "DOS_LIKE",
+   "role": "functional",
+   "monitored_service": "10.20.0.5",
+   "affected_source": "10.66.200.7",
+   "affected_destination": "10.20.0.5",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "65c68f7cfe370c7b3c0a2131b269494d58c62d477088d30e20db9ae0dea72980"
+  },
+  {
+   "id": "DS-03",
+   "file": "dos-distributed-other-service.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 204,
+   "records": 15940,
+   "label": "DOS_LIKE",
+   "expected_type": "DOS_LIKE",
+   "role": "functional",
+   "monitored_service": "10.20.0.5",
+   "affected_source": null,
+   "affected_destination": "10.20.0.5",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "4e517978df6811812df8cd737f80e262c8afefac8bfd98fafea78d3382acfdec"
+  },
+  {
+   "id": "DS-04",
+   "file": "brute-force-other-service.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 205,
+   "records": 3997,
+   "label": "BRUTE_FORCE_LIKE",
+   "expected_type": "BRUTE_FORCE_LIKE",
+   "role": "functional",
+   "monitored_service": "10.20.0.5",
+   "affected_source": "10.66.200.7",
+   "affected_destination": "10.20.0.5",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "28154453f3dc6ba67e3f82d2bd606c7fba20b6a03dbfbd7453fcd582b5e33d88"
+  },
+  {
+   "id": "DS-05",
+   "file": "abnormal-surge-other-service.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 206,
+   "records": 14267,
+   "label": "ABNORMAL_CONNECTION_PATTERN",
+   "expected_type": "ABNORMAL_CONNECTION_PATTERN",
+   "role": "functional",
+   "monitored_service": "10.20.0.5",
+   "affected_source": null,
+   "affected_destination": "10.20.0.5",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "4304118340b1ca3fb6c6a89caa63d6bcb48372b93f46a1f42d996b2359770788"
+  },
+  {
+   "id": "DS-05",
+   "file": "abnormal-transfer-other-service.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 207,
+   "records": 3510,
+   "label": "ABNORMAL_CONNECTION_PATTERN",
+   "expected_type": "ABNORMAL_CONNECTION_PATTERN",
+   "role": "functional",
+   "monitored_service": "10.20.0.5",
+   "affected_source": "10.66.200.7",
+   "affected_destination": "10.20.0.5",
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "fe1c11fb792bb6fde7e980cc4ac2ae0dd028220babf21805fbf0b8e413d4e6e5"
+  },
+  {
+   "id": "DS-05",
+   "file": "abnormal-fan-out-other-service.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 208,
+   "records": 4728,
+   "label": "ABNORMAL_CONNECTION_PATTERN",
+   "expected_type": "ABNORMAL_CONNECTION_PATTERN",
+   "role": "functional",
+   "monitored_service": "10.20.0.5",
+   "affected_source": "10.66.200.7",
+   "affected_destination": null,
+   "anomaly_interval": [
+    "2026-01-10T12:01:05.000000Z",
+    "2026-01-10T12:02:05.000000Z"
+   ],
+   "sha256": "60567302c0aea02fd61097dc6ba7c553dba476b4d94b04f0cbcb546f15a0468f"
+  },
+  {
+   "id": "DS-QE",
+   "file": "quality-calibration.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 4101,
+   "records": 148302,
+   "label": "MIXED",
+   "expected_type": null,
+   "role": "calibration",
+   "monitored_service": "127.1.1.1",
+   "blocks": [
+    {
+     "block": 0,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 1,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 2,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 3,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 4,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "5x connection surge",
+     "attacker": null
+    },
+    {
+     "block": 5,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 6,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "slow attempts",
+     "attacker": "10.66.200.187"
+    },
+    {
+     "block": 7,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "20x connection surge",
+     "attacker": null
+    },
+    {
+     "block": 8,
+     "label": "DOS_LIKE",
+     "shape": "SYN flood, one source",
+     "attacker": "10.66.200.208"
+    },
+    {
+     "block": 9,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 10,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 11,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 12,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 13,
+     "label": "PORT_SCAN",
+     "shape": "medium scan",
+     "attacker": "10.66.200.173"
+    },
+    {
+     "block": 14,
+     "label": "PORT_SCAN",
+     "shape": "slow scan",
+     "attacker": "10.66.200.196"
+    },
+    {
+     "block": 15,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 16,
+     "label": "DOS_LIKE",
+     "shape": "HTTP flood, one source",
+     "attacker": "10.66.200.19"
+    },
+    {
+     "block": 17,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "medium attempts",
+     "attacker": "10.66.200.88"
+    },
+    {
+     "block": 18,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 19,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 20,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 21,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 22,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "3 GB upload",
+     "attacker": null
+    },
+    {
+     "block": 23,
+     "label": "PORT_SCAN",
+     "shape": "fast scan",
+     "attacker": "10.66.200.233"
+    },
+    {
+     "block": 24,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 25,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 26,
+     "label": "DOS_LIKE",
+     "shape": "HTTP flood, 200 sources",
+     "attacker": null
+    },
+    {
+     "block": 27,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 28,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 29,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 30,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "internal fan-out",
+     "attacker": null
+    },
+    {
+     "block": 31,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "fast attempts",
+     "attacker": "10.66.200.28"
+    },
+    {
+     "block": 32,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 33,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 34,
+     "label": "PORT_SCAN",
+     "shape": "fast scan",
+     "attacker": "10.66.200.73"
+    },
+    {
+     "block": 35,
+     "label": "DOS_LIKE",
+     "shape": "held-open connections",
+     "attacker": "10.66.200.7"
+    },
+    {
+     "block": 36,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 37,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "fast attempts",
+     "attacker": "10.66.200.210"
+    },
+    {
+     "block": 38,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 39,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    }
+   ],
+   "block_seconds": 120,
+   "sha256": "d0d49e5de9b0370c91929764aac69bbf649e32b315cfeccf55c6cc2c483b2ef3"
+  },
+  {
+   "id": "DS-QE",
+   "file": "quality-calibration-other-service.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 4101,
+   "records": 148302,
+   "label": "MIXED",
+   "expected_type": null,
+   "role": "calibration",
+   "monitored_service": "10.20.0.5",
+   "blocks": [
+    {
+     "block": 0,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 1,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 2,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 3,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 4,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "5x connection surge",
+     "attacker": null
+    },
+    {
+     "block": 5,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 6,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "slow attempts",
+     "attacker": "10.66.200.187"
+    },
+    {
+     "block": 7,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "20x connection surge",
+     "attacker": null
+    },
+    {
+     "block": 8,
+     "label": "DOS_LIKE",
+     "shape": "SYN flood, one source",
+     "attacker": "10.66.200.208"
+    },
+    {
+     "block": 9,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 10,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 11,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 12,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 13,
+     "label": "PORT_SCAN",
+     "shape": "medium scan",
+     "attacker": "10.66.200.173"
+    },
+    {
+     "block": 14,
+     "label": "PORT_SCAN",
+     "shape": "slow scan",
+     "attacker": "10.66.200.196"
+    },
+    {
+     "block": 15,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 16,
+     "label": "DOS_LIKE",
+     "shape": "HTTP flood, one source",
+     "attacker": "10.66.200.19"
+    },
+    {
+     "block": 17,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "medium attempts",
+     "attacker": "10.66.200.88"
+    },
+    {
+     "block": 18,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 19,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 20,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 21,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 22,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "3 GB upload",
+     "attacker": null
+    },
+    {
+     "block": 23,
+     "label": "PORT_SCAN",
+     "shape": "fast scan",
+     "attacker": "10.66.200.233"
+    },
+    {
+     "block": 24,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 25,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 26,
+     "label": "DOS_LIKE",
+     "shape": "HTTP flood, 200 sources",
+     "attacker": null
+    },
+    {
+     "block": 27,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 28,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 29,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 30,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "internal fan-out",
+     "attacker": null
+    },
+    {
+     "block": 31,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "fast attempts",
+     "attacker": "10.66.200.28"
+    },
+    {
+     "block": 32,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 33,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 34,
+     "label": "PORT_SCAN",
+     "shape": "fast scan",
+     "attacker": "10.66.200.73"
+    },
+    {
+     "block": 35,
+     "label": "DOS_LIKE",
+     "shape": "held-open connections",
+     "attacker": "10.66.200.7"
+    },
+    {
+     "block": 36,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 37,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "fast attempts",
+     "attacker": "10.66.200.210"
+    },
+    {
+     "block": 38,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 39,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    }
+   ],
+   "block_seconds": 120,
+   "sha256": "04cef4a98ec287dc507a9c72ef5686ae3fcba2e971e533ddce41d46ed13fb813"
+  },
+  {
+   "id": "DS-QE",
+   "file": "quality-evaluation.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 9203,
+   "records": 149736,
+   "label": "MIXED",
+   "expected_type": null,
+   "role": "evaluation",
+   "monitored_service": "127.1.1.1",
+   "blocks": [
+    {
+     "block": 0,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 1,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 2,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 3,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 4,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 5,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "medium attempts",
+     "attacker": "10.66.200.91"
+    },
+    {
+     "block": 6,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "fast attempts",
+     "attacker": "10.66.200.141"
+    },
+    {
+     "block": 7,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 8,
+     "label": "PORT_SCAN",
+     "shape": "fast scan",
+     "attacker": "10.66.200.203"
+    },
+    {
+     "block": 9,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 10,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 11,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 12,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 13,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 14,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 15,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 16,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 17,
+     "label": "PORT_SCAN",
+     "shape": "medium scan",
+     "attacker": "10.66.200.162"
+    },
+    {
+     "block": 18,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 19,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 20,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "3 GB upload",
+     "attacker": null
+    },
+    {
+     "block": 21,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 22,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "internal fan-out",
+     "attacker": null
+    },
+    {
+     "block": 23,
+     "label": "DOS_LIKE",
+     "shape": "SYN flood, one source",
+     "attacker": "10.66.200.226"
+    },
+    {
+     "block": 24,
+     "label": "DOS_LIKE",
+     "shape": "held-open connections",
+     "attacker": "10.66.200.26"
+    },
+    {
+     "block": 25,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 26,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "20x connection surge",
+     "attacker": null
+    },
+    {
+     "block": 27,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 28,
+     "label": "DOS_LIKE",
+     "shape": "HTTP flood, 200 sources",
+     "attacker": null
+    },
+    {
+     "block": 29,
+     "label": "PORT_SCAN",
+     "shape": "fast scan",
+     "attacker": "10.66.200.101"
+    },
+    {
+     "block": 30,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 31,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 32,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 33,
+     "label": "DOS_LIKE",
+     "shape": "HTTP flood, one source",
+     "attacker": "10.66.200.215"
+    },
+    {
+     "block": 34,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "5x connection surge",
+     "attacker": null
+    },
+    {
+     "block": 35,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 36,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "fast attempts",
+     "attacker": "10.66.200.164"
+    },
+    {
+     "block": 37,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 38,
+     "label": "PORT_SCAN",
+     "shape": "slow scan",
+     "attacker": "10.66.200.138"
+    },
+    {
+     "block": 39,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "slow attempts",
+     "attacker": "10.66.200.40"
+    }
+   ],
+   "block_seconds": 120,
+   "sha256": "0379ee67f1950d18561397713c719ad0fe46b1db17a5981a2cb8ec1d6c5cd18e"
+  },
+  {
+   "id": "DS-QE",
+   "file": "quality-evaluation-other-service.jsonl",
+   "format": "jsonl (netguard-native profile)",
+   "seed": 9203,
+   "records": 149736,
+   "label": "MIXED",
+   "expected_type": null,
+   "role": "evaluation",
+   "monitored_service": "10.20.0.5",
+   "blocks": [
+    {
+     "block": 0,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 1,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 2,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 3,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 4,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 5,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "medium attempts",
+     "attacker": "10.66.200.91"
+    },
+    {
+     "block": 6,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "fast attempts",
+     "attacker": "10.66.200.141"
+    },
+    {
+     "block": 7,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 8,
+     "label": "PORT_SCAN",
+     "shape": "fast scan",
+     "attacker": "10.66.200.203"
+    },
+    {
+     "block": 9,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 10,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 11,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 12,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 13,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 14,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 15,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 16,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 17,
+     "label": "PORT_SCAN",
+     "shape": "medium scan",
+     "attacker": "10.66.200.162"
+    },
+    {
+     "block": 18,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 19,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 20,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "3 GB upload",
+     "attacker": null
+    },
+    {
+     "block": 21,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 22,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "internal fan-out",
+     "attacker": null
+    },
+    {
+     "block": 23,
+     "label": "DOS_LIKE",
+     "shape": "SYN flood, one source",
+     "attacker": "10.66.200.226"
+    },
+    {
+     "block": 24,
+     "label": "DOS_LIKE",
+     "shape": "held-open connections",
+     "attacker": "10.66.200.26"
+    },
+    {
+     "block": 25,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 26,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "20x connection surge",
+     "attacker": null
+    },
+    {
+     "block": 27,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 28,
+     "label": "DOS_LIKE",
+     "shape": "HTTP flood, 200 sources",
+     "attacker": null
+    },
+    {
+     "block": 29,
+     "label": "PORT_SCAN",
+     "shape": "fast scan",
+     "attacker": "10.66.200.101"
+    },
+    {
+     "block": 30,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 31,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 32,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 33,
+     "label": "DOS_LIKE",
+     "shape": "HTTP flood, one source",
+     "attacker": "10.66.200.215"
+    },
+    {
+     "block": 34,
+     "label": "ABNORMAL_CONNECTION_PATTERN",
+     "shape": "5x connection surge",
+     "attacker": null
+    },
+    {
+     "block": 35,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 36,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "fast attempts",
+     "attacker": "10.66.200.164"
+    },
+    {
+     "block": 37,
+     "label": "NORMAL",
+     "shape": null,
+     "attacker": null
+    },
+    {
+     "block": 38,
+     "label": "PORT_SCAN",
+     "shape": "slow scan",
+     "attacker": "10.66.200.138"
+    },
+    {
+     "block": 39,
+     "label": "BRUTE_FORCE_LIKE",
+     "shape": "slow attempts",
+     "attacker": "10.66.200.40"
+    }
+   ],
+   "block_seconds": 120,
+   "sha256": "f0dbedec782202a02aaca4da741c5e88d9a356524ef9da1e6ce91a511a010ea9"
+  },
+  {
+   "id": "DS-06",
+   "file": "ds06-mixed-valid-invalid.jsonl",
+   "label": "10 valid + 8 invalid records",
+   "role": "functional",
+   "sha256": "f1a673c243dd9da212bc4fc4090d993220b383c190a4970c24552bea23a32456"
+  },
+  {
+   "id": "DS-06",
+   "file": "ds06-missing-tcp-flags.jsonl",
+   "label": "optional field absent",
+   "role": "functional",
+   "sha256": "42439a3dcbc15076428d5c7faca9422d140592cbd6ab3016903a8c16ba57ef3d"
+  },
+  {
+   "id": "DS-06",
+   "file": "ds06-empty.jsonl",
+   "label": "empty input",
+   "role": "functional",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "id": "DS-06",
+   "file": "ds06-corrupt.pcap",
+   "label": "not a capture",
+   "role": "functional",
+   "sha256": "ab4989427c5f6f7468e7805c6776bbb95906b0e1636dc5497c2a0e6ec85ce27e"
+  },
+  {
+   "id": "DS-06",
+   "file": "ds06-unsupported.xlsx",
+   "label": "unsupported format",
+   "role": "functional",
+   "sha256": "7890943cdac899a13518cbfe972ac5bdddeee5517adea7567541a24b3b73fcd1"
+  },
+  {
+   "id": "DS-06",
+   "file": "ds06-bad-header.csv",
+   "label": "required columns missing",
+   "role": "functional",
+   "sha256": "8fbda5ba8982987133e3887cfb147745f70713732c96ffd4f5f143b4637b5664"
+  },
+  {
+   "id": "DS-06",
+   "file": "ds06-valid.csv",
+   "label": "20 valid records",
+   "role": "functional",
+   "sha256": "bd7bd88da6e98a75d41cbcfc87b24f93d2c7166fbadaabe2ff9ebdaf8435231b"
+  },
+  {
+   "id": "DS-06",
+   "file": "ds06-truncated.pcap",
+   "label": "last packet cut",
+   "role": "functional",
+   "sha256": "679f4213bad2234d77b1178b45a97f3acc44513c3f6c928a49f40b91bdef0187"
+  },
+  {
+   "id": "DS-06",
+   "file": "known-packets.pcap",
+   "label": "7 packets, 4 known flows",
+   "role": "functional",
+   "sha256": "24585dd53daaa19207ac8bd37c245ef30f9a2c3dccb98ca89618feb5fc019523"
+  }
+ ]
+}

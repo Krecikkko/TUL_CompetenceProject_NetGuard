@@ -1,0 +1,30 @@
+commit 8f4224f, fresh clone, project netguard-systest-clean
+docker compose up -d --build --wait: exit 0, 29 s
+analysis running  exit=0
+backend running healthy exit=0
+backend-detection-consumer running  exit=0
+backend-flow-consumer running  exit=0
+frontend running  exit=0
+kafka running healthy exit=0
+kafka-init exited  exit=0
+migrate exited  exit=0
+postgres running healthy exit=0
+{"status": "ok", "service": "netguard-backend"}
+restart analysis: 2 s
+  kafka: topic=flows.normalized delivered=3428/3428
+restart analysis: 1 s
+  kafka: topic=flows.normalized delivered=4644/4644
+restart analysis: 1 s
+  kafka: topic=flows.normalized delivered=15491/15491
+restart analysis: 1 s
+  kafka: topic=flows.normalized delivered=3997/3997
+restart analysis: 1 s
+  kafka: topic=flows.normalized delivered=14267/14267
+1237 Counter({'BRUTE_FORCE_LIKE': 895, 'DOS_LIKE': 160, 'PORT_SCAN': 121, 'ABNORMAL_CONNECTION_PATTERN': 61})
+dashboard 200
+	Topic: detections.created	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: detections.created	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+Created topic netguard.smoke.1796381624.431183.
+Smoke test PASSED: Kafka is reachable; configured topics exist; produce/consume works.
+bash infrastructure/kafka/smoke-test.sh: exit 0

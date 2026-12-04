@@ -1,0 +1,33 @@
+### #9 and #10: scripts/test-modules.sh known-defects
+== DatasetIsolationTests
+test_identical_ips_in_different_datasets_do_not_interfere (DatasetIsolationTests.DatasetIsolationTests.test_identical_ips_in_different_datasets_do_not_interfere) ... FAIL
+  test_isolated_and_combined_results_are_identical (DatasetIsolationTests.DatasetIsolationTests.test_isolated_and_combined_results_are_identical) (interleaving=1) ... FAIL
+  test_isolated_and_combined_results_are_identical (DatasetIsolationTests.DatasetIsolationTests.test_isolated_and_combined_results_are_identical) (interleaving=2) ... FAIL
+  test_isolated_and_combined_results_are_identical (DatasetIsolationTests.DatasetIsolationTests.test_isolated_and_combined_results_are_identical) (interleaving=3) ... FAIL
+  test_isolated_and_combined_results_are_identical (DatasetIsolationTests.DatasetIsolationTests.test_isolated_and_combined_results_are_identical) [one after the other] ... FAIL
+test_same_scan_in_two_datasets_is_reported_for_both (DatasetIsolationTests.DatasetIsolationTests.test_same_scan_in_two_datasets_is_reported_for_both) ... FAIL
+Ran 3 tests in 1.082s
+FAILED (failures=6)
+== ProfileLifecycleTests
+test_ack_only_flows_do_not_delete_profile_early (ProfileLifecycleTests.ProfileLifecycleTests.test_ack_only_flows_do_not_delete_profile_early) ... ERROR
+test_counters_consistent_for_mixed_flows (ProfileLifecycleTests.ProfileLifecycleTests.test_counters_consistent_for_mixed_flows) ... ok
+test_expired_unused_profiles_are_removed (ProfileLifecycleTests.ProfileLifecycleTests.test_expired_unused_profiles_are_removed) ... ok
+test_profile_kept_while_active_flows_use_it (ProfileLifecycleTests.ProfileLifecycleTests.test_profile_kept_while_active_flows_use_it) ... ERROR
+test_recorded_failing_input_no_keyerror (ProfileLifecycleTests.ProfileLifecycleTests.test_recorded_failing_input_no_keyerror) ... ERROR
+  test_recorded_input_sorted_and_consumption_orders (ProfileLifecycleTests.ProfileLifecycleTests.test_recorded_input_sorted_and_consumption_orders) (order='consumption') ... ERROR
+  test_recorded_input_sorted_and_consumption_orders (ProfileLifecycleTests.ProfileLifecycleTests.test_recorded_input_sorted_and_consumption_orders) (order='sorted') ... ERROR
+test_service_originated_flows_reference_destination_profile (ProfileLifecycleTests.ProfileLifecycleTests.test_service_originated_flows_reference_destination_profile) ... FAIL
+Ran 7 tests in 0.006s
+FAILED (failures=1, errors=5)
+
+### #11: scripts/analysis-003-verify.py on the importer output of bigFlows-part1.pcap (exit code 1)
+<output>/ing-9feab1fd747c43d4b23c6679456957f7
+ flows.jsonl: flows=24011 ending earlier than their predecessor=4968
+   1 s window: wrong contents after 384 flows (every 50th flow checked, by count); de-duplication resets=131, reset boundary moved backwards=0
+  10 s window: wrong contents after 370 flows (every 50th flow checked, by count); de-duplication resets=12, reset boundary moved backwards=0
+  60 s window: wrong contents after 283 flows (every 50th flow checked, by count); de-duplication resets=1, reset boundary moved backwards=0
+  detections=14379 content+order sha256=06b2b5c23894f467; raised by a flow longer than the reported window=2459
+
+### #12: the same flows twice through one FlowProcessor
+first import: 14379 detections
+same data again: 5676 detections

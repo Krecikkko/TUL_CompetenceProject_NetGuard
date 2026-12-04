@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| GitHub issue | none yet |
+| GitHub issue | [#17](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/17) |
 | Component | `modules/analysis` |
 | Status | **Open**, nothing implemented. Found during ANALYSIS-003 |
 

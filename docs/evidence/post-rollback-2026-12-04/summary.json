@@ -1,0 +1,678 @@
+{
+ "campaign": "COMPLETE WITH BLOCKED TESTS",
+ "system": "Does not meet the requirements",
+ "baseline": "7a27ce5",
+ "test_status": {
+  "PASS": 23,
+  "FAIL": 12,
+  "BLOCKED": 1
+ },
+ "requirement_verdicts": {
+  "F01": "VERIFIED",
+  "F02": "VERIFIED",
+  "F03": "NOT MET",
+  "F04": "VERIFIED",
+  "F05": "VERIFIED",
+  "F06": "NOT MET",
+  "F07": "VERIFIED",
+  "F08": "VERIFIED",
+  "F09": "VERIFIED",
+  "F10": "NOT MET",
+  "F11": "VERIFIED",
+  "F12": "VERIFIED",
+  "F13": "VERIFIED",
+  "F14": "NOT MET",
+  "F15": "NOT MET",
+  "NFR01": "NOT MET",
+  "NFR02": "NOT MET",
+  "NFR03": "VERIFIED",
+  "NFR04": "NOT MET",
+  "NFR05": "NOT VERIFIED",
+  "NFR06": "NOT MET",
+  "NFR07": "VERIFIED",
+  "NFR08": "NOT MET",
+  "NFR09": "VERIFIED",
+  "NFR10": "VERIFIED"
+ },
+ "tests": [
+  {
+   "id": "TC-001",
+   "requirements": [
+    "F01"
+   ],
+   "title": "Valid PCAP/flow input",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "4, 20 and 3,428 flows: same number in the report, Kafka and database",
+   "issues": [],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Importer code changed",
+   "comment": ""
+  },
+  {
+   "id": "TC-002",
+   "requirements": [
+    "F01"
+   ],
+   "title": "Invalid import",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "Every file rejected with a reason code, nothing published; 10 of 18 records accepted from the mixed file",
+   "issues": [],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Importer code changed",
+   "comment": "A partly rejected import exits with 0 unless `--fail-on-rejections` is set."
+  },
+  {
+   "id": "TC-003",
+   "requirements": [
+    "F02"
+   ],
+   "title": "Flow model coverage",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "All fields correct in Kafka and PostgreSQL",
+   "issues": [],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Importer code changed",
+   "comment": "Byte counts use the IP layer, as documented."
+  },
+  {
+   "id": "TC-004",
+   "requirements": [
+    "F03"
+   ],
+   "title": "Feature formulas",
+   "status": "FAIL",
+   "before_rollback": "FAIL",
+   "actual": "The first four match; unique hosts and new-connection rate do not exist",
+   "issues": [
+    22
+   ],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Analysis state and flow order changed",
+   "comment": ""
+  },
+  {
+   "id": "TC-005",
+   "requirements": [
+    "F04"
+   ],
+   "title": "Streaming integration",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "Detections appeared during the stream, no backlog, nothing lost",
+   "issues": [],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: new Kafka key",
+   "comment": ""
+  },
+  {
+   "id": "TC-006",
+   "requirements": [
+    "F05"
+   ],
+   "title": "Window boundaries",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "All eight boundary cases correct",
+   "issues": [
+    17,
+    9
+   ],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Analysis state and flow order changed",
+   "comment": "The analysis was restarted between the cases, because they share one state. The reported window can differ from the evaluated one."
+  },
+  {
+   "id": "TC-007",
+   "requirements": [
+    "F06",
+    "F14"
+   ],
+   "title": "Port Scan",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "34 matching alerts, none for the control",
+   "issues": [
+    26
+   ],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Analysis state and flow order changed",
+   "comment": "218 false alarms if the service has another address. Fixtures replace the missing simulator."
+  },
+  {
+   "id": "TC-008",
+   "requirements": [
+    "F06",
+    "F14"
+   ],
+   "title": "DoS-like/flood",
+   "status": "FAIL",
+   "before_rollback": "FAIL",
+   "actual": "HTTP flood and held-open connections detected; 3 false alarms on normal traffic",
+   "issues": [
+    27,
+    28
+   ],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Analysis state and flow order changed",
+   "comment": "SYN flood missed by both methods; distributed flood missed by the rules."
+  },
+  {
+   "id": "TC-009",
+   "requirements": [
+    "F06",
+    "F14"
+   ],
+   "title": "Brute Force-like",
+   "status": "PASS",
+   "before_rollback": "FAIL",
+   "actual": "Detected (81 alerts). Normal retries evaluated: they raise 88 false alarms",
+   "issues": [
+    27,
+    26
+   ],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Analysis state and flow order changed",
+   "comment": "Counted as failed before, because of a clean control that the plan does not demand here. The behaviour is the same."
+  },
+  {
+   "id": "TC-010",
+   "requirements": [
+    "F06",
+    "F14"
+   ],
+   "title": "Abnormal pattern",
+   "status": "PASS",
+   "before_rollback": "FAIL",
+   "actual": "Connection surge and large transfer both detected; 6 false alarms on normal traffic",
+   "issues": [
+    27
+   ],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Analysis state and flow order changed",
+   "comment": "As for TC-009: new rating, same behaviour."
+  },
+  {
+   "id": "TC-011",
+   "requirements": [
+    "F07"
+   ],
+   "title": "Second method",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "Z-score method found 12 of 16 anomalies, 3 of them only found by it",
+   "issues": [],
+   "evidence": "quality.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Analysis state and flow order changed",
+   "comment": ""
+  },
+  {
+   "id": "TC-012",
+   "requirements": [
+    "F07"
+   ],
+   "title": "Method comparison",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "Both methods compared, see the detection quality report",
+   "issues": [],
+   "evidence": "quality.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Analysis state and flow order changed",
+   "comment": ""
+  },
+  {
+   "id": "TC-013",
+   "requirements": [
+    "F08"
+   ],
+   "title": "Detection schema",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "5,562 detections complete, IDs unique",
+   "issues": [],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: different detections",
+   "comment": "The database assigns the ID; the Kafka message has none."
+  },
+  {
+   "id": "TC-014",
+   "requirements": [
+    "F09"
+   ],
+   "title": "Explainable alert",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "Every detection has both",
+   "issues": [],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: different detections",
+   "comment": "The threshold is not stated."
+  },
+  {
+   "id": "TC-015",
+   "requirements": [
+    "F10"
+   ],
+   "title": "Persistence and restart",
+   "status": "FAIL",
+   "before_rollback": "FAIL",
+   "actual": "Flows and detections survive; configuration is not stored",
+   "issues": [
+    23
+   ],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Not affected, repeated as a quick check",
+   "comment": ""
+  },
+  {
+   "id": "TC-016",
+   "requirements": [
+    "F11"
+   ],
+   "title": "API endpoints",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "All 9 endpoints return valid data",
+   "issues": [
+    21
+   ],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Not affected, repeated as a quick check",
+   "comment": "No pagination: with 1.3 million flows the API fails."
+  },
+  {
+   "id": "TC-017",
+   "requirements": [
+    "F12"
+   ],
+   "title": "Dashboard",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "All views show the database content, new alerts appear without reload",
+   "issues": [],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Not affected, repeated as a quick check",
+   "comment": ""
+  },
+  {
+   "id": "TC-018",
+   "requirements": [
+    "F13"
+   ],
+   "title": "History filters",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "All combinations match the database",
+   "issues": [],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Not affected, repeated as a quick check",
+   "comment": ""
+  },
+  {
+   "id": "TC-019",
+   "requirements": [
+    "F14"
+   ],
+   "title": "Simulator modes",
+   "status": "FAIL",
+   "before_rollback": "FAIL",
+   "actual": "No simulator exists",
+   "issues": [
+    18
+   ],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Not affected, repeated as a quick check",
+   "comment": "The team closed #18 and removed the simulator from its scope. The specification still demands it."
+  },
+  {
+   "id": "TC-020",
+   "requirements": [
+    "F15",
+    "NFR08"
+   ],
+   "title": "End-to-end trace",
+   "status": "FAIL",
+   "before_rollback": "FAIL",
+   "actual": "21 of 29 linked to their triggering flow, no correlation id after Kafka",
+   "issues": [
+    24,
+    25
+   ],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: importer publishes earlier",
+   "comment": ""
+  },
+  {
+   "id": "TC-021",
+   "requirements": [
+    "NFR01"
+   ],
+   "title": "Sustained throughput",
+   "status": "FAIL",
+   "before_rollback": "FAIL",
+   "actual": "5,101 flows/s offered for 305 s. Analysis 2,248/s, flow storage 4,082/s, detection storage 19 of 1,183/s",
+   "issues": [
+    34,
+    35,
+    36
+   ],
+   "evidence": "performance-run1.json",
+   "commit": "01e3b05",
+   "execution": "executed again",
+   "rollback_impact": "Affected: new Kafka key, only one analysis instance",
+   "comment": "One analysis and six flow consumer instances. Stopped after the first valid run on mains power, because the failure is conclusive."
+  },
+  {
+   "id": "TC-022",
+   "requirements": [
+    "NFR02"
+   ],
+   "title": "p95 latency",
+   "status": "FAIL",
+   "before_rollback": "FAIL",
+   "actual": "No detection within 3 s at 5,000 flows/s: median 38 s, 905 of 2,480 scans without a detection one minute after the load",
+   "issues": [
+    35,
+    36
+   ],
+   "evidence": "performance-run1.json",
+   "commit": "01e3b05",
+   "execution": "executed again",
+   "rollback_impact": "Affected: new Kafka key, only one analysis instance",
+   "comment": "At the importer's own speed (1,808 flows/s) it is 0.022 s from Kafka. That rate is too low to count."
+  },
+  {
+   "id": "TC-023",
+   "requirements": [
+    "NFR03"
+   ],
+   "title": "Multiple instances",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "Ran in parallel for 24.6 s, 47,080 flows and 22,599 detections complete at every stage",
+   "issues": [
+    9
+   ],
+   "evidence": "parallel-importers.txt",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: new Kafka key and shared state",
+   "comment": "The requirement is met by two importers. Their detections influence each other."
+  },
+  {
+   "id": "TC-024",
+   "requirements": [
+    "NFR04"
+   ],
+   "title": "Single-instance failure",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "It continues, no flow lost; 19 flows stored twice after the flow consumer crashed",
+   "issues": [
+    32
+   ],
+   "evidence": "resilience.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Analysis state and flow order changed",
+   "comment": "The analysis loses its time windows in a crash."
+  },
+  {
+   "id": "TC-025",
+   "requirements": [
+    "NFR04"
+   ],
+   "title": "Delayed/duplicate events",
+   "status": "FAIL",
+   "before_rollback": "FAIL",
+   "actual": "Duplicates raise false alerts, late events hide a scan, flows are stored twice, repeated imports change the alerts",
+   "issues": [
+    32,
+    9,
+    12
+   ],
+   "evidence": "resilience.json",
+   "commit": "c91907d",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Analysis state and flow order changed",
+   "comment": "The intended behaviour was never agreed."
+  },
+  {
+   "id": "TC-026",
+   "requirements": [
+    "NFR05"
+   ],
+   "title": "Clean deployment",
+   "status": "BLOCKED",
+   "before_rollback": "BLOCKED",
+   "actual": "A fresh clone was deployed with the documented commands (29 s, images already cached) and processed all demonstration files. No independent person has repeated it",
+   "issues": [],
+   "evidence": "clean-deployment.txt",
+   "commit": "8f4224f",
+   "execution": "partly executed again",
+   "rollback_impact": "Not affected, repeated as a quick check",
+   "comment": "Needs a team member who did not write the procedure."
+  },
+  {
+   "id": "TC-027",
+   "requirements": [
+    "NFR06"
+   ],
+   "title": "Authentication",
+   "status": "FAIL",
+   "before_rollback": "FAIL",
+   "actual": "200 for every request",
+   "issues": [
+    19
+   ],
+   "evidence": "security.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Not affected, repeated as a quick check",
+   "comment": ""
+  },
+  {
+   "id": "TC-028",
+   "requirements": [
+    "NFR06"
+   ],
+   "title": "Authorization",
+   "status": "FAIL",
+   "before_rollback": "FAIL",
+   "actual": "The API has no administrative operations and no roles",
+   "issues": [
+    19
+   ],
+   "evidence": "security.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Not affected, repeated as a quick check",
+   "comment": "The Django admin site refuses non-staff accounts."
+  },
+  {
+   "id": "TC-029",
+   "requirements": [
+    "NFR06"
+   ],
+   "title": "Validation / API abuse",
+   "status": "FAIL",
+   "before_rollback": "FAIL",
+   "actual": "Oversized requests refused; two invalid filters cause a 500, no rate limit",
+   "issues": [
+    20,
+    21
+   ],
+   "evidence": "security.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Not affected, repeated as a quick check",
+   "comment": ""
+  },
+  {
+   "id": "TC-030",
+   "requirements": [
+    "NFR07"
+   ],
+   "title": "Automated testability",
+   "status": "PASS",
+   "before_rollback": "FAIL",
+   "actual": "All suites run with one command and give the same result every time",
+   "issues": [
+    30
+   ],
+   "evidence": "module-suites.txt",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: tests were moved",
+   "comment": "The plan asks whether the suites run reproducibly. The analysis suite does, but 39 tests fail and 1 has an error. Its CI jobs stay red. Counted as failed before."
+  },
+  {
+   "id": "TC-031",
+   "requirements": [
+    "NFR08"
+   ],
+   "title": "Operational logs",
+   "status": "FAIL",
+   "before_rollback": "FAIL",
+   "actual": "Errors are logged; no id connects the modules, the analysis logs neither datasets nor detections",
+   "issues": [
+    24,
+    33
+   ],
+   "evidence": "security.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: the log line for datasets was reverted",
+   "comment": "An invalid time in a message crashed the analysis once; it restarted."
+  },
+  {
+   "id": "TC-032",
+   "requirements": [
+    "NFR09"
+   ],
+   "title": "No production dependency",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "Deployment and four imports worked on a network without a gateway",
+   "issues": [],
+   "evidence": "security.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Not affected, repeated as a quick check",
+   "comment": ""
+  },
+  {
+   "id": "TC-033",
+   "requirements": [
+    "NFR10"
+   ],
+   "title": "Documentation completeness",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "Start, demonstration, Kafka check, module and system tests executed as documented; outdated parts corrected first",
+   "issues": [],
+   "evidence": "clean-deployment.txt",
+   "commit": "8f4224f",
+   "execution": "executed again",
+   "rollback_impact": "Affected: the demonstration needs restarts of the analysis",
+   "comment": ""
+  },
+  {
+   "id": "TC-034",
+   "requirements": [
+    "F06",
+    "F07"
+   ],
+   "title": "Quality evaluation",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "Measured for both methods; every normal block raises an alert",
+   "issues": [
+    27
+   ],
+   "evidence": "quality.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Analysis state and flow order changed",
+   "comment": "Passes because the plan asks for the measurement. The team has set no thresholds."
+  },
+  {
+   "id": "TC-035",
+   "requirements": [
+    "F06",
+    "F09"
+   ],
+   "title": "Configurable thresholds",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "As expected",
+   "issues": [],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: Analysis state and flow order changed",
+   "comment": "The threshold is in the source code, so a change needs a new image."
+  },
+  {
+   "id": "TC-036",
+   "requirements": [
+    "F08",
+    "F10"
+   ],
+   "title": "Severity/confidence validity",
+   "status": "PASS",
+   "before_rollback": "PASS",
+   "actual": "5,736 detections, all valid and identical in the API",
+   "issues": [
+    29
+   ],
+   "evidence": "functional.json",
+   "commit": "f4d97a9",
+   "execution": "executed again",
+   "rollback_impact": "Affected: different detections",
+   "comment": "HIGH is never used."
+  }
+ ]
+}

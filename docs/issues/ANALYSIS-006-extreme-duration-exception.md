@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| GitHub issue | none yet |
+| GitHub issue | [#33](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/33) |
 | Component | `modules/analysis` |
 | Status | **Open**, nothing implemented. Found during ANALYSIS-003 |
 
@@ -24,6 +24,8 @@ One flow from 2026, passed directly to `FlowProcessor.ClassifyFlow`:
 | 2.6 × 10¹⁴ | `OverflowError: date value out of range` |
 | 10¹⁸ | `OverflowError: Python int too large to convert to C int` |
 
+A `start_time` that is not a time, for example `"broken"`, ends the service in the same way with a `ValueError`. Such a message breaks the contract.
+
 ## Affected code
 
 - `modules/analysis/Scripts/FlowHandler.py:40`: the calculation that fails.
@@ -31,5 +33,6 @@ One flow from 2026, passed directly to `FlowProcessor.ClassifyFlow`:
 
 ## Impact
 
-One such flow stops detection for all datasets. The `analysis` service has no restart policy in `compose.yaml`.
+One such flow ends the analysis process. Since the final system test, `compose.yaml` restarts it, so detection continues,
+but the analysis state is lost.
 Real traffic is very unlikely to contain such a duration. A faulty or manipulated dataset could.

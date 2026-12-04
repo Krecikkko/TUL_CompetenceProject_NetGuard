@@ -50,7 +50,7 @@ All paths in this guide are relative to the **repository root** (the directory w
 | `examples/kafka/common.py` | Shared schema loading, semantic validation, Kafka keys, and ground-truth filtering. | Python client developers |
 | `examples/kafka/requirements.txt` | Python packages for the sample Kafka clients. | Everyone testing examples |
 | `tests/test_kafka_example_contracts.py` | Unit tests for schema and example-client helper behavior. | Everyone / CI |
-| `docs/kafka-integration.md` | **This guide**: setup, connect, run, debug, and hand off. | Everyone |
+| `docs/NetGuard_Kafka_Integration_Guide_EN.md` | **This guide**: setup, connect, run, debug, and hand off. | Everyone |
 
 **Important distinction:** a JSON Schema is a *rule book*, a JSON example is *sample data*, and `validate.py` is a *tool that checks the data against the rule book*. None of those files starts the broker or sends messages on its own.
 

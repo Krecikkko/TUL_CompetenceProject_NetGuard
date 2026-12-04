@@ -1,0 +1,734 @@
+[
+ {
+  "dataset": "quality-evaluation",
+  "monitored_service": "127.1.1.1",
+  "sha256": "0379ee67f1950d18561397713c719ad0fe46b1db17a5981a2cb8ec1d6c5cd18e",
+  "blocks": {
+   "NORMAL": 24,
+   "BRUTE_FORCE_LIKE": 4,
+   "PORT_SCAN": 4,
+   "ABNORMAL_CONNECTION_PATTERN": 4,
+   "DOS_LIKE": 4
+  },
+  "detections": 5536,
+  "methods": {
+   "rule-based": {
+    "PORT_SCAN": {
+     "TP": 4,
+     "FP": 0,
+     "TN": 36,
+     "FN": 0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "F1": 1.0,
+     "FPR": 0.0,
+     "FNR": 0.0
+    },
+    "DOS_LIKE": {
+     "TP": 2,
+     "FP": 1,
+     "TN": 35,
+     "FN": 2,
+     "precision": 0.667,
+     "recall": 0.5,
+     "F1": 0.571,
+     "FPR": 0.028,
+     "FNR": 0.5
+    },
+    "BRUTE_FORCE_LIKE": {
+     "TP": 4,
+     "FP": 36,
+     "TN": 0,
+     "FN": 0,
+     "precision": 0.1,
+     "recall": 1.0,
+     "F1": 0.182,
+     "FPR": 1.0,
+     "FNR": 0.0
+    },
+    "ABNORMAL_CONNECTION_PATTERN": {
+     "TP": 1,
+     "FP": 1,
+     "TN": 35,
+     "FN": 3,
+     "precision": 0.5,
+     "recall": 0.25,
+     "F1": 0.333,
+     "FPR": 0.028,
+     "FNR": 0.75
+    },
+    "all types": {
+     "TP": 11,
+     "FP": 38,
+     "TN": 106,
+     "FN": 5,
+     "precision": 0.224,
+     "recall": 0.688,
+     "F1": 0.338,
+     "FPR": 0.264,
+     "FNR": 0.312
+    },
+    "anomaly vs normal": {
+     "TP": 16,
+     "FP": 24,
+     "TN": 0,
+     "FN": 0,
+     "precision": 0.4,
+     "recall": 1.0,
+     "F1": 0.571,
+     "FPR": 1.0,
+     "FNR": 0.0
+    }
+   },
+   "statistical": {
+    "PORT_SCAN": {
+     "TP": 4,
+     "FP": 4,
+     "TN": 32,
+     "FN": 0,
+     "precision": 0.5,
+     "recall": 1.0,
+     "F1": 0.667,
+     "FPR": 0.111,
+     "FNR": 0.0
+    },
+    "DOS_LIKE": {
+     "TP": 2,
+     "FP": 35,
+     "TN": 1,
+     "FN": 2,
+     "precision": 0.054,
+     "recall": 0.5,
+     "F1": 0.098,
+     "FPR": 0.972,
+     "FNR": 0.5
+    },
+    "BRUTE_FORCE_LIKE": {
+     "TP": 3,
+     "FP": 34,
+     "TN": 2,
+     "FN": 1,
+     "precision": 0.081,
+     "recall": 0.75,
+     "F1": 0.146,
+     "FPR": 0.944,
+     "FNR": 0.25
+    },
+    "ABNORMAL_CONNECTION_PATTERN": {
+     "TP": 3,
+     "FP": 31,
+     "TN": 5,
+     "FN": 1,
+     "precision": 0.088,
+     "recall": 0.75,
+     "F1": 0.158,
+     "FPR": 0.861,
+     "FNR": 0.25
+    },
+    "all types": {
+     "TP": 12,
+     "FP": 104,
+     "TN": 40,
+     "FN": 4,
+     "precision": 0.103,
+     "recall": 0.75,
+     "F1": 0.182,
+     "FPR": 0.722,
+     "FNR": 0.25
+    },
+    "anomaly vs normal": {
+     "TP": 16,
+     "FP": 24,
+     "TN": 0,
+     "FN": 0,
+     "precision": 0.4,
+     "recall": 1.0,
+     "F1": 0.571,
+     "FPR": 1.0,
+     "FNR": 0.0
+    }
+   },
+   "both": {
+    "PORT_SCAN": {
+     "TP": 4,
+     "FP": 4,
+     "TN": 32,
+     "FN": 0,
+     "precision": 0.5,
+     "recall": 1.0,
+     "F1": 0.667,
+     "FPR": 0.111,
+     "FNR": 0.0
+    },
+    "DOS_LIKE": {
+     "TP": 3,
+     "FP": 35,
+     "TN": 1,
+     "FN": 1,
+     "precision": 0.079,
+     "recall": 0.75,
+     "F1": 0.143,
+     "FPR": 0.972,
+     "FNR": 0.25
+    },
+    "BRUTE_FORCE_LIKE": {
+     "TP": 4,
+     "FP": 36,
+     "TN": 0,
+     "FN": 0,
+     "precision": 0.1,
+     "recall": 1.0,
+     "F1": 0.182,
+     "FPR": 1.0,
+     "FNR": 0.0
+    },
+    "ABNORMAL_CONNECTION_PATTERN": {
+     "TP": 3,
+     "FP": 31,
+     "TN": 5,
+     "FN": 1,
+     "precision": 0.088,
+     "recall": 0.75,
+     "F1": 0.158,
+     "FPR": 0.861,
+     "FNR": 0.25
+    },
+    "all types": {
+     "TP": 14,
+     "FP": 106,
+     "TN": 38,
+     "FN": 2,
+     "precision": 0.117,
+     "recall": 0.875,
+     "F1": 0.206,
+     "FPR": 0.736,
+     "FNR": 0.125
+    },
+    "anomaly vs normal": {
+     "TP": 16,
+     "FP": 24,
+     "TN": 0,
+     "FN": 0,
+     "precision": 0.4,
+     "recall": 1.0,
+     "F1": 0.571,
+     "FPR": 1.0,
+     "FNR": 0.0
+    }
+   }
+  },
+  "episodes": [
+   {
+    "block": 5,
+    "label": "BRUTE_FORCE_LIKE",
+    "shape": "medium attempts",
+    "attacker": "10.66.200.91",
+    "alerts_of_expected_type": {
+     "RULE": 33,
+     "STATISTICAL": 7
+    }
+   },
+   {
+    "block": 6,
+    "label": "BRUTE_FORCE_LIKE",
+    "shape": "fast attempts",
+    "attacker": "10.66.200.141",
+    "alerts_of_expected_type": {
+     "RULE": 84,
+     "STATISTICAL": 12
+    }
+   },
+   {
+    "block": 8,
+    "label": "PORT_SCAN",
+    "shape": "fast scan",
+    "attacker": "10.66.200.203",
+    "alerts_of_expected_type": {
+     "RULE": 24,
+     "STATISTICAL": 7
+    }
+   },
+   {
+    "block": 17,
+    "label": "PORT_SCAN",
+    "shape": "medium scan",
+    "attacker": "10.66.200.162",
+    "alerts_of_expected_type": {
+     "STATISTICAL": 8,
+     "RULE": 56
+    }
+   },
+   {
+    "block": 20,
+    "label": "ABNORMAL_CONNECTION_PATTERN",
+    "shape": "3 GB upload",
+    "attacker": null,
+    "alerts_of_expected_type": {
+     "RULE": 212,
+     "STATISTICAL": 15
+    }
+   },
+   {
+    "block": 22,
+    "label": "ABNORMAL_CONNECTION_PATTERN",
+    "shape": "internal fan-out",
+    "attacker": null,
+    "alerts_of_expected_type": {
+     "STATISTICAL": 1
+    }
+   },
+   {
+    "block": 23,
+    "label": "DOS_LIKE",
+    "shape": "SYN flood, one source",
+    "attacker": "10.66.200.226",
+    "alerts_of_expected_type": {}
+   },
+   {
+    "block": 24,
+    "label": "DOS_LIKE",
+    "shape": "held-open connections",
+    "attacker": "10.66.200.26",
+    "alerts_of_expected_type": {
+     "RULE": 16
+    }
+   },
+   {
+    "block": 26,
+    "label": "ABNORMAL_CONNECTION_PATTERN",
+    "shape": "20x connection surge",
+    "attacker": null,
+    "alerts_of_expected_type": {
+     "STATISTICAL": 37
+    }
+   },
+   {
+    "block": 28,
+    "label": "DOS_LIKE",
+    "shape": "HTTP flood, 200 sources",
+    "attacker": null,
+    "alerts_of_expected_type": {
+     "STATISTICAL": 344
+    }
+   },
+   {
+    "block": 29,
+    "label": "PORT_SCAN",
+    "shape": "fast scan",
+    "attacker": "10.66.200.101",
+    "alerts_of_expected_type": {
+     "RULE": 17,
+     "STATISTICAL": 5
+    }
+   },
+   {
+    "block": 33,
+    "label": "DOS_LIKE",
+    "shape": "HTTP flood, one source",
+    "attacker": "10.66.200.215",
+    "alerts_of_expected_type": {
+     "STATISTICAL": 3,
+     "RULE": 29
+    }
+   },
+   {
+    "block": 34,
+    "label": "ABNORMAL_CONNECTION_PATTERN",
+    "shape": "5x connection surge",
+    "attacker": null,
+    "alerts_of_expected_type": {}
+   },
+   {
+    "block": 36,
+    "label": "BRUTE_FORCE_LIKE",
+    "shape": "fast attempts",
+    "attacker": "10.66.200.164",
+    "alerts_of_expected_type": {
+     "RULE": 74,
+     "STATISTICAL": 14
+    }
+   },
+   {
+    "block": 38,
+    "label": "PORT_SCAN",
+    "shape": "slow scan",
+    "attacker": "10.66.200.138",
+    "alerts_of_expected_type": {
+     "STATISTICAL": 7,
+     "RULE": 11
+    }
+   },
+   {
+    "block": 39,
+    "label": "BRUTE_FORCE_LIKE",
+    "shape": "slow attempts",
+    "attacker": "10.66.200.40",
+    "alerts_of_expected_type": {
+     "RULE": 2
+    }
+   }
+  ]
+ },
+ {
+  "dataset": "quality-evaluation-other-service",
+  "monitored_service": "10.20.0.5",
+  "sha256": "f0dbedec782202a02aaca4da741c5e88d9a356524ef9da1e6ce91a511a010ea9",
+  "blocks": {
+   "NORMAL": 24,
+   "BRUTE_FORCE_LIKE": 4,
+   "PORT_SCAN": 4,
+   "ABNORMAL_CONNECTION_PATTERN": 4,
+   "DOS_LIKE": 4
+  },
+  "detections": 9404,
+  "methods": {
+   "rule-based": {
+    "PORT_SCAN": {
+     "TP": 4,
+     "FP": 36,
+     "TN": 0,
+     "FN": 0,
+     "precision": 0.1,
+     "recall": 1.0,
+     "F1": 0.182,
+     "FPR": 1.0,
+     "FNR": 0.0
+    },
+    "DOS_LIKE": {
+     "TP": 3,
+     "FP": 36,
+     "TN": 0,
+     "FN": 1,
+     "precision": 0.077,
+     "recall": 0.75,
+     "F1": 0.14,
+     "FPR": 1.0,
+     "FNR": 0.25
+    },
+    "BRUTE_FORCE_LIKE": {
+     "TP": 0,
+     "FP": 0,
+     "TN": 36,
+     "FN": 4,
+     "precision": "N/A",
+     "recall": 0.0,
+     "F1": "N/A",
+     "FPR": 0.0,
+     "FNR": 1.0
+    },
+    "ABNORMAL_CONNECTION_PATTERN": {
+     "TP": 1,
+     "FP": 1,
+     "TN": 35,
+     "FN": 3,
+     "precision": 0.5,
+     "recall": 0.25,
+     "F1": 0.333,
+     "FPR": 0.028,
+     "FNR": 0.75
+    },
+    "all types": {
+     "TP": 8,
+     "FP": 73,
+     "TN": 71,
+     "FN": 8,
+     "precision": 0.099,
+     "recall": 0.5,
+     "F1": 0.165,
+     "FPR": 0.507,
+     "FNR": 0.5
+    },
+    "anomaly vs normal": {
+     "TP": 16,
+     "FP": 24,
+     "TN": 0,
+     "FN": 0,
+     "precision": 0.4,
+     "recall": 1.0,
+     "F1": 0.571,
+     "FPR": 1.0,
+     "FNR": 0.0
+    }
+   },
+   "statistical": {
+    "PORT_SCAN": {
+     "TP": 3,
+     "FP": 36,
+     "TN": 0,
+     "FN": 1,
+     "precision": 0.077,
+     "recall": 0.75,
+     "F1": 0.14,
+     "FPR": 1.0,
+     "FNR": 0.25
+    },
+    "DOS_LIKE": {
+     "TP": 3,
+     "FP": 36,
+     "TN": 0,
+     "FN": 1,
+     "precision": 0.077,
+     "recall": 0.75,
+     "F1": 0.14,
+     "FPR": 1.0,
+     "FNR": 0.25
+    },
+    "BRUTE_FORCE_LIKE": {
+     "TP": 0,
+     "FP": 0,
+     "TN": 36,
+     "FN": 4,
+     "precision": "N/A",
+     "recall": 0.0,
+     "F1": "N/A",
+     "FPR": 0.0,
+     "FNR": 1.0
+    },
+    "ABNORMAL_CONNECTION_PATTERN": {
+     "TP": 4,
+     "FP": 32,
+     "TN": 4,
+     "FN": 0,
+     "precision": 0.111,
+     "recall": 1.0,
+     "F1": 0.2,
+     "FPR": 0.889,
+     "FNR": 0.0
+    },
+    "all types": {
+     "TP": 10,
+     "FP": 104,
+     "TN": 40,
+     "FN": 6,
+     "precision": 0.088,
+     "recall": 0.625,
+     "F1": 0.154,
+     "FPR": 0.722,
+     "FNR": 0.375
+    },
+    "anomaly vs normal": {
+     "TP": 16,
+     "FP": 24,
+     "TN": 0,
+     "FN": 0,
+     "precision": 0.4,
+     "recall": 1.0,
+     "F1": 0.571,
+     "FPR": 1.0,
+     "FNR": 0.0
+    }
+   },
+   "both": {
+    "PORT_SCAN": {
+     "TP": 4,
+     "FP": 36,
+     "TN": 0,
+     "FN": 0,
+     "precision": 0.1,
+     "recall": 1.0,
+     "F1": 0.182,
+     "FPR": 1.0,
+     "FNR": 0.0
+    },
+    "DOS_LIKE": {
+     "TP": 3,
+     "FP": 36,
+     "TN": 0,
+     "FN": 1,
+     "precision": 0.077,
+     "recall": 0.75,
+     "F1": 0.14,
+     "FPR": 1.0,
+     "FNR": 0.25
+    },
+    "BRUTE_FORCE_LIKE": {
+     "TP": 0,
+     "FP": 0,
+     "TN": 36,
+     "FN": 4,
+     "precision": "N/A",
+     "recall": 0.0,
+     "F1": "N/A",
+     "FPR": 0.0,
+     "FNR": 1.0
+    },
+    "ABNORMAL_CONNECTION_PATTERN": {
+     "TP": 4,
+     "FP": 32,
+     "TN": 4,
+     "FN": 0,
+     "precision": 0.111,
+     "recall": 1.0,
+     "F1": 0.2,
+     "FPR": 0.889,
+     "FNR": 0.0
+    },
+    "all types": {
+     "TP": 11,
+     "FP": 104,
+     "TN": 40,
+     "FN": 5,
+     "precision": 0.096,
+     "recall": 0.688,
+     "F1": 0.168,
+     "FPR": 0.722,
+     "FNR": 0.312
+    },
+    "anomaly vs normal": {
+     "TP": 16,
+     "FP": 24,
+     "TN": 0,
+     "FN": 0,
+     "precision": 0.4,
+     "recall": 1.0,
+     "F1": 0.571,
+     "FPR": 1.0,
+     "FNR": 0.0
+    }
+   }
+  },
+  "episodes": [
+   {
+    "block": 5,
+    "label": "BRUTE_FORCE_LIKE",
+    "shape": "medium attempts",
+    "attacker": "10.66.200.91",
+    "alerts_of_expected_type": {}
+   },
+   {
+    "block": 6,
+    "label": "BRUTE_FORCE_LIKE",
+    "shape": "fast attempts",
+    "attacker": "10.66.200.141",
+    "alerts_of_expected_type": {}
+   },
+   {
+    "block": 8,
+    "label": "PORT_SCAN",
+    "shape": "fast scan",
+    "attacker": "10.66.200.203",
+    "alerts_of_expected_type": {
+     "RULE": 21,
+     "STATISTICAL": 4
+    }
+   },
+   {
+    "block": 17,
+    "label": "PORT_SCAN",
+    "shape": "medium scan",
+    "attacker": "10.66.200.162",
+    "alerts_of_expected_type": {
+     "RULE": 53,
+     "STATISTICAL": 2
+    }
+   },
+   {
+    "block": 20,
+    "label": "ABNORMAL_CONNECTION_PATTERN",
+    "shape": "3 GB upload",
+    "attacker": null,
+    "alerts_of_expected_type": {
+     "STATISTICAL": 10,
+     "RULE": 187
+    }
+   },
+   {
+    "block": 22,
+    "label": "ABNORMAL_CONNECTION_PATTERN",
+    "shape": "internal fan-out",
+    "attacker": null,
+    "alerts_of_expected_type": {
+     "STATISTICAL": 2
+    }
+   },
+   {
+    "block": 23,
+    "label": "DOS_LIKE",
+    "shape": "SYN flood, one source",
+    "attacker": "10.66.200.226",
+    "alerts_of_expected_type": {}
+   },
+   {
+    "block": 24,
+    "label": "DOS_LIKE",
+    "shape": "held-open connections",
+    "attacker": "10.66.200.26",
+    "alerts_of_expected_type": {
+     "RULE": 19,
+     "STATISTICAL": 1
+    }
+   },
+   {
+    "block": 26,
+    "label": "ABNORMAL_CONNECTION_PATTERN",
+    "shape": "20x connection surge",
+    "attacker": null,
+    "alerts_of_expected_type": {
+     "STATISTICAL": 41
+    }
+   },
+   {
+    "block": 28,
+    "label": "DOS_LIKE",
+    "shape": "HTTP flood, 200 sources",
+    "attacker": null,
+    "alerts_of_expected_type": {
+     "RULE": 58,
+     "STATISTICAL": 60
+    }
+   },
+   {
+    "block": 29,
+    "label": "PORT_SCAN",
+    "shape": "fast scan",
+    "attacker": "10.66.200.101",
+    "alerts_of_expected_type": {
+     "RULE": 14,
+     "STATISTICAL": 1
+    }
+   },
+   {
+    "block": 33,
+    "label": "DOS_LIKE",
+    "shape": "HTTP flood, one source",
+    "attacker": "10.66.200.215",
+    "alerts_of_expected_type": {
+     "RULE": 97,
+     "STATISTICAL": 2
+    }
+   },
+   {
+    "block": 34,
+    "label": "ABNORMAL_CONNECTION_PATTERN",
+    "shape": "5x connection surge",
+    "attacker": null,
+    "alerts_of_expected_type": {
+     "STATISTICAL": 2
+    }
+   },
+   {
+    "block": 36,
+    "label": "BRUTE_FORCE_LIKE",
+    "shape": "fast attempts",
+    "attacker": "10.66.200.164",
+    "alerts_of_expected_type": {}
+   },
+   {
+    "block": 38,
+    "label": "PORT_SCAN",
+    "shape": "slow scan",
+    "attacker": "10.66.200.138",
+    "alerts_of_expected_type": {
+     "RULE": 10
+    }
+   },
+   {
+    "block": 39,
+    "label": "BRUTE_FORCE_LIKE",
+    "shape": "slow attempts",
+    "attacker": "10.66.200.40",
+    "alerts_of_expected_type": {}
+   }
+  ]
+ }
+]

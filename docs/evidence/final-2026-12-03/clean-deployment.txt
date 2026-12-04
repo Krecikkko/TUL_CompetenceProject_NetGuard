@@ -1,0 +1,22 @@
+up in 24 s
+analysis running  exit=0
+backend running healthy exit=0
+backend-detection-consumer running  exit=0
+backend-flow-consumer running  exit=0
+frontend running  exit=0
+kafka running healthy exit=0
+kafka-init exited  exit=0
+migrate exited  exit=0
+postgres running healthy exit=0
+{"status": "ok", "service": "netguard-backend"}
+__consumer_offsets
+detections.created
+flows.normalized
+  kafka: topic=flows.normalized delivered=3428/3428
+  kafka: topic=flows.normalized delivered=4644/4644
+  kafka: topic=flows.normalized delivered=15491/15491
+  kafka: topic=flows.normalized delivered=3997/3997
+  kafka: topic=flows.normalized delivered=14267/14267
+2199 Counter({'BRUTE_FORCE_LIKE': 1836, 'DOS_LIKE': 183, 'PORT_SCAN': 118, 'ABNORMAL_CONNECTION_PATTERN': 62})
+System check identified no issues (0 silenced).
+after restart 2199

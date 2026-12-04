@@ -1,0 +1,19 @@
+{
+ "type": "PORT_SCAN",
+ "method": "RULE",
+ "rule_id": "PORT_SCAN",
+ "severity": "CRITICAL",
+ "confidence": 1.0,
+ "src_ip": "127.1.1.1",
+ "dst_ip": "10.66.200.7",
+ "timestamp": "2026-12-03T21:48:03.473Z",
+ "window_start": "2026-01-10T12:01:04.800Z",
+ "duration_seconds": 1,
+ "features": [
+  {
+   "name": "Ports Scanned",
+   "value": 41
+  }
+ ],
+ "explanation": "Multiple ports were checked by a single user, potentially in an attempt to find vurnabilities"
+}

@@ -1,0 +1,23 @@
+{
+ "flows": 1500000,
+ "file_mb": 290,
+ "exit_code": 0,
+ "status": "COMPLETED",
+ "importer_seconds": 543.9,
+ "importer_flows_per_s": 2758,
+ "importer_peak_memory_mib": 1554,
+ "seconds_until_first_flow_published": 57.9,
+ "analysis_finished_after_s": 547.2,
+ "flow_persistence_finished_after_s": 651.3,
+ "end_to_end_flows_per_s": 2303,
+ "flows_in_database": 1500000,
+ "latency_s_import_start_to_detection": {
+  "samples": 300,
+  "min": 55.033,
+  "p50": 289.917,
+  "p95": 516.885,
+  "p99": 537.209,
+  "max": 542.231
+ },
+ "detections": 853354
+}

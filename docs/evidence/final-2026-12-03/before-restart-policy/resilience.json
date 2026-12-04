@@ -1,0 +1,55 @@
+[
+ {
+  "id": "TC-024",
+  "requirements": [
+   "NFR04"
+  ],
+  "title": "Single-instance failure",
+  "expected": "Restart/kill one processing instance; the full platform continues processing",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": true,
+    "text": "importer A killed during preparation (exit 137, 0 of 148302 flows published): importer B completed 148302 of 148302"
+   },
+   {
+    "ok": true,
+    "text": "every published flow was stored exactly once: 148302 = 0 + 148302"
+   },
+   {
+    "ok": true,
+    "text": "importer A killed during publication (exit 137, 10320 of 148302 flows published): importer B completed 148302 of 148302"
+   },
+   {
+    "ok": true,
+    "text": "every published flow was stored exactly once: 158622 = 10320 + 148302"
+   },
+   {
+    "ok": false,
+    "text": "analysis crashed under load: running again False (restarts 0), detection resumed True, all consumers caught up False, longest detection delay 0.0 s"
+   },
+   {
+    "ok": true,
+    "text": "analysis crash: API stayed available"
+   },
+   {
+    "ok": true,
+    "text": "backend-flow-consumer crashed under load: running again True (restarts 1), detection resumed True, all consumers caught up True, longest detection delay 0.1 s"
+   },
+   {
+    "ok": true,
+    "text": "backend-flow-consumer crash: API stayed available"
+   }
+  ],
+  "notes": [
+   "re-running the killed import publishes everything again: 148302 flows, of which 10320 are now stored twice (no resume, no de-duplication)",
+   "an importer killed during preparation has published nothing: the whole input is read and sorted first",
+   "analysis crash reconciliation: 69998 flows accepted, 69998 stored; 395 of 552 probes lost their detection, 0 detected twice",
+   "backend-flow-consumer crash reconciliation: 69998 flows accepted, 69998 stored; 0 of 552 probes lost their detection, 0 detected twice"
+  ],
+  "error": null,
+  "commit": "119b7b1b9308a8c1362490f0fd9e281e40d9c0aa",
+  "started": "2026-12-03T18:03:53+00:00",
+  "duration_s": 639.6
+ }
+]

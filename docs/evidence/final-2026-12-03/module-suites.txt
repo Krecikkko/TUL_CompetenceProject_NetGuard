@@ -1,0 +1,30 @@
+=== importer
+ 211 passed in 2.94s 
+--- importer: passed
+=== contracts
+ 11 passed in 0.09s 
+--- contracts: passed
+=== kafka
+ 2 passed in 3.83s 
+--- kafka: passed
+=== backend
+ 11 passed in 0.54s 
+--- backend: passed
+=== frontend
+      Tests  43 passed (43)
+--- frontend: passed
+=== analysis
+Ran 15 tests in 0.017s
+FAILED (failures=37)
+Ran 2 tests in 0.001s
+FAILED (failures=1, errors=1)
+Ran 13 tests in 0.657s
+OK
+Ran 1 test in 0.001s
+FAILED (failures=1)
+Ran 7 tests in 0.003s
+OK
+Ran 1 test in 0.105s
+OK
+--- analysis: FAILED
+FAILED SUITES: analysis

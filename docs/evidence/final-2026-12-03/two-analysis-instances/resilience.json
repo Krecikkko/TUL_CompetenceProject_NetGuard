@@ -1,0 +1,55 @@
+[
+ {
+  "id": "TC-024",
+  "requirements": [
+   "NFR04"
+  ],
+  "title": "Single-instance failure",
+  "expected": "Restart/kill one processing instance; the full platform continues processing",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "importer A killed during preparation (exit 137, 0 of 148302 flows published): importer B completed 148302 of 148302"
+   },
+   {
+    "ok": true,
+    "text": "every published flow was stored exactly once: 148302 = 0 + 148302"
+   },
+   {
+    "ok": true,
+    "text": "importer A killed during publication (exit 137, 10255 of 148302 flows published): importer B completed 148302 of 148302"
+   },
+   {
+    "ok": true,
+    "text": "every published flow was stored exactly once: 158557 = 10255 + 148302"
+   },
+   {
+    "ok": true,
+    "text": "analysis crashed under load: running again True (restarts 1), detection working at the end of the load True, all consumers caught up True, longest detection delay 45.3 s"
+   },
+   {
+    "ok": true,
+    "text": "analysis crash: API stayed available"
+   },
+   {
+    "ok": true,
+    "text": "backend-flow-consumer crashed under load: running again True (restarts 1), detection working at the end of the load True, all consumers caught up True, longest detection delay 0.0 s"
+   },
+   {
+    "ok": true,
+    "text": "backend-flow-consumer crash: API stayed available"
+   }
+  ],
+  "notes": [
+   "re-running the killed import publishes everything again: 148302 flows, of which 10255 are now stored twice (no resume, no de-duplication)",
+   "an importer killed during preparation has published nothing: the whole input is read and sorted first",
+   "analysis crash reconciliation: 69998 flows accepted, 69998 stored; 0 of 552 probes lost their detection, 0 detected twice",
+   "backend-flow-consumer crash reconciliation: 69998 flows accepted, 69998 stored; 0 of 552 probes lost their detection, 0 detected twice"
+  ],
+  "error": null,
+  "commit": "391174897285d7728cab9632afd9d93e1dbae70e",
+  "started": "2026-12-03T22:48:17+00:00",
+  "duration_s": 445.5
+ }
+]

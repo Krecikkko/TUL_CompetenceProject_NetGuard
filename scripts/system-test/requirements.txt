@@ -1,0 +1,7 @@
+# Everything the module suites and the system test scripts need (one virtual environment).
+-r ../../modules/pcap-importer/requirements-dev.txt
+-r ../../modules/analysis/Scripts/requirements.txt
+-r ../../contracts/kafka/requirements-dev.txt
+-r ../../examples/kafka/requirements.txt
+pytest
+playwright

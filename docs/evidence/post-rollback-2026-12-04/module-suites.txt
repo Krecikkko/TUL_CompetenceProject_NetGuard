@@ -1,0 +1,40 @@
+commit f4d97a9
+=== importer
+185 passed in 3.20s
+--- importer: passed
+=== analysis
+== AlertTests
+Ran 15 tests in 0.025s
+FAILED (failures=37)
+== BasicTests
+Ran 2 tests in 0.001s
+FAILED (failures=1, errors=1)
+== DetectionTests
+Ran 1 test in 0.001s
+FAILED (failures=1)
+== StressTests
+Ran 1 test in 0.129s
+OK
+--- analysis: FAILED
+=== contracts
+11 passed in 0.11s
+--- contracts: passed
+=== kafka
+2 passed in 4.04s
+--- kafka: passed
+=== backend
+11 passed in 0.82s
+--- backend: passed
+=== frontend
+ Test Files  9 passed (9)
+      Tests  43 passed (43)
+--- frontend: passed
+=== known-defects
+== DatasetIsolationTests
+Ran 3 tests in 1.082s
+FAILED (failures=6)
+== ProfileLifecycleTests
+Ran 7 tests in 0.006s
+FAILED (failures=1, errors=5)
+--- known-defects: FAILED
+FAILED SUITES: analysis known-defects
