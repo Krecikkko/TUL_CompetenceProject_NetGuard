@@ -45,7 +45,7 @@ def test_flows_published_with_key_headers_and_contract_payload(config):
     for message, prov in zip(producer.messages, provenance, strict=True):
         assert message["topic"] == "flows.normalized"
         assert list(message["value"]) == FLOW_EVENT_FIELDS
-        assert message["key"] == prov["dataset_id"]                  # per-dataset ordering
+        assert message["key"] == message["value"]["src_ip"]          # per-source ordering
         assert message["headers"] == {"netguard-flow-id": prov["flow_id"],
                                       "netguard-ingestion-id": result.ingestion_id,
                                       "netguard-source-type": "PCAP",
@@ -89,17 +89,6 @@ def test_cli_exit_code_on_failed_delivery(tmp_path, monkeypatch):
     args = ["pcap", str(genuine("dns.cap")), "--output-dir", str(tmp_path / "out"), "--kafka-bootstrap-servers", "x:1"]
     assert main(args) == 4
     assert main([*args, "--no-kafka"]) == 0
-
-
-def test_key_falls_back_to_src_ip_without_dataset_id():
-    producer = FakeProducer()
-    publisher = KafkaFlowPublisher("kafka:9092", producer=producer)
-    event = {"src_ip": "10.0.0.1"}
-    publisher.publish(event, {"netguard-dataset-id": "set-a"})
-    publisher.publish(event, {"netguard-dataset-id": None})
-    publisher.publish(event, {})
-    assert [m["key"] for m in producer.messages] == ["set-a", "10.0.0.1", "10.0.0.1"]
-    assert [m["headers"] for m in producer.messages] == [{"netguard-dataset-id": "set-a"}, {}, {}]
 
 
 def test_full_producer_queue_keeps_order(config):

@@ -12,7 +12,7 @@ NetGuard-native flow datasets (CSV / JSON-lines) into normalised,
 (`contracts/kafka/flow-event.v1.schema.json`, topic `flows.normalized`): exactly
 the ten contract fields per message. They are written as JSON-lines files and,
 when Kafka bootstrap servers are configured, also published to
-`flows.normalized` (key: dataset id, in flow end-time order). Identifiers go to `provenance.jsonl` and
+`flows.normalized` (key `src_ip`). Identifiers go to `provenance.jsonl` and
 Kafka headers; ground-truth labels only to `provenance.jsonl`. Neither is ever
 in the message itself.
 

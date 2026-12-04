@@ -167,8 +167,7 @@ python -m netguard_ingest pcap tests/data/pcap/dns.cap --kafka-bootstrap-servers
 ```
 
 `localhost:9094` is the broker's host-side listener; inside the compose network
-it is `kafka:9092`. Messages are keyed by dataset id, published in
-flow end-time order once the whole input has been read, and carry the headers
+it is `kafka:9092`. Messages are keyed by `src_ip` and carry the headers
 `netguard-flow-id`, `netguard-ingestion-id`, `netguard-source-type` and
 `netguard-dataset-id`. The summary line `kafka: ... delivered=N/N` and
 `report.json` → `kafka` show the delivery result; exit code **4** means the
