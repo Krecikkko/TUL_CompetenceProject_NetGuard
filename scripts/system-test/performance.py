@@ -149,6 +149,8 @@ def main():
         t.start()
     gen.join()
     end_load = time.time()
+    by_partition = {g: lag(g, by_partition=True) for g in GROUPS}
+    flows1 = end_offsets(FLOWS)
     drained = {}
     while time.time() - end_load < a.drain_timeout and len(drained) < len(GROUPS):
         for g in GROUPS:
@@ -189,6 +191,7 @@ def main():
            "flows_in_interval": {k: inside[-1][k] - inside[0][k] for k in ("published", "analysed", "db_flows")},
            "backlog_at_end": {k: inside[-1][k] for k in ("lag_analysis", "lag_flow_consumer", "lag_detection_consumer")},
            "backlog_max": {k: max(s[k] for s in inside) for k in ("lag_analysis", "lag_flow_consumer", "lag_detection_consumer")},
+           "flows_by_partition": {p: flows1[p] - flow0[p] for p in flows1}, "backlog_by_partition_at_end": by_partition,
            "drain_seconds_after_load": {k: drained.get(k, f"not drained after {a.drain_timeout} s") for k in GROUPS},
            "latency_s_acceptance_to_detection": {**stats_dict(lat), "probes_sent": len(probes), "missing": len(probes) - len(lat)},
            "unanswered_probes": [{"dataset": i, "at_s": round(t - m0, 1)} for src, t, i in probes if src not in first][:20],

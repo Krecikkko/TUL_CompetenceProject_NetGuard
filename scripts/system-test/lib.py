@@ -85,16 +85,16 @@ def end_offsets(topic):
     return ends
 
 
-def lag(group):
+def lag(group, by_partition=False):
     topic = GROUPS[group]
     c = _client(group)  # reads committed offsets only, never subscribes, so it does not join the group
     tps = [TopicPartition(topic, p) for p in c.list_topics(topic, timeout=20).topics[topic].partitions]
-    total = 0
+    lags = {}
     for tp in c.committed(tps, timeout=20):
         low, high = c.get_watermark_offsets(tp, timeout=20)
-        total += high - (tp.offset if tp.offset >= 0 else low)
+        lags[tp.partition] = high - (tp.offset if tp.offset >= 0 else low)
     c.close()
-    return total
+    return lags if by_partition else sum(lags.values())
 
 
 def read_range(topic, start, end):
