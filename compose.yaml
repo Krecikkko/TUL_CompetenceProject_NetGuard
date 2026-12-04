@@ -206,6 +206,10 @@ services:
     # does not restore the analysis state: time windows and statistics start empty.
     restart: unless-stopped
 
+    # The service shuts down cleanly on SIGINT only. After a SIGTERM, Kafka would wait 45 s before the
+    # restarted service gets any flows.
+    stop_signal: SIGINT
+
     # Keep 1: flows are partitioned by source address, so each of several instances would see only a
     # part of the traffic and detect different things.
     deploy:
