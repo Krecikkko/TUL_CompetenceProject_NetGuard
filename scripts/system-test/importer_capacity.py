@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import lib
-from lib import DETECTIONS, FLOWS, Delta, count, end_offsets, import_file, parse_time, read_range
+from lib import DETECTIONS, FLOWS, GROUPS, Delta, count, end_offsets, import_file, parse_time, read_range
 
 
 def published_at(start):
@@ -59,7 +59,8 @@ with open(path, "w") as f:
 size = path.stat().st_size
 since = datetime.now(timezone.utc).isoformat()
 d = Delta()
-t0 = time.time()
+clock = lambda: time.time() - time.monotonic()  # grows only while the host or VM is paused, which makes the timing invalid
+t0, clock0 = time.time(), clock()
 first = []
 proc = subprocess.Popen([sys.executable, "-B", "-c", "import sys,json; sys.path.insert(0,%r); import lib; print(json.dumps(lib.import_file(%r, %r)[:2]))"
                          % (str(Path(__file__).parent), str(path), f"capacity-{uuid.uuid4().hex[:6]}")], stdout=subprocess.PIPE, text=True)
@@ -74,7 +75,8 @@ while proc.poll() is None:
 rc, rep = json.loads(proc.stdout.read())
 t_import = time.time() - t0
 stage = {}
-deadline = time.time() + 1200
+imported = {g: lib.lag(g) for g in GROUPS}
+deadline = time.time() + 600  # enough to measure the rate of a stage that does not keep up
 while len(stage) < 2 and time.time() < deadline:
     for g in ("netguard-analysis", "netguard-flow-consumer"):
         if g not in stage and lib.lag(g) == 0:
@@ -83,6 +85,7 @@ while len(stage) < 2 and time.time() < deadline:
 time.sleep(5)
 dets = [m["value"] for m in read_range(DETECTIONS, d.det0, end_offsets(DETECTIONS))]
 started = parse_time(rep["started_at"]).timestamp()
+pause = clock() - clock0
 done = {}
 for x in dets:
     if x["type"] == "PORT_SCAN" and x["method"] == "RULE" and x["duration_seconds"] == 1:
@@ -97,9 +100,9 @@ res = {"flows": n, "file_mb": round(size / 1e6), "exit_code": rc, "status": rep[
        "latency_s_import_start_to_publication": stats_dict([t - started for t in sent.values()]),
        "latency_s_publication_to_detection": stats_dict([t - sent[s] for s, t in done.items() if s in sent]),
        "latency_s_import_start_to_detection": stats_dict([t - started for t in done.values()]), "probe_scans": len(sent), "detections": len(dets),
-       "lag_at_end": {g: lib.lag(g) for g in lib.GROUPS}, "analysis_crashes": lib.analysis_crashes(since)}
+       "host_pause_s": round(pause, 1), "valid_run": pause < 1, "lag_when_import_ended": imported, "observed_s": round(time.time() - t0, 1), "lag_at_end": {g: lib.lag(g) for g in lib.GROUPS}, "analysis_crashes": lib.analysis_crashes(since)}
 path.unlink()
 evidence.mkdir(parents=True, exist_ok=True)
 (evidence / "importer-capacity.json").write_text(json.dumps(res, indent=1) + "\n")
 print(json.dumps(res, indent=1))
-sys.exit(0 if rc == 0 and res["flows_in_database"] == total else 1)
+sys.exit(3 if not res["valid_run"] else 0 if rc == 0 and res["flows_in_database"] == total else 1)
