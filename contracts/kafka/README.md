@@ -56,12 +56,10 @@ PCAP importer / traffic simulator
 
 | Kafka topic | Message type | Producer | Consumers | Suggested Kafka key |
 |---|---|---|---|---|
-| `flows.normalized` | `FlowEvent` | Flow processor | Analysis workers and flow persistence | dataset ID (header `netguard-dataset-id`); `src_ip` if there is none |
+| `flows.normalized` | `FlowEvent` | Flow processor | Analysis workers and flow persistence | `src_ip` — subject to approval |
 | `detections.created` | `DetectionEvent` | Analysis workers | Backend classification/persistence | `src_ip` — subject to approval |
 
 The **Kafka key** is separate from the JSON message body. It influences which partition receives a message and preserves order for records sharing the same key within that partition. Using `src_ip` makes source-based grouping easier, but **does not solve destination-based DoS aggregation** (by `dst_ip`). The team must agree on a partitioning and aggregation strategy.
-
-**Order of `flows.normalized`:** the importer publishes the flows of one import by end time (`start_time + duration_ms`), and the dataset ID as key keeps them in that order on one partition. The analysis windows depend on this, so any other producer of flows should do the same. Importers that run at the same time with the same dataset ID are interleaved, and the order is then lost. Details: [ANALYSIS-003](../../docs/issues/ANALYSIS-003-flow-ordering.md).
 
 ## 3. What files are in `contracts/kafka/`?
 

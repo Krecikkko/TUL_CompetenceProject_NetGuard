@@ -2,22 +2,38 @@
 
 | | |
 |---|---|
-| GitHub issue | #11 (stays open until this is merged) |
-| Component | `modules/pcap-importer` (the analysis module is unchanged) |
-| Status | **Fixed and verified on the real Docker stack** (2026-12-03), not merged. Branch `fix/flow-event-ordering` |
+| GitHub issue | #11 |
+| Responsible | Analysis and Importer, with DevOps for the Kafka integration |
+| Status | **Open.** The fix from PR #15 was reverted on 2026-12-04 |
 
 ## Root cause
 
 The analysis windows expire flows by **end time** (`start_time + duration_ms`), and only from the head
-of a queue. This works only if flows arrive in end-time order. They did not, for two reasons:
+of a queue. This works only if flows arrive in end-time order. They do not, for two reasons:
 
-- The importer published flows in the order in which it closed them.
-- The Kafka key was `src_ip`, which spread each dataset over all six partitions. Kafka keeps the order only
+- The importer publishes flows in the order in which it closes them.
+- The Kafka key is `src_ip`, which spreads each dataset over all six partitions. Kafka keeps the order only
   within a partition.
 
-As a result, the windows held the wrong flows.
+As a result, the windows hold the wrong flows.
 
-## Solution
+## Expected behaviour
+
+- Each time window holds the flows that belong to it.
+- Equivalent input gives the same detections.
+- NFR01, NFR02 and the supported scaling remain possible.
+
+How to reach this is up to the responsible areas. To reproduce the defect, import a capture with `--no-kafka` and run
+`python scripts/analysis-003-verify.py <output-dir>/ing-*`. It exits with 1 while flows arrive in the wrong order.
+
+## Historical solution (reverted)
+
+> Everything from here on describes commit `e0e30ee` (PR #15), which is **no longer in the code**.
+> "After", "verified" and the performance numbers refer to that version.
+
+Why it was reverted: the importer and the analysis module belong to other areas, and the solution had a price. It held the complete
+dataset in memory, delayed the first flow until everything was read, and tied each dataset to one Kafka partition, so one
+dataset could not be spread over several analysis instances. Whether it caused NFR01 to fail was never measured.
 
 1. The importer reads the whole input, then sorts its flows by end time before validating, writing
    and publishing them (`_event_order` in `pipeline.py`). This applies to PCAP, CSV and JSON-lines.
@@ -124,7 +140,7 @@ Separate defects, not part of this fix:
 
 ## Repeating the test
 
-This repeats the parallel run and the order check. Use a new project name for each run. The complete script is
+This needs commit `119b7b1`; the recorder and the order check use code that was removed later. It repeats the parallel run and the order check. Use a new project name for each run. The complete script is
 [`real-stack-runner.sh.txt`](../evidence/analysis-003-2026-12-03/real-stack-runner.sh.txt).
 
 ```bash

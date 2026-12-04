@@ -1,5 +1,7 @@
 # Re-verification after the ANALYSIS-001 / ANALYSIS-002 fixes (2026-12-02, isolated project `netguard-nfr03`)
 
+> **Historical.** The tested fixes (commit `312de73`) were reverted on 2026-12-04. The results do not describe the current code.
+
 Branch `fix/analysis-state-and-ordering` (based on `feature/parallel-importers` @ 25ae575), analysis
 image rebuilt from the fixed code. The evidence from before the fixes is unchanged in
 [`../nfr03-2026-12-02/`](../nfr03-2026-12-02/). Host paths are replaced by `.` / `<scratch>`.

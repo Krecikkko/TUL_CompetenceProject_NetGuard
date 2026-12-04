@@ -1,10 +1,8 @@
 """Ingestion pipelines: PCAP/PCAPNG -> flows and prepared dataset -> flows.
 
-Both pipelines first read the whole input and then emit its flows in end-time
-order (see :func:`_event_order`), which the analysis windows rely on. They
-share :class:`_IngestionRun`, which applies the *same* cross-field validation,
-FlowEvent v1 serialisation, contract check, rejection handling and metadata
-reporting to every flow.
+Both pipelines share :class:`_IngestionRun`, which applies the *same*
+cross-field validation, FlowEvent v1 serialisation, contract check,
+rejection handling and metadata reporting to every flow.
 """
 from __future__ import annotations
 
@@ -14,7 +12,7 @@ import platform
 import time
 from collections import Counter
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 from importlib import metadata
 from pathlib import Path
 from typing import Any
@@ -25,7 +23,7 @@ from .capture.decoder import SUPPORTED_LINK_TYPES, PacketDecoder
 from .capture.reader import CaptureReader
 from .config import IngestionConfig
 from .contract import FlowEventContract
-from .datasets.mapping import ConvertedRecord, MappingProfile
+from .datasets.mapping import MappingProfile
 from .datasets.reader import RecordError, detect_dataset_format, iter_csv, iter_jsonl
 from .kafka_sink import (HEADER_DATASET_ID, HEADER_FLOW_ID, HEADER_INGESTION_ID, HEADER_SOURCE_TYPE,
                          KafkaFlowPublisher)
@@ -224,18 +222,6 @@ class _IngestionRun:
         return f"{self.flows_normalized} normalised flows imported."
 
 
-def _event_order(flow: NormalizedFlow) -> tuple[datetime, datetime, str]:
-    """Sort key for emission: flow end time, as the analysis module computes it for window
-    expiration (start_time + duration_ms). Ties are broken by flow content, not input position,
-    so the same flows are emitted in the same order however the input was sorted."""
-    try:
-        end_time = flow.start_time + timedelta(milliseconds=flow.duration_ms)
-    except OverflowError:  # duration beyond year 9999: not a reason to fail the whole import
-        end_time = datetime.max.replace(tzinfo=UTC)
-    return end_time, flow.start_time, repr((flow.src_ip, flow.src_port, flow.dst_ip, flow.dst_port,
-                                            flow.protocol.value, flow.packets, flow.bytes, flow.tcp_flags))
-
-
 # =============================================================== PCAP pipeline
 def ingest_pcap(path: str | Path, config: IngestionConfig,
                 publisher: KafkaFlowPublisher | None = None) -> IngestionResult:
@@ -267,7 +253,10 @@ def ingest_pcap(path: str | Path, config: IngestionConfig,
             first_ns: int | None = None
             last_ns: int | None = None
 
-            closed: list[FlowState] = []
+            def emit_states(states: list[FlowState], abnormal_end: bool = False) -> None:
+                for state in states:
+                    run.flows_extracted += 1
+                    _emit_pcap_flow(run, state, label, abnormal_end, config)
 
             for packet in reader:
                 first_ns = packet.ts_ns if first_ns is None else min(first_ns, packet.ts_ns)
@@ -289,7 +278,7 @@ def ingest_pcap(path: str | Path, config: IngestionConfig,
                                             details=details or {}))
                     continue
                 packets["attributed_to_flows"] += 1
-                closed.extend(agg.add(meta, packet))
+                emit_states(agg.add(meta, packet))
 
             for issue in reader.issues:
                 if issue.packet_index is not None:
@@ -302,11 +291,7 @@ def ingest_pcap(path: str | Path, config: IngestionConfig,
                         f"capture incomplete ({issue.code.value} at byte {issue.file_offset}); "
                         f"flows describe only the {reader.packets_seen - 1 if issue.packet_index else reader.packets_seen}"
                         " packets read before that point")
-            closed.extend(agg.flush())
-            closed.sort(key=lambda state: _event_order(_pcap_flow(run, state, label)))
-            for state in closed:
-                run.flows_extracted += 1
-                _emit_pcap_flow(run, state, label, reader.ended_abnormally, config)
+            emit_states(agg.flush(), abnormal_end=reader.ended_abnormally)
             packets["examined"] = reader.packets_seen
             capture_info = reader.info.to_dict()  # pcapng interfaces are known only after reading
             unsupported_ifaces = [i["link_type"] for i in capture_info["interfaces"]
@@ -353,21 +338,17 @@ def _packet_location(packet) -> dict[str, Any]:
             "caplen": packet.caplen, "wirelen": packet.wirelen}
 
 
-def _pcap_flow(run: _IngestionRun, state: FlowState, label: str | None) -> NormalizedFlow:
-    src_ip, src_port, dst_ip, dst_port, _ = state.key
+def _emit_pcap_flow(run: _IngestionRun, state: FlowState, label: str | None, abnormal_end: bool,
+                    config: IngestionConfig) -> None:
+    src_ip, src_port, dst_ip, dst_port, ip_proto = state.key
     first_us, last_us = state.first_ns // 1000, state.last_ns // 1000
-    return NormalizedFlow(
+    flow = NormalizedFlow(
         flow_id=state.flow_id, start_time=ns_to_datetime(state.first_ns), duration_ms=(last_us - first_us) / 1000,
         src_ip=src_ip, src_port=src_port, dst_ip=dst_ip, dst_port=dst_port, protocol=state.protocol,
         packets=state.packets, bytes=state.bytes,
         tcp_flags=state.tcp_flags if state.protocol is Protocol.TCP else None,
         source_type=SourceType.PCAP, scenario_label=label, dataset_id=run.dataset_id,
     )
-
-
-def _emit_pcap_flow(run: _IngestionRun, state: FlowState, label: str | None, abnormal_end: bool,
-                    config: IngestionConfig) -> None:
-    flow = _pcap_flow(run, state, label)
     reasons = []
     if state.end_reason is EndReason.END_OF_CAPTURE:
         reasons.append("OPEN_AT_CAPTURE_END")
@@ -390,7 +371,7 @@ def _emit_pcap_flow(run: _IngestionRun, state: FlowState, label: str | None, abn
         "source_file": run.path.name,
         "source_sha256": run.sha256,
         "ip_version": state.ip_version,
-        "ip_protocol_number": state.key[4],
+        "ip_protocol_number": ip_proto,
         "first_packet_index": state.first_packet_index,
         "last_packet_index": state.last_packet_index,
         "first_packet_file_offset": state.first_packet_offset,
@@ -443,7 +424,6 @@ def ingest_flow_dataset(path: str | Path, config: IngestionConfig,
         else:
             items = iter_jsonl(run.path)
         seen_source_ids: set[str] = set()
-        accepted: list[tuple[NormalizedFlow, ConvertedRecord, int, int]] = []
         sha = run.sha256
         for item in items:
             if isinstance(item, RecordError):
@@ -480,18 +460,15 @@ def ingest_flow_dataset(path: str | Path, config: IngestionConfig,
                 protocol=conv.protocol, packets=conv.packets, bytes=conv.bytes, tcp_flags=conv.tcp_flags,
                 source_type=SourceType.FLOW_DATASET, scenario_label=conv.scenario_label, dataset_id=run.dataset_id,
             )
-            accepted.append((flow, conv, item.record_number, item.line_number))
-        accepted.sort(key=lambda entry: _event_order(entry[0]))
-        for flow, conv, record_number, line_number in accepted:
             run.flows_extracted += 1
             provenance = {
-                "flow_id": flow.flow_id,
+                "flow_id": flow_id,
                 "ingestion_id": run.ingestion_id,
                 "source_type": SourceType.FLOW_DATASET.value,
                 "source_file": run.path.name,
                 "source_sha256": sha,
-                "record_number": record_number,
-                "line_number": line_number,
+                "record_number": item.record_number,
+                "line_number": item.line_number,
                 "source_flow_id": conv.source_flow_id,
                 "original_source_type": conv.original_source_type,
                 "source_dataset_id": conv.source_dataset_id,
@@ -500,8 +477,7 @@ def ingest_flow_dataset(path: str | Path, config: IngestionConfig,
                 "mapping_profile_version": profile.version,
                 "scenario_label_origin": "dataset" if conv.scenario_label else None,
             }
-            location = {"record_number": record_number, "line_number": line_number, "flow_id": flow.flow_id}
-            if not run.emit(flow, provenance, location):
+            if not run.emit(flow, provenance, {**location, "flow_id": flow_id}):
                 records["rejected"] += 1
         if unmapped:
             run.warnings.append(f"columns/keys not mapped to the flow model (not imported): {sorted(unmapped)}")
