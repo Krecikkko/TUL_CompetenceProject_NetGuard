@@ -1,9 +1,14 @@
-"""Regression tests for ANALYSIS-002 / GitHub issue #10: an IPRegistry profile must not be
-removed while flows in the analysis windows still use it."""
+"""Defect reproduction for ANALYSIS-002 / GitHub issue #10. EXPECTED TO FAIL while the defect exists.
+
+An IPRegistry profile must not be removed while flows in the analysis windows still use it, and a valid flow
+must not raise an exception. How the lifetime of a profile is tracked is up to the analysis module.
+
+Not part of the normal suite. Run from this folder: python -m unittest ProfileLifecycleTests
+"""
 from pathlib import Path
 from unittest import TestCase, main
 import contextlib, io, sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Scripts"))
 with contextlib.redirect_stdout(io.StringIO()):
     from FlowHandler import FlowProcessor
 from AlertCrafter import AlertCrafterLogic
@@ -33,6 +38,11 @@ def flow(second, src=CLIENT, dst=None, flags=ACK, protocol="TCP", dst_port=443, 
                          tcp_flags=flags if protocol == "TCP" else None)
 
 
+def profile_ip(f):
+    """Key of the profile a flow is accounted to (same rule as FlowProcessor.UpdateDetection)."""
+    return f.src_ip if f.src_ip != Config.serviceIp else f.dst_ip
+
+
 class ProfileLifecycleTests(TestCase):
     def setUp(self):
         self.fp = FlowProcessor()
@@ -43,16 +53,11 @@ class ProfileLifecycleTests(TestCase):
         self.assert_consistent()
 
     def assert_consistent(self):
-        """Every profile's reference count equals the queue entries accounted to it, and no
-        counter is negative (a recreated profile receiving -1 updates would go negative)."""
-        refs = {}
-        for queue in self.fp.flowData.flowQueues:
-            for f in queue:
-                ip = self.fp.ProfileIp(f)
-                refs[ip] = refs.get(ip, 0) + 1
-        self.assertEqual(set(refs), set(self.fp.flowData.IPRegistry), "registry != IPs referenced by window flows")
+        """Exactly the hosts with flows in a window have a profile, and no counter is negative
+        (a recreated profile receiving -1 updates would go negative)."""
+        used = {profile_ip(f) for queue in self.fp.flowData.flowQueues for f in queue}
+        self.assertEqual(used, set(self.fp.flowData.IPRegistry), "registry != IPs referenced by window flows")
         for ip, profile in self.fp.flowData.IPRegistry.items():
-            self.assertEqual(profile.ActiveFlowRefs, refs[ip], ip)
             for name in ("AccesedPortsAmount", "SynPackets", "AckPackets", "OpenConnection", "ClosedConnection", "PSHAmount"):
                 self.assertTrue(all(v >= 0 for v in getattr(profile, name)), f"{ip} {name}={getattr(profile, name)}")
         pattern = self.fp.flowData.flowPatternData
@@ -69,8 +74,7 @@ class ProfileLifecycleTests(TestCase):
         self.classify(flow(0))
         self.classify(flow(30))
         self.classify(flow(61))   # flow(0) expired, flow(30) and flow(61) still in the 60 s window
-        profile = self.fp.flowData.IPRegistry[CLIENT]
-        self.assertEqual(profile.ActiveFlowRefs, 1 + 3)   # flow(30) only in 60 s, flow(61) in all three
+        self.assertIn(CLIENT, self.fp.flowData.IPRegistry)
         self.classify(flow(85, src=OTHER))   # flow(30) still in the 60 s window
         self.assertIn(CLIENT, self.fp.flowData.IPRegistry)
 
@@ -79,7 +83,6 @@ class ProfileLifecycleTests(TestCase):
         self.classify(flow(30, src=Config.serviceIp, dst=CLIENT, flags=ACK))
         self.classify(flow(61, src=OTHER))   # client's own flow expired, service's flow to client not
         self.assertIn(CLIENT, self.fp.flowData.IPRegistry)
-        self.assertEqual(self.fp.flowData.IPRegistry[CLIENT].ActiveFlowRefs, 1)
         self.classify(flow(91, src=OTHER))
         self.assertNotIn(CLIENT, self.fp.flowData.IPRegistry)
 

@@ -4,7 +4,6 @@ from kafkaReciever import FlowReceiver
 from FlowHandler import FlowProcessor
 from kafkaProducer import AlertProducer
 from AlertCrafter import *
-from DatasetRouter import DatasetRouter
 
 # 127.0.0.1:9094 is the broker's host-side listener; inside the compose
 # network use KAFKA_BOOTSTRAP_SERVERS=kafka:9092.
@@ -20,9 +19,9 @@ def main():
         topic="flows.normalized"
     )
 
-    # Initialize detection engine: one independent FlowProcessor + AlertCrafterLogic per
-    # dataset (Kafka header netguard-dataset-id); messages without it share one default state
-    dataset_router = DatasetRouter()
+    # Initialize detection engine
+    flow_processor = FlowProcessor()
+    alert_crafter = AlertCrafterLogic()
     # Initialize Kafka producer
     alert_producer = AlertProducer(
         bootstrap_servers=BOOTSTRAP_SERVERS,
@@ -30,21 +29,26 @@ def main():
     )
 
     print("NetGuard Detection Engine started...")
+    flow_processor.SetAlertCrafter(alert_crafter)
 
     try:
         while True:
 
             # Receive network flow
-            received = flow_receiver.receive_with_dataset()
-            dataset_router.EvictIdle()
+            flow = flow_receiver.receive()
 
-            if received is None:
+            if flow is None:
                 continue
-            dataset_id, flow = received
 
-            # Classify flow in its dataset's state and publish the alerts it generated
-            for alert in dataset_router.ClassifyFlow(dataset_id, flow):
-                alert_producer.produceAlert(alert)
+            # Classify flow
+            flow_processor.ClassifyFlow(flow)
+
+            # Publish alert if generated
+            if alert_crafter.alertQueue.count != 0:
+                alertsToSend = alert_crafter.alertQueue.copy()
+                alert_crafter.alertQueue.clear()
+                for alert in alertsToSend:
+                    alert_producer.produceAlert(alert)
 
     except KeyboardInterrupt:
         print("Stopping NetGuard Detection Engine...")
