@@ -43,7 +43,7 @@ P
       exit $rc ) ;;
     capacity) ( scaled; fresh && mkdir -p "$WORK/capacity" && "$PY" "$T/importer_capacity.py" "$WORK/capacity" "$EV" ) ;;
     parallel) [[ -f data/nfr03/bigFlows-part1.pcap ]] || { echo "missing data/nfr03 captures"; return 1; }
-      fresh && scripts/nfr03-parallel-importers.sh data/nfr03/bigFlows-part1.pcap data/nfr03/bigFlows-part2.pcap "$EV/parallel" ;;
+      fresh && TIMEOUT=600 scripts/nfr03-parallel-importers.sh data/nfr03/bigFlows-part1.pcap data/nfr03/bigFlows-part2.pcap "$EV/parallel" ;;
     *) echo "unknown stage: $1"; return 2 ;;
   esac
 }

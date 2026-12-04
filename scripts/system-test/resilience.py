@@ -156,10 +156,12 @@ def tc025(c):
     flows = probe(at, 15, 0.9, "10.77.25.2")
     other = probe(at + timedelta(seconds=30), 5, 0.1, "10.77.25.3")
     res = {}
-    for name, seq in (("in order", flows + other), ("second half delayed", flows[:7] + other + flows[7:])):
+    for name, parts in (("in order", (flows, other)), ("second half delayed", (flows[:7], other, flows[7:]))):
         lib.fresh_analysis()
         d = Delta()
-        publish(seq, f"tc025-{name.split()[0]}-{RUN}")
+        for part in parts:  # the sources are on different partitions: wait, so that the parts really arrive in this order
+            publish(part, f"tc025-{name.split()[0]}-{RUN}")
+            lib.drain("netguard-analysis")
         res[name] = sorted((x["duration_seconds"], x["severity"]) for x in d.collect().detections if x["src_ip"] == "10.77.25.2" and x["method"] == "RULE")
     c.check(res["in order"] == res["second half delayed"], f"delayed events give the same alerts: {res}")
     # replay of one dataset id, and the same data under a new id, without a restart in between (issues #12 and #9);
