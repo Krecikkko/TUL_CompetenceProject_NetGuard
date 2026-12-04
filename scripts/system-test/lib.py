@@ -15,7 +15,7 @@ from pathlib import Path
 from confluent_kafka import Consumer, Producer, TopicPartition
 
 ROOT = Path(__file__).resolve().parents[2]
-if "netguard-systest" not in os.environ.get("COMPOSE_PROJECT_NAME", "") and not os.environ.get("SYSTEST_ALLOW_ANY_PROJECT"):
+if not os.environ.get("COMPOSE_PROJECT_NAME", "").startswith("netguard-systest"):
     sys.exit("refusing to run: source scripts/system-test/env.sh first (isolated stack only)")
 API, FRONTEND, BOOTSTRAP = os.environ["API_URL"], os.environ["FRONTEND_URL"], os.environ["KAFKA_BOOTSTRAP_SERVERS"]
 FLOWS, DETECTIONS = "flows.normalized", "detections.created"
@@ -115,13 +115,44 @@ def read_range(topic, start, end):
 
 
 def publish(events, dataset_id):
-    """Publish FlowEvents the way the importer does (same key and dataset header)."""
+    """Publish FlowEvents the way the importer does (key src_ip, dataset header)."""
     p = Producer({"bootstrap.servers": BOOTSTRAP, "enable.idempotence": True, "linger.ms": 20})
     for e in events:
-        p.produce(FLOWS, key=dataset_id.encode(), value=json.dumps(e).encode(),
+        p.produce(FLOWS, key=e["src_ip"].encode(), value=json.dumps(e).encode(),
                   headers=[("netguard-dataset-id", dataset_id.encode())])
         p.poll(0)
     assert p.flush(30) == 0
+
+
+def drain(*groups, timeout=600):
+    """Wait until these consumer groups have caught up; False if they did not within the timeout."""
+    deadline = time.time() + timeout
+    while any(lag(g) for g in groups):
+        if time.time() > deadline:
+            return False
+        time.sleep(0.5)
+    return True
+
+
+def fresh_analysis():
+    """Restart the analysis service so that the next scenario starts without the state of earlier ones: the
+    service keeps one state for all datasets (issue #9). SIGINT is its regular way to stop; after `docker
+    compose restart` Kafka would keep the partitions assigned to the old process for another 45 s."""
+    if not drain("netguard-analysis", timeout=300):
+        raise RuntimeError(f"analysis did not catch up before the restart: lag {lag('netguard-analysis')}")
+    running = lambda: compose("ps", "-q", "--status", "running", "analysis").stdout.strip()
+    compose("kill", "-s", "SIGINT", "analysis", check=False)
+    for _ in range(30):
+        if not running():
+            break
+        time.sleep(0.5)
+    compose("up", "-d", "--no-deps", "--no-recreate", "analysis")
+
+
+def analysis_crashes(since):
+    """Exceptions that ended the analysis process since a time; the restart policy starts it again."""
+    log = compose("logs", "--no-color", "--no-log-prefix", "--since", since, "analysis", check=False).stdout
+    return re.findall(r"^(\w+Error: .*)$", log, re.M) if "Traceback" in log else []
 
 
 def settle(timeout=600, stable=3):
@@ -223,15 +254,20 @@ def main(suite, evidence, only=()):
             continue
         print(f"\n== {tc} {title}", flush=True)
         rec, t0, error = Recorder(evidence), time.time(), None
+        since = datetime.now(timezone.utc).isoformat()
         try:
+            fresh_analysis()
             fn(rec)
             status = "PASS" if rec.checks and all(c["ok"] for c in rec.checks) else "FAIL"
         except Exception:  # the harness could not finish the test: not a verdict about the system
             error, status = re.sub(r"/(home|tmp)/\S+/", "", traceback.format_exc()[-1500:]), "BLOCKED"
             print(error)
+        crashes = analysis_crashes(since)
+        if crashes:
+            rec.note(f"the analysis service crashed and restarted {len(crashes)} times during this test: {sorted(set(crashes))[:3]}")
         print(f"-> {tc} {status}", flush=True)
         results.append({"id": tc, "requirements": reqs, "title": title, "expected": expected, "status": status,
-                        "checks": rec.checks, "notes": rec.notes, "error": error, "commit": commit,
+                        "checks": rec.checks, "notes": rec.notes, "error": error, "analysis_crashes": len(crashes), "commit": commit,
                         "started": datetime.fromtimestamp(t0, timezone.utc).isoformat(timespec="seconds"),
                         "duration_s": round(time.time() - t0, 1)})
         evidence.mkdir(parents=True, exist_ok=True)

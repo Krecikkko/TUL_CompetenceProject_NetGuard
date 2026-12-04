@@ -105,7 +105,8 @@ def tc031(c):
     ident = [s for s in ("backend-flow-consumer", "backend-detection-consumer") if ds in logs(s) or rep["ingestion_id"] in logs(s)]
     c.check(ident, "backend consumer logs carry the dataset or ingestion id, so a flow can be followed across modules")
     # schema-invalid message: must be reported with its position and skipped
-    publish([{"start_time": "broken"}], ds)
+    # (a valid flow with the same key follows, because the analysis does not commit the offset of an invalid message)
+    publish([{"start_time": "broken", "src_ip": "10.77.31.3"}] + probe(datetime.now(timezone.utc), 2, 0.1, "10.77.31.3"), ds)
     time.sleep(4)
     log = logs("backend-flow-consumer")
     c.check(re.search(r"Invalid Kafka message. Topic=flows.normalized Partition=\d+ Offset=\d+", log), "flow consumer reports an invalid message with topic, partition and offset")
@@ -142,6 +143,9 @@ def tc032(c):
         py = "import socket; socket.setdefaulttimeout(3); socket.create_connection(('1.1.1.1', 443))"
         c.check(compose("exec", "-T", "backend", "python", "-c", py, check=False).returncode != 0, "containers have no route to external networks")
         for name in ("port-scan", "dos-http-flood", "brute-force", "abnormal-surge"):
+            compose("kill", "-s", "SIGINT", "analysis", check=False)  # new analysis state; Kafka is not reachable from here
+            time.sleep(3)
+            compose("up", "-d", "--no-deps", "--no-recreate", "analysis")
             rows = lambda: (count("core_networkflow"), count("core_detection"), sql("select count(distinct type) from core_detection")[0][0])
             before = rows()
             rc, rep, out = import_file(FX / f"{name}.jsonl", f"tc032-{name}-{RUN}")

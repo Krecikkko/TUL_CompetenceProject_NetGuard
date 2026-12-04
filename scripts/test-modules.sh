@@ -3,6 +3,7 @@
 #   scripts/test-modules.sh                  all suites
 #   scripts/test-modules.sh importer ...     importer | analysis | contracts | kafka | backend | frontend
 # analysis also accepts one test module: analysis:AlertTests
+# known-defects reproduces issues #9 and #10. It is no regular suite: it fails as long as the defects exist.
 # Results (console logs, JUnit where available) go to ${RESULTS_DIR:-test-results}. The exit code is 1 if any
 # suite failed; nothing is skipped or retried. Needs Python 3.12+, Node 22+ and, for kafka/backend, Docker.
 set -uo pipefail
@@ -15,7 +16,7 @@ python_env() {
   "$VENV/bin/python" -m pip install -q -r scripts/system-test/requirements.txt || exit 2
 }
 [[ $# -gt 0 ]] || set -- importer analysis contracts kafka backend frontend
-[[ " $* " =~ \ (importer|analysis|contracts|kafka) ]] && python_env
+[[ " $* " =~ \ (importer|analysis|contracts|kafka|known-defects) ]] && python_env
 PY="$VENV/bin/python"; FAILED=()
 source scripts/system-test/env.sh   # kafka and backend use the isolated Compose project
 suite() {
@@ -23,6 +24,7 @@ suite() {
     importer)  (cd modules/pcap-importer && "$PY" -m pytest -p no:cacheprovider --junitxml="$OUT/importer.xml" tests) ;;
     analysis)  (cd modules/analysis/Tests && rc=0 && for t in *Tests.py; do echo "== ${t%.py}"; "$PY" -m unittest -v "${t%.py}" || rc=1; done; exit $rc) ;;
     analysis:*) (cd modules/analysis/Tests && "$PY" -m unittest -v "${1#analysis:}") ;;
+    known-defects) (cd modules/analysis/Tests/known_defects && rc=0 && for t in *Tests.py; do echo "== ${t%.py}"; "$PY" -m unittest -v "${t%.py}" || rc=1; done; exit $rc) ;;
     contracts) "$PY" contracts/kafka/validate.py && "$PY" -m pytest -p no:cacheprovider --junitxml="$OUT/contracts.xml" tests/test_kafka_example_contracts.py ;;
     kafka)     docker compose up -d --wait kafka && docker compose up --exit-code-from kafka-init kafka-init \
                  && "$PY" -m pytest -p no:cacheprovider --junitxml="$OUT/kafka.xml" tests/test_kafka_integration.py ;;

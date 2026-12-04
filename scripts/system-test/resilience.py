@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 import lib
 from functional import probe
 from lib import DETECTIONS, FLOWS, Delta, case, compose, container, count, end_offsets, http, import_file, parse_time, publish, run, settle, sql, trigger_time
-from performance import dataset_ids, generate
+from performance import generate
 
 FX = lib.Path(sys.argv[1]).resolve()
 RUN = uuid.uuid4().hex[:6]
@@ -38,7 +38,8 @@ def state(service):
 def under_load(c, name, action, at=20, seconds=70, rate=1000):
     """Run 1,000 flows/s with 8 latency probes/s, inject a failure, reconcile every stage afterwards."""
     settle()
-    d, ds = Delta(), dataset_ids(6, uuid.uuid4().hex[:6], 6)
+    lib.fresh_analysis()
+    d, ds = Delta(), [f"load-{uuid.uuid4().hex[:6]}-{i}" for i in range(6)]
     tmp = c.evidence / f"{name}.tmp"
     c.evidence.mkdir(parents=True, exist_ok=True)
     start = time.time() + 2
@@ -76,25 +77,21 @@ def under_load(c, name, action, at=20, seconds=70, rate=1000):
 
 @case("TC-024", ["NFR04"], "Single-instance failure", "Restart/kill one processing instance; the full platform continues processing")
 def tc024(c):
-    # 1+2: importer killed during preparation / during publication while a second importer works
-    for phase in ("preparation", "publication"):
+    # 1+2: importer killed right after its start / in the middle of its publication while a second importer works
+    for phase, after_flows in (("start", 1), ("publication", 20000)):
         settle()
         d, big = Delta(), FX / "quality-calibration.jsonl"
         names = {x: f"netguard-systest-imp-{x}-{RUN}-{phase[:4]}" for x in ("a", "b")}
         procs = {x: subprocess.Popen(["docker", "compose", "--profile", "importer", "run", "--rm", "--no-deps", "-T", "--name", names[x], "-v", f"{FX}:/data/systest:ro",
                                       "pcap-importer", "flows", f"/data/systest/{big.name}", "--dataset-id", f"{phase[:4]}-{x}-{RUN}", "--json"],
                                      cwd=lib.ROOT, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True) for x in names}
-        if phase == "preparation":
-            time.sleep(5)
-        else:
-            while sum(end_offsets(FLOWS).values()) - sum(d.flow0.values()) < 20000:
-                time.sleep(0.2)
+        while sum(end_offsets(FLOWS).values()) - sum(d.flow0.values()) < after_flows and procs["a"].poll() is None:
+            time.sleep(0.1)
         published = sum(end_offsets(FLOWS).values()) - sum(d.flow0.values())
         run("docker", "kill", names["a"])
         procs["a"].communicate()
         report = json.loads(procs["b"].communicate()[0])[0]
-        while lib.lag("netguard-analysis") or lib.lag("netguard-flow-consumer"):
-            time.sleep(1)
+        c.note(f"flow storage caught up after the {phase} test: {lib.drain('netguard-flow-consumer')}, analysis: {lib.drain('netguard-analysis')}")
         per = collections.Counter(m["headers"]["netguard-dataset-id"][5:6] for m in lib.read_range(FLOWS, d.flow0, end_offsets(FLOWS)))
         db = count("core_networkflow") - d.db_flow0
         total = report["records"]["read"]
@@ -105,11 +102,9 @@ def tc024(c):
         c.check(db == per["a"] + per["b"], f"every published flow was stored exactly once: {db} = {per['a']} + {per['b']}")
         if phase == "publication":
             rc, rep, _ = import_file(big, f"{phase[:4]}-a-{RUN}")
-            while lib.lag("netguard-flow-consumer"):
-                time.sleep(1)
+            lib.drain("netguard-flow-consumer")
             db = count("core_networkflow") - d.db_flow0
             c.note(f"re-running the killed import publishes everything again: {rep['kafka']['delivered']} flows, of which {per['a']} are now stored twice (no resume, no de-duplication)")
-    c.note("an importer killed during preparation has published nothing: the whole input is read and sorted first")
     reset()
     # 3: crash of the single analysis instance and of the flow consumer under steady load
     for service in ("analysis", "backend-flow-consumer"):
@@ -127,8 +122,7 @@ def tc024(c):
 
 def reset():
     """Detection persistence is slow on a large flow table; empty the isolated tables between experiments."""
-    while lib.lag("netguard-analysis") or lib.lag("netguard-flow-consumer"):
-        time.sleep(1)
+    lib.drain("netguard-analysis", "netguard-flow-consumer")
     compose("stop", "backend-detection-consumer")
     end = end_offsets(DETECTIONS)
     consumer = lib._client("netguard-detection-consumer")
@@ -150,6 +144,7 @@ def tc025(c):
     d = Delta()
     publish(logins, f"tc025-once-{RUN}")
     once = [x for x in d.collect().detections if x["method"] == "RULE"]
+    lib.fresh_analysis()
     d = Delta()
     publish([f for f in logins for _ in (0, 1)], f"tc025-twice-{RUN}")
     d.collect()
@@ -162,19 +157,25 @@ def tc025(c):
     other = probe(at + timedelta(seconds=30), 5, 0.1, "10.77.25.3")
     res = {}
     for name, seq in (("in order", flows + other), ("second half delayed", flows[:7] + other + flows[7:])):
+        lib.fresh_analysis()
         d = Delta()
         publish(seq, f"tc025-{name.split()[0]}-{RUN}")
         res[name] = sorted((x["duration_seconds"], x["severity"]) for x in d.collect().detections if x["src_ip"] == "10.77.25.2" and x["method"] == "RULE")
     c.check(res["in order"] == res["second half delayed"], f"delayed events give the same alerts: {res}")
-    # replay of one dataset id, and the same data under a new id (ANALYSIS-004, issue #12)
+    # replay of one dataset id, and the same data under a new id, without a restart in between (issues #12 and #9);
+    # the last import is the control: the same data after a restart of the analysis
     keys = []
-    for ds in (f"tc025-replay-{RUN}", f"tc025-replay-{RUN}", f"tc025-new-{RUN}"):
+    for ds in (f"tc025-replay-{RUN}", f"tc025-replay-{RUN}", f"tc025-new-{RUN}", f"tc025-control-{RUN}"):
+        if len(keys) in (0, 3):
+            lib.fresh_analysis()
         d = Delta()
         import_file(FX / "port-scan.jsonl", ds)
         d.collect()
         keys.append(collections.Counter((x["rule_id"], x["method"], x["severity"], x["duration_seconds"], x["src_ip"], x["window_start"]) for x in d.detections))
     n = [sum(k.values()) for k in keys]
-    c.check(keys[0] == keys[2], f"same data under a new dataset id: identical alerts ({n[0]} and {n[2]})")
+    c.check(keys[0] == keys[2], f"same data under a new dataset id: identical alerts ({n[0]} and {n[2]}, issue #9)")
+    c.note(f"control, same data after a restart of the analysis: {'identical' if keys[0] == keys[3] else 'different'} alerts ({n[0]} and {n[3]}; differences without a "
+           "restart in between are possible because the order across partitions is not fixed, issue #11)")
     c.check(keys[0] == keys[1], f"re-import with the same dataset id gives identical alerts: {n[0]} first, {n[1]} second, {sum(((keys[0] - keys[1]) + (keys[1] - keys[0])).values())} differ (issue #12)")
     c.note("semantics for late, duplicate and replayed messages were never agreed (Test Plan appendix B); the criterion used is section 8.4: replay must not silently corrupt alerts")
 
@@ -192,9 +193,9 @@ def exp01(c):
     c.check(after["restarts"] == before["restarts"], f"the analysis process survives the flow (restarts {before['restarts']} -> {after['restarts']})")
     c.check("OverflowError" not in compose("logs", "--no-color", "--tail", "200", "analysis").stdout, "no OverflowError in the analysis log")
     d0 = end_offsets(DETECTIONS)
-    publish(probe(datetime.now(timezone.utc), 12, 0.5, "10.77.41.2"), ds)
+    publish(probe(datetime.now(timezone.utc), 12, 0.5, "10.77.41.1"), ds)
     time.sleep(20)
-    found = [m for m in lib.read_range(DETECTIONS, d0, end_offsets(DETECTIONS)) if m["value"]["src_ip"] == "10.77.41.2"]
+    found = [m for m in lib.read_range(DETECTIONS, d0, end_offsets(DETECTIONS)) if m["value"]["src_ip"] == "10.77.41.1"]
     c.check(found, f"a port scan published afterwards on the same partition is detected ({len(found)} detections); analysis running: {state('analysis')['running']}")
 
 
@@ -204,7 +205,7 @@ def exp02(c):
     services = ("analysis", "backend-flow-consumer")
     before = {s: state(s) for s in services}
     p = lib.Producer({"bootstrap.servers": lib.BOOTSTRAP})
-    p.produce(FLOWS, key=ds.encode(), value=b"not json", headers=[("netguard-dataset-id", ds.encode())])
+    p.produce(FLOWS, key=b"10.77.42.1", value=b"not json", headers=[("netguard-dataset-id", ds.encode())])
     p.flush(30)
     publish(probe(datetime.now(timezone.utc), 12, 0.5, "10.77.42.1"), ds)
     time.sleep(60)

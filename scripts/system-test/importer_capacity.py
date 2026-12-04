@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """NFR01/NFR02 through the real importer: one prepared dataset holding 5 minutes of event time at 5,000 flows/s.
 
-The paced benchmark (performance.py) starts at Kafka. This one includes the importer, which reads and sorts
-the whole file before it publishes, so it measures what an operator sees when importing a dataset.
+The paced benchmark (performance.py) starts at Kafka. This one includes the importer, which publishes while it
+reads the file as fast as it can, so it measures what an operator sees when importing a dataset.
 Usage: importer_capacity.py <work-dir> <evidence-dir> [flows]
 """
 import json
@@ -16,6 +16,24 @@ from pathlib import Path
 
 import lib
 from lib import DETECTIONS, FLOWS, Delta, count, end_offsets, import_file, parse_time, read_range
+
+
+def published_at(start):
+    """Publication time (Kafka CreateTime) of the flow that completes each probe scan: the 11th port of its source."""
+    end, out = end_offsets(FLOWS), {}
+    c = lib._client()
+    c.assign([lib.TopicPartition(FLOWS, p, start[p]) for p in end])
+    left = sum(end.values()) - sum(start.values())
+    while left > 0:
+        batch = c.consume(10000, 10.0)
+        if not batch:
+            break
+        left -= len(batch)
+        for m in batch:
+            if m.key().startswith(b"172.16.") and b'"dst_port":1010' in m.value():
+                out[m.key().decode()] = m.timestamp()[1] / 1000
+    c.close()
+    return out
 from performance import SERVICE, pct, stats_dict
 
 work, evidence = Path(sys.argv[1]), Path(sys.argv[2])
@@ -39,6 +57,7 @@ with open(path, "w") as f:
         put(SERVICE, 443, client, 32768 + n % 28000, "TCP", 9, 9000, 27)
         n += 2
 size = path.stat().st_size
+since = datetime.now(timezone.utc).isoformat()
 d = Delta()
 t0 = time.time()
 first = []
@@ -55,7 +74,7 @@ while proc.poll() is None:
 rc, rep = json.loads(proc.stdout.read())
 t_import = time.time() - t0
 stage = {}
-deadline = time.time() + 1800
+deadline = time.time() + 1200
 while len(stage) < 2 and time.time() < deadline:
     for g in ("netguard-analysis", "netguard-flow-consumer"):
         if g not in stage and lib.lag(g) == 0:
@@ -68,13 +87,17 @@ done = {}
 for x in dets:
     if x["type"] == "PORT_SCAN" and x["method"] == "RULE" and x["duration_seconds"] == 1:
         done[x["src_ip"]] = min(done.get(x["src_ip"], 1e18), parse_time(x["timestamp"]).timestamp())
+sent = published_at(d.flow0)
 n = rep["flows"]["normalized"]
 res = {"flows": n, "file_mb": round(size / 1e6), "exit_code": rc, "status": rep["status"], "importer_seconds": round(rep["processing_duration_ms"] / 1000, 1),
        "importer_flows_per_s": round(n / rep["processing_duration_ms"] * 1000), "importer_peak_memory_mib": round(peak),
        "seconds_until_first_flow_published": round(first[0], 1) if first else None,
        "analysis_finished_after_s": round(stage.get("netguard-analysis", -1), 1), "flow_persistence_finished_after_s": round(stage.get("netguard-flow-consumer", -1), 1),
        "end_to_end_flows_per_s": round(n / max(stage.values())) if len(stage) == 2 else None, "flows_in_database": count("core_networkflow") - d.db_flow0,
-       "latency_s_import_start_to_detection": stats_dict([t - started for t in done.values()]), "detections": len(dets)}
+       "latency_s_import_start_to_publication": stats_dict([t - started for t in sent.values()]),
+       "latency_s_publication_to_detection": stats_dict([t - sent[s] for s, t in done.items() if s in sent]),
+       "latency_s_import_start_to_detection": stats_dict([t - started for t in done.values()]), "probe_scans": len(sent), "detections": len(dets),
+       "lag_at_end": {g: lib.lag(g) for g in lib.GROUPS}, "analysis_crashes": lib.analysis_crashes(since)}
 path.unlink()
 evidence.mkdir(parents=True, exist_ok=True)
 (evidence / "importer-capacity.json").write_text(json.dumps(res, indent=1) + "\n")

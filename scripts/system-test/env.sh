@@ -3,6 +3,7 @@
 # Every value can be overridden beforehand. Nothing here touches the normal stack.
 NETGUARD_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 export COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-netguard-systest}"
+[[ "$COMPOSE_PROJECT_NAME" == netguard-systest* ]] || { echo "refusing: COMPOSE_PROJECT_NAME=$COMPOSE_PROJECT_NAME is not an isolated test project" >&2; exit 2; }
 export COMPOSE_FILE="$NETGUARD_ROOT/compose.yaml:$NETGUARD_ROOT/scripts/system-test/compose.isolated.yaml${SYSTEST_EXTRA_COMPOSE:+:$SYSTEST_EXTRA_COMPOSE}"
 export KAFKA_HOST_PORT="${KAFKA_HOST_PORT_OVERRIDE:-29094}"
 export BACKEND_HOST_PORT="${BACKEND_HOST_PORT:-28000}"

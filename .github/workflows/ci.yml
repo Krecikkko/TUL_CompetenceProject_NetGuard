@@ -43,9 +43,7 @@ jobs:
           - contracts
           - analysis:AlertTests
           - analysis:BasicTests
-          - analysis:DatasetIsolationTests
           - analysis:DetectionTests
-          - analysis:ProfileLifecycleTests
           - analysis:StressTests
     steps:
       - uses: actions/checkout@v4
@@ -58,6 +56,20 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "results-${{ steps.name.outputs.name }}", path: test-results }
+
+  known-defects:
+    # Reproductions of open defects, not a regular suite. Red until #9 and #10 are fixed.
+    name: Known defects (#9, #10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.14" }
+      - run: scripts/test-modules.sh known-defects
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: results-known-defects, path: test-results }
 
   frontend:
     name: Frontend (lint, unit, build)

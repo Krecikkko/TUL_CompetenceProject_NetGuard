@@ -202,11 +202,12 @@ services:
   analysis:
     build: ./modules/analysis/Scripts
 
-    # An analysis crash (e.g. ANALYSIS-006) must not end detection for good (NFR04).
+    # An analysis crash (issues #10 and #33) must not end detection for good (NFR04). The restart
+    # does not restore the analysis state: time windows and statistics start empty.
     restart: unless-stopped
 
-    # Instances share the six partitions of flows.normalized. All flows of one dataset are on one
-    # partition, so each dataset keeps its complete analysis state in one instance.
+    # Keep 1: flows are partitioned by source address, so each of several instances would see only a
+    # part of the traffic and detect different things.
     deploy:
       replicas: ${ANALYSIS_REPLICAS:-1}
 

@@ -26,11 +26,13 @@ METHODS = {"rule-based": ("RULE",), "statistical": ("STATISTICAL",), "both": ("R
 
 def detections(name):
     """Import through the real importer and analysis; detections are read from Kafka."""
+    lib.fresh_analysis()
     start = end_offsets(DETECTIONS)
     rc, rep, _ = import_file(FX / f"{name}.jsonl", f"{name}-{uuid.uuid4().hex[:6]}")
     assert rc == 0 and rep["records"]["rejected"] == 0
-    last, since = None, time.time()
+    last, since, deadline = None, time.time(), time.time() + 900
     while time.time() - since < 5:
+        assert time.time() < deadline, f"analysis did not finish {name}: lag {lib.lag('netguard-analysis')}"
         now = (lib.lag("netguard-analysis"), sum(end_offsets(DETECTIONS).values()))
         if now != last or now[0]:
             last, since = now, time.time()

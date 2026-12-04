@@ -213,13 +213,14 @@ All Kafka listeners use PLAINTEXT. The external listener is bound to **127.0.0.1
 
 ### Scale the consumers
 
-`flows.normalized` has six partitions, so up to six instances can share the analysis or the flow persistence. All flows of
-one dataset are on one partition, so more instances help only when several datasets are imported. Set the numbers in `.env`:
+`flows.normalized` has six partitions, so up to six instances can store flows. Set the number in `.env`:
 
 ```text
-ANALYSIS_REPLICAS=6
 FLOW_CONSUMER_REPLICAS=6
 ```
+
+**Run only one analysis instance.** Flows are partitioned by source address. With several instances, each one sees only a part of
+the traffic, so totals, statistics and alerts are wrong. A restart or a crash of the analysis also clears its time windows.
 
 Measured results are in [PERFORMANCE_REPORT.md](docs/testing/PERFORMANCE_REPORT.md).
 
