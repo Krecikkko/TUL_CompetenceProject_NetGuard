@@ -59,7 +59,7 @@ jobs:
 
   known-defects:
     # Reproductions of open defects, not a regular suite. Red until #9 and #10 are fixed.
-    name: Known defects (#9, #10)
+    name: "Known defects (#9, #10)"
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
