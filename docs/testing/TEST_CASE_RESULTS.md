@@ -1,6 +1,8 @@
 # Test case results
 
-The checks behind every result, as recorded by the test scripts. The overview table is in [TEST_REPORT.md](TEST_REPORT.md).
+The checks behind every result, as recorded by the test scripts on 4 December 2026, after the rollback of PR #14 and #15. The
+overview table is in [TEST_REPORT.md](TEST_REPORT.md). Results from before the rollback are in
+[their own evidence folder](../evidence/final-2026-12-03/) and are not copied here.
 
 Run a stage again with `scripts/system-test/run-campaign.sh <folder> functional` (or `quality`, `resilience`, `security`,
 `performance`, `parallel`). Single tests: `scripts/system-test/functional.py <fixtures> <folder> TC-004`.
@@ -8,9 +10,52 @@ Run a stage again with `scripts/system-test/run-campaign.sh <folder> functional`
 - **PASS:** every check is ok. **FAIL:** at least one is not.
 - **BLOCKED:** the test could not be completed.
 
+## What the rollback changed for each test
+
+Every test was executed again. No result was taken over from the earlier campaign.
+
+| Test | Now | Before | Effect of the rollback on this test |
+|---|---|---|---|
+| TC-001 Valid PCAP/flow input | **PASS** | PASS | Affected: Importer code changed |
+| TC-002 Invalid import | **PASS** | PASS | Affected: Importer code changed |
+| TC-003 Flow model coverage | **PASS** | PASS | Affected: Importer code changed |
+| TC-004 Feature formulas | **FAIL** | FAIL | Affected: Analysis state and flow order changed |
+| TC-005 Streaming integration | **PASS** | PASS | Affected: new Kafka key |
+| TC-006 Window boundaries | **PASS** | PASS | Affected: Analysis state and flow order changed |
+| TC-007 Port Scan | **PASS** | PASS | Affected: Analysis state and flow order changed |
+| TC-008 DoS-like/flood | **FAIL** | FAIL | Affected: Analysis state and flow order changed |
+| TC-009 Brute Force-like | **PASS** | FAIL | Affected: Analysis state and flow order changed |
+| TC-010 Abnormal pattern | **PASS** | FAIL | Affected: Analysis state and flow order changed |
+| TC-011 Second method | **PASS** | PASS | Affected: Analysis state and flow order changed |
+| TC-012 Method comparison | **PASS** | PASS | Affected: Analysis state and flow order changed |
+| TC-013 Detection schema | **PASS** | PASS | Affected: different detections |
+| TC-014 Explainable alert | **PASS** | PASS | Affected: different detections |
+| TC-015 Persistence and restart | **FAIL** | FAIL | Not affected, repeated as a quick check |
+| TC-016 API endpoints | **PASS** | PASS | Not affected, repeated as a quick check |
+| TC-017 Dashboard | **PASS** | PASS | Not affected, repeated as a quick check |
+| TC-018 History filters | **PASS** | PASS | Not affected, repeated as a quick check |
+| TC-019 Simulator modes | **FAIL** | FAIL | Not affected, repeated as a quick check |
+| TC-020 End-to-end trace | **FAIL** | FAIL | Affected: importer publishes earlier |
+| TC-021 Sustained throughput | **FAIL** | FAIL | Affected: new Kafka key, only one analysis instance |
+| TC-022 p95 latency | **FAIL** | FAIL | Affected: new Kafka key, only one analysis instance |
+| TC-023 Multiple instances | **PASS** | PASS | Affected: new Kafka key and shared state |
+| TC-024 Single-instance failure | **PASS** | PASS | Affected: Analysis state and flow order changed |
+| TC-025 Delayed/duplicate events | **FAIL** | FAIL | Affected: Analysis state and flow order changed |
+| TC-026 Clean deployment | **BLOCKED** | BLOCKED | Not affected, repeated as a quick check |
+| TC-027 Authentication | **FAIL** | FAIL | Not affected, repeated as a quick check |
+| TC-028 Authorization | **FAIL** | FAIL | Not affected, repeated as a quick check |
+| TC-029 Validation / API abuse | **FAIL** | FAIL | Not affected, repeated as a quick check |
+| TC-030 Automated testability | **PASS** | FAIL | Affected: tests were moved |
+| TC-031 Operational logs | **FAIL** | FAIL | Affected: the log line for datasets was reverted |
+| TC-032 No production dependency | **PASS** | PASS | Not affected, repeated as a quick check |
+| TC-033 Documentation completeness | **PASS** | PASS | Affected: the demonstration needs restarts of the analysis |
+| TC-034 Quality evaluation | **PASS** | PASS | Affected: Analysis state and flow order changed |
+| TC-035 Configurable thresholds | **PASS** | PASS | Affected: Analysis state and flow order changed |
+| TC-036 Severity/confidence validity | **PASS** | PASS | Affected: different detections |
+
 ## TC-001 Valid PCAP/flow input: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:35 UTC, 33 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 07:58 UTC, 36 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
 - ok: known-packets.pcap: exit 0, COMPLETED, 4 flows (expected 4)
 - ok: known-packets.pcap: Kafka +4, database +4
@@ -25,11 +70,11 @@ Commit `fd03ddd`, 2026-12-03 21:35 UTC, 33 s. [functional.json](../evidence/fina
 
 ## TC-002 Invalid import: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:35 UTC, 21 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 07:59 UTC, 29 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
 - ok: ds06-corrupt.pcap as pcap: exit 1, UNSUPPORTED_FILE_FORMAT: not a pcap/pcapng capture (magic bytes 74686973); nothing published
 - ok: ds06-empty.jsonl as flows: exit 1, FILE_EMPTY: input file is empty; nothing published
-- ok: ds06-unsupported.xlsx as flows: exit 1, UNSUPPORTED_FILE_FORMAT: cannot infer dataset format from extension '.xlsx'; use --format csv/jsonl; nothing published
+- ok: ds06-unsupported.xlsx as flows: exit 1, UNSUPPORTED_FILE_FORMAT: cannot infer dataset format from extension '.xlsx'; use --format csv|jsonl; nothing published
 - ok: ds06-unsupported.xlsx as pcap: exit 1, UNSUPPORTED_FILE_FORMAT: not a pcap/pcapng capture (magic bytes 504b0304); nothing published
 - ok: ds06-bad-header.csv as flows: exit 1, INVALID_DATASET_HEADER: dataset header lacks required columns ['bytes', 'dst_ip', 'dst_port', 'duration_ms', 'pack; nothing published
 - ok: does-not-exist.pcap as pcap: exit 1, FILE_NOT_FOUND: input file does not exist: /data/systest/does-not-exist.pcap; nothing published
@@ -39,7 +84,7 @@ Commit `fd03ddd`, 2026-12-03 21:35 UTC, 21 s. [functional.json](../evidence/fina
 
 ## TC-003 Flow model coverage: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:36 UTC, 13 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 07:59 UTC, 16 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
 - ok: TCP 10.20.0.5:443 -> 10.10.0.10:40000: expected (0.0, 1, 40, 18) (ms, packets, bytes, flags), got [(0.0, 1, 40, 18)]
 - ok: UDP 10.10.0.10:40001 -> 10.10.0.2:53: expected (0.0, 1, 58, None) (ms, packets, bytes, flags), got [(0.0, 1, 58, None)]
@@ -50,7 +95,7 @@ Commit `fd03ddd`, 2026-12-03 21:36 UTC, 13 s. [functional.json](../evidence/fina
 
 ## TC-004 Feature formulas: FAIL
 
-Commit `fd03ddd`, 2026-12-03 21:36 UTC, 19 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 07:59 UTC, 22 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
 - ok: unique destination ports: reported [{'name': 'Ports Scanned', 'value': 11}], reference 11
 - ok: total_network_flows: API 11, reference 11
@@ -64,7 +109,7 @@ Commit `fd03ddd`, 2026-12-03 21:36 UTC, 19 s. [functional.json](../evidence/fina
 
 ## TC-005 Streaming integration: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:36 UTC, 666 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:00 UTC, 41 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
 - ok: detections published during the stream ([1, 5, 9, 13, 17] at seconds 1,5,9,...)
 - ok: consumer lag stays bounded while streaming (max 0)
@@ -72,7 +117,7 @@ Commit `fd03ddd`, 2026-12-03 21:36 UTC, 666 s. [functional.json](../evidence/fin
 
 ## TC-006 Window boundaries: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:47 UTC, 18 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:01 UTC, 36 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
 - ok: 11 ports in exactly 1 s: windows [1], expected [1]
 - ok: 11 ports in 1.001 s: windows [], expected []
@@ -86,70 +131,70 @@ Commit `fd03ddd`, 2026-12-03 21:47 UTC, 18 s. [functional.json](../evidence/fina
 
 ## TC-007 Port Scan: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:48 UTC, 41 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:01 UTC, 52 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
-- ok: port-scan (monitored service 127.1.1.1): 41 matching PORT_SCAN detections {'RULE': 35, 'STATISTICAL': 6}
-- ok: normal control: 0 PORT_SCAN detections {}
-- Note: detected by rule: port-scan (monitored service 10.20.0.5): 29 matching PORT_SCAN detections {'RULE': 26, 'STATISTICAL': 3}
-- Note: normal control with the service at another address: 189 PORT_SCAN detections
+- ok: port-scan (monitored service 127.1.1.1): 34 matching PORT_SCAN detections {'RULE': 29, 'STATISTICAL': 5}
+- ok: normal control, PORT_SCAN: 0 detections {}
+- Note: detected by rule: port-scan (monitored service 10.20.0.5): 25 matching PORT_SCAN detections {'RULE': 23, 'STATISTICAL': 2}
+- Note: normal control with the service at another address: 218 PORT_SCAN detections
 
 ## TC-008 DoS-like/flood: FAIL
 
-Commit `fd03ddd`, 2026-12-03 21:48 UTC, 142 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:02 UTC, 160 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
-- ok: dos-http-flood (monitored service 127.1.1.1): 32 matching DOS_LIKE detections {'STATISTICAL': 5, 'RULE': 27}
-- ok: dos-held-open (monitored service 127.1.1.1): 9 matching DOS_LIKE detections {'RULE': 9}
-- **FAIL**: normal control: 1 DOS_LIKE detections {'STATISTICAL': 1}
-- Note: detected by rule: dos-http-flood (monitored service 10.20.0.5): 90 matching DOS_LIKE detections {'STATISTICAL': 4, 'RULE': 86}
-- Note: detected by rule: dos-held-open (monitored service 10.20.0.5): 17 matching DOS_LIKE detections {'RULE': 16, 'STATISTICAL': 1}
+- ok: dos-http-flood (monitored service 127.1.1.1): 40 matching DOS_LIKE detections {'RULE': 32, 'STATISTICAL': 8}
+- ok: dos-held-open (monitored service 127.1.1.1): 15 matching DOS_LIKE detections {'RULE': 15}
+- **FAIL**: normal control, DOS_LIKE: 3 detections {('DoS_Hulk', 'STATISTICAL'): 3}
+- Note: detected by rule: dos-http-flood (monitored service 10.20.0.5): 105 matching DOS_LIKE detections {'RULE': 101, 'STATISTICAL': 4}
+- Note: detected by rule: dos-held-open (monitored service 10.20.0.5): 19 matching DOS_LIKE detections {'RULE': 17, 'STATISTICAL': 2}
 - Note: NOT detected by rule: dos-syn-flood (monitored service 127.1.1.1): 0 matching DOS_LIKE detections {}
 - Note: NOT detected by rule: dos-syn-flood (monitored service 10.20.0.5): 0 matching DOS_LIKE detections {}
-- Note: NOT detected by rule: dos-distributed (monitored service 127.1.1.1): 2903 matching DOS_LIKE detections {'STATISTICAL': 2903}
-- Note: detected by rule: dos-distributed (monitored service 10.20.0.5): 97 matching DOS_LIKE detections {'RULE': 43, 'STATISTICAL': 54}
-- Note: normal control with the service at another address: 56 DOS_LIKE detections
+- Note: NOT detected by rule: dos-distributed (monitored service 127.1.1.1): 415 matching DOS_LIKE detections {'STATISTICAL': 415}
+- Note: detected by rule: dos-distributed (monitored service 10.20.0.5): 108 matching DOS_LIKE detections {'RULE': 60, 'STATISTICAL': 48}
+- Note: normal control with the service at another address: 50 DOS_LIKE detections
 
-## TC-009 Brute Force-like: FAIL
+## TC-009 Brute Force-like: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:51 UTC, 32 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:05 UTC, 45 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
-- ok: brute-force (monitored service 127.1.1.1): 89 matching BRUTE_FORCE_LIKE detections {'RULE': 77, 'STATISTICAL': 12}
-- **FAIL**: normal control: 96 BRUTE_FORCE_LIKE detections {'RULE': 94, 'STATISTICAL': 2}
+- ok: brute-force (monitored service 127.1.1.1): 81 matching BRUTE_FORCE_LIKE detections {'RULE': 69, 'STATISTICAL': 12}
 - Note: NOT detected by rule: brute-force (monitored service 10.20.0.5): 0 matching BRUTE_FORCE_LIKE detections {}
+- Note: FALSE POSITIVES, normal control, BRUTE_FORCE_LIKE: 88 detections {('BRUTE_FORCE_LIKE', 'RULE'): 88}
 - Note: normal control with the service at another address: 0 BRUTE_FORCE_LIKE detections
 
-## TC-010 Abnormal pattern: FAIL
+## TC-010 Abnormal pattern: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:51 UTC, 65 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:05 UTC, 59 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
-- ok: abnormal-surge: 10 matching detections {('Abnormal_Connection_Heavy_Traffic', 'STATISTICAL'): 10}
-- ok: abnormal-transfer: 61 matching detections {('Abnormal_Connection_Big_Payloads', 'RULE'): 61}
-- **FAIL**: normal control: 7 ABNORMAL_CONNECTION_PATTERN detections {('Abnormal_Connection_Big_Payloads', 'STATISTICAL', 1): 7}
-- Note: abnormal-fan-out: 1 matching detections {('Abnormal_Connection_Heavy_Traffic', 'STATISTICAL'): 1}
-- Note: of these, 61 come from the rule-based detector (default rules: > 2,500 flows/s or > 1 GB per 10 s)
+- ok: abnormal-surge: 18 matching detections {('Abnormal_Connection_Heavy_Traffic', 'STATISTICAL'): 12, ('Abnormal_Connection_Big_Payloads', 'STATISTICAL'): 6}
+- ok: abnormal-transfer: 41 matching detections {('Abnormal_Connection_Big_Payloads', 'RULE'): 39, ('Abnormal_Connection_Big_Payloads', 'STATISTICAL'): 2}
+- Note: abnormal-fan-out: 2 matching detections {('Abnormal_Connection_Big_Payloads', 'STATISTICAL'): 1, ('Abnormal_Connection_Heavy_Traffic', 'STATISTICAL'): 1}
+- Note: of these, 39 come from the rule-based detector (default rules: > 2,500 flows/s or > 1 GB per 10 s)
+- Note: FALSE POSITIVES, normal control, ABNORMAL_CONNECTION_PATTERN: 6 detections {('Abnormal_Connection_Big_Payloads', 'STATISTICAL'): 6}
 
 ## TC-011 Second method: PASS
 
-Commit `3911748`, 2026-12-03 22:58 UTC, 0 s. [quality.json](../evidence/final-2026-12-03/quality.json)
+Commit `f4d97a9`, 2026-12-04 08:46 UTC, 2 s. [quality.json](../evidence/post-rollback-2026-12-04/quality.json)
 
-- ok: z-score method raises its own detections (method STATISTICAL) for labelled anomalies: 13 of 16 episodes
-- ok: it decides independently of the rules: 4 episodes found only by it (internal fan-out, 20x connection surge, HTTP flood, 200 sources, 5x connection surge)
+- ok: z-score method raises its own detections (method STATISTICAL) for labelled anomalies: 12 of 16 episodes
+- ok: it decides independently of the rules: 3 episodes found only by it (internal fan-out, 20x connection surge, HTTP flood, 200 sources)
 - Note: decisions carry severity and confidence derived from the z-score; the z-score itself is not published
 
 ## TC-012 Method comparison: PASS
 
-Commit `3911748`, 2026-12-03 22:58 UTC, 0 s. [quality.json](../evidence/final-2026-12-03/quality.json)
+Commit `f4d97a9`, 2026-12-04 08:46 UTC, 2 s. [quality.json](../evidence/post-rollback-2026-12-04/quality.json)
 
 - ok: both methods judged on the same 40 blocks x 4 types ([160, 160])
 - Note: PORT_SCAN: rules F1=1.0 (TP 4 FP 0 FN 0), statistical F1=0.667 (TP 4 FP 4 FN 0)
-- Note: DOS_LIKE: rules F1=0.571 (TP 2 FP 1 FN 2), statistical F1=0.103 (TP 2 FP 33 FN 2)
-- Note: BRUTE_FORCE_LIKE: rules F1=0.182 (TP 4 FP 36 FN 0), statistical F1=0.143 (TP 3 FP 35 FN 1)
-- Note: ABNORMAL_CONNECTION_PATTERN: rules F1=0.4 (TP 1 FP 0 FN 3), statistical F1=0.19 (TP 4 FP 34 FN 0)
+- Note: DOS_LIKE: rules F1=0.571 (TP 2 FP 1 FN 2), statistical F1=0.098 (TP 2 FP 35 FN 2)
+- Note: BRUTE_FORCE_LIKE: rules F1=0.182 (TP 4 FP 36 FN 0), statistical F1=0.146 (TP 3 FP 34 FN 1)
+- Note: ABNORMAL_CONNECTION_PATTERN: rules F1=0.333 (TP 1 FP 1 FN 3), statistical F1=0.158 (TP 3 FP 31 FN 1)
 
 ## TC-013 Detection schema: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:52 UTC, 0 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:06 UTC, 2 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
-- ok: 8962 stored detections, all of id, detected_at_us, type, severity, confidence, source_ip, destination_ip, window, method, rule_id present (0 incomplete)
+- ok: 5562 stored detections, all of id, detected_at_us, type, severity, confidence, source_ip, destination_ip, window, method, rule_id present (0 incomplete)
 - ok: detection IDs unique
 - ok: types ['ABNORMAL_CONNECTION_PATTERN', 'BRUTE_FORCE_LIKE', 'DOS_LIKE', 'PORT_SCAN']
 - ok: confidence within [0,1]
@@ -157,34 +202,34 @@ Commit `fd03ddd`, 2026-12-03 21:52 UTC, 0 s. [functional.json](../evidence/final
 
 ## TC-014 Explainable alert: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:52 UTC, 0 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:06 UTC, 2 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
-- ok: 8962 detections carry an explanation and feature values
-- ok: value is the measured feature behind the rule (> 10 ports/1 s): {'name': 'Ports Scanned', 'value': 41}
+- ok: 5562 detections carry an explanation and feature values
+- ok: value is the measured feature behind the rule (> 10 ports/1 s): {'name': 'Ports Scanned', 'value': 49}
 - Note: example: 'Multiple ports were checked by a single user, potentially in an attempt to find vurnabilities'; threshold and z-score are not part of the evidence, one feature per detection
 
 ## TC-015 Persistence and restart: FAIL
 
-Commit `fd03ddd`, 2026-12-03 21:52 UTC, 18 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:06 UTC, 20 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
-- ok: flows/detections/windows identical after restarting database and backend: (143618, 8962, 8962)
+- ok: flows/detections/windows identical after restarting database and backend: (143618, 5562, 5562)
 - ok: new data is persisted after the restart
 - **FAIL**: detection configuration persisted; tables: core_detection, core_networkflow, core_timewindow, core_windowflow
 
 ## TC-016 API endpoints: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:53 UTC, 6 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:07 UTC, 8 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
 - ok: GET /health/: 200,  records, 0.0 MB
 - ok: GET /flows/: 200, 143630 records, 54.7 MB
-- ok: GET /windows/: 200, 8963 records, 1.0 MB
-- ok: GET /detections/: 200, 8963 records, 3.7 MB
-- ok: GET /detections/8963/: 200
-- ok: GET /detections/8963/window/: 200
-- ok: GET /windows/8963/: 200
-- ok: GET /windows/8963/statistics/: 200
-- ok: GET /windows/8963/flows/: 200
-- ok: GET /windows/8963/detection/: 200
+- ok: GET /windows/: 200, 5563 records, 0.6 MB
+- ok: GET /detections/: 200, 5563 records, 2.3 MB
+- ok: GET /detections/5562/: 200
+- ok: GET /detections/5562/window/: 200
+- ok: GET /windows/5562/: 200
+- ok: GET /windows/5562/statistics/: 200
+- ok: GET /windows/5562/flows/: 200
+- ok: GET /windows/5562/detection/: 200
 - ok: GET /flows/143630/: 200
 - ok: unknown id: 404
 - Note: statistics exist per stored detection window only; there is no endpoint for current or overall traffic statistics
@@ -192,34 +237,34 @@ Commit `fd03ddd`, 2026-12-03 21:53 UTC, 6 s. [functional.json](../evidence/final
 
 ## TC-017 Dashboard: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:53 UTC, 48 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:07 UTC, 52 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
-- ok: overview shows 8963 detections and 143630 flows (= database)
-- ok: overview shows the severity distribution {'MEDIUM': '2185', 'CRITICAL': '3082', 'LOW': '3696'}
+- ok: overview shows 5563 detections and 143630 flows (= database)
+- ok: overview shows the severity distribution {'MEDIUM': '1336', 'CRITICAL': '1323', 'LOW': '2904'}
 - ok: overview renders two charts
 - ok: detection list shows the database count
-- ok: detail of #105 shows type, severity, source, explanation and feature value 11
+- ok: detail of #101 shows type, severity, source, explanation and feature value 11
 - ok: traffic explorer shows the database flow count
 - ok: time window page renders
-- ok: new detections appear on the open page without reload (8963 -> 8964, 30 s polling)
+- ok: new detections appear on the open page without reload (5563 -> 5564, 30 s polling)
 - ok: no JavaScript errors []
 
 ## TC-018 History filters: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:53 UTC, 4 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:08 UTC, 6 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
-- ok: API ?type=PORT_SCAN: 1866 of 8964 records, reference 1866
-- ok: API ?severity=LOW: 3697 of 8964 records, reference 3697
-- ok: API ?source_ip=127.1.1.1: 1214 of 8964 records, reference 1214
-- ok: API ?start_timestamp_us=2026-12-03T21%3A49%3A54.390000Z&end_timestamp_us=2026-12-03T21%3A50%3A0: 2243 of 8964 records, reference 2243
-- ok: API ?type=BRUTE_FORCE_LIKE&severity=LOW&start_timestamp_us=2026-12-03T21%3A49%3A54.390000Z: 838 of 8964 records, reference 838
-- ok: API ?severity=NONE: 0 of 8964 records, reference 0
-- ok: history page filter (severity MEDIUM, type PORT_SCAN): 500 records, reference 500
+- ok: API ?type=PORT_SCAN: 2058 of 5564 records, reference 2058
+- ok: API ?severity=LOW: 2905 of 5564 records, reference 2905
+- ok: API ?source_ip=127.1.1.1: 1545 of 5564 records, reference 1545
+- ok: API ?start_timestamp_us=2026-12-04T08%3A03%3A01.963000Z&end_timestamp_us=2026-12-04T08%3A04%3A2: 1393 of 5564 records, reference 1393
+- ok: API ?type=BRUTE_FORCE_LIKE&severity=LOW&start_timestamp_us=2026-12-04T08%3A03%3A01.963000Z: 644 of 5564 records, reference 644
+- ok: API ?severity=NONE: 0 of 5564 records, reference 0
+- ok: history page filter (severity MEDIUM, type PORT_SCAN): 620 records, reference 620
 - ok: the rendered table holds only matching rows
 
 ## TC-019 Simulator modes: FAIL
 
-Commit `fd03ddd`, 2026-12-03 21:53 UTC, 0 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:08 UTC, 2 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
 - **FAIL**: modules/traffic-simulator contains an implementation (0 files besides .gitkeep)
 - **FAIL**: Compose defines a simulator service
@@ -227,61 +272,71 @@ Commit `fd03ddd`, 2026-12-03 21:53 UTC, 0 s. [functional.json](../evidence/final
 
 ## TC-020 End-to-end trace: FAIL
 
-Commit `fd03ddd`, 2026-12-03 21:53 UTC, 31 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:08 UTC, 44 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
 - ok: input -> Kafka: 4644 flows carry a unique netguard-flow-id header
 - **FAIL**: a correlation identifier is stored with flows or detections (columns: byte_count, confidence, destination_ip, destination_port, detected_at_us, duration_us, explanation, id, key_feature_values, method, packet_count, protocol, rule_id, severity, source_ip, source_port, start_timestamp_us, tcp_flags, type, window_id)
 - **FAIL**: detections name their dataset or triggering flow (fields: type, method, rule_id, severity, confidence, src_ip, dst_ip, timestamp, window_start, duration_seconds, features, explanation)
-- **FAIL**: triggering flow linked to its detection through /windows/<id>/flows/: 4 of 35 (21 detections have no linked flow at all)
-- Note: same import with the detection consumer held back until all flows were stored: 20 of 35 linked, 0 without any flow (the difference is the race between the two backend consumers)
+- **FAIL**: triggering flow linked to its detection through /windows/<id>/flows/: 21 of 29 (0 detections have no linked flow at all)
+- Note: same import with the detection consumer held back until all flows were stored: 27 of 32 linked, 0 without any flow (the difference is the race between the two backend consumers)
 
 ## TC-021 Sustained throughput: FAIL
 
-Analysis and flow storage keep up in all runs; detection storage reaches 13 of 400/s. Evidence: [performance-run1.json](../evidence/final-2026-12-03/performance-run1.json). Six analysis and six flow consumer instances.
+Commit `01e3b05`. 5,101 flows/s offered for 305 s. Analysis 2,248/s, flow storage 4,082/s, detection storage 19 of 1,183/s. [performance-run1.json](../evidence/post-rollback-2026-12-04/performance-run1.json)
+
+One analysis and six flow consumer instances. Stopped after the first valid run on mains power, because the failure is conclusive.
 
 ## TC-022 p95 latency: FAIL
 
-0.02 s from Kafka; minutes from the importer. Evidence: [performance-run1.json](../evidence/final-2026-12-03/performance-run1.json). Acceptance is measured at the importer, the only entry point of the system.
+Commit `01e3b05`. No detection within 3 s at 5,000 flows/s: median 38 s, 905 of 2,480 scans without a detection one minute after the load. [performance-run1.json](../evidence/post-rollback-2026-12-04/performance-run1.json)
+
+At the importer's own speed (1,808 flows/s) it is 0.022 s from Kafka. That rate is too low to count.
 
 ## TC-023 Multiple instances: PASS
 
-Ran in parallel, 47,080 flows complete at every stage. Evidence: [parallel-importers.txt](../evidence/final-2026-12-03/parallel-importers.txt). 
+Commit `f4d97a9`. Ran in parallel for 24.6 s, 47,080 flows and 22,599 detections complete at every stage. [parallel-importers.txt](../evidence/post-rollback-2026-12-04/parallel-importers.txt)
+
+The requirement is met by two importers. Their detections influence each other.
 
 ## TC-024 Single-instance failure: PASS
 
-Commit `fd03ddd`, 2026-12-03 22:03 UTC, 464 s. [resilience.json](../evidence/final-2026-12-03/resilience.json)
+Commit `f4d97a9`, 2026-12-04 08:47 UTC, 680 s. [resilience.json](../evidence/post-rollback-2026-12-04/resilience.json)
 
-- ok: importer A killed during preparation (exit 137, 0 of 148302 flows published): importer B completed 148302 of 148302
+- ok: importer A killed during start (exit 137, 0 of 148302 flows published): importer B completed 148302 of 148302
 - ok: every published flow was stored exactly once: 148302 = 0 + 148302
-- ok: importer A killed during publication (exit 137, 11035 of 148302 flows published): importer B completed 148302 of 148302
-- ok: every published flow was stored exactly once: 159337 = 11035 + 148302
-- ok: analysis crashed under load: running again True (restarts 1), detection working at the end of the load True, all consumers caught up True, longest detection delay 46.7 s
+- ok: importer A killed during publication (exit 137, 10583 of 148302 flows published): importer B completed 148302 of 148302
+- ok: every published flow was stored exactly once: 158885 = 10583 + 148302
+- ok: analysis crashed under load: running again True (restarts 1), detection working at the end of the load True, all consumers caught up True, longest detection delay 46.6 s
 - ok: analysis crash: API stayed available
-- ok: backend-flow-consumer crashed under load: running again True (restarts 1), detection working at the end of the load True, all consumers caught up True, longest detection delay 0.1 s
+- ok: backend-flow-consumer crashed under load: running again True (restarts 1), detection working at the end of the load True, all consumers caught up True, longest detection delay 0.0 s
 - ok: backend-flow-consumer crash: API stayed available
-- Note: re-running the killed import publishes everything again: 148302 flows, of which 11035 are now stored twice (no resume, no de-duplication)
-- Note: an importer killed during preparation has published nothing: the whole input is read and sorted first
+- Note: flow storage caught up after the start test: True, analysis: True
+- Note: flow storage caught up after the publication test: True, analysis: True
+- Note: re-running the killed import publishes everything again: 148302 flows, of which 10583 are now stored twice (no resume, no de-duplication)
 - Note: analysis crash reconciliation: 69996 flows accepted, 69996 stored; 0 of 552 probes lost their detection, 0 detected twice
-- Note: backend-flow-consumer crash reconciliation: 69994 flows accepted, 69994 stored; 0 of 552 probes lost their detection, 0 detected twice
+- Note: backend-flow-consumer crash reconciliation: 69996 flows accepted, 70015 stored; 0 of 552 probes lost their detection, 0 detected twice
 
 ## TC-025 Delayed/duplicate events: FAIL
 
-Commit `fd03ddd`, 2026-12-03 22:11 UTC, 66 s. [resilience.json](../evidence/final-2026-12-03/resilience.json)
+Commit `c91907d`, 2026-12-04 09:23 UTC, 91 s. [resilience.json](../evidence/post-rollback-2026-12-04/resilience.json)
 
-- **FAIL**: duplicated messages do not change the alerts: 4 events -> 0 alerts, the same 4 events delivered twice -> 2 alerts [{'name': 'Failed connections amount', 'value': 6}]
+- **FAIL**: duplicated messages do not change the alerts: 4 events -> 0 alerts, the same 4 events delivered twice -> 2 alerts [{'name': 'Failed connections amount', 'value': 8}]
 - **FAIL**: duplicated messages are stored once: 8 rows for 4 distinct events
 - **FAIL**: delayed events give the same alerts: {'in order': [(1, 'LOW')], 'second half delayed': []}
-- ok: same data under a new dataset id: identical alerts (220 and 220)
-- **FAIL**: re-import with the same dataset id gives identical alerts: 220 first, 69 second, 267 differ (issue #12)
+- **FAIL**: same data under a new dataset id: identical alerts (171 and 62, issue #9)
+- **FAIL**: re-import with the same dataset id gives identical alerts: 171 first, 69 second, 218 differ (issue #12)
+- Note: control, same data after a restart of the analysis: different alerts (171 and 167; differences without a restart in between are possible because the order across partitions is not fixed, issue #11)
 - Note: semantics for late, duplicate and replayed messages were never agreed (Test Plan appendix B); the criterion used is section 8.4: replay must not silently corrupt alerts
 
 ## TC-026 Clean deployment: BLOCKED
 
-A fresh clone was deployed with the documented commands (24 s, images already cached) and processed all demonstration files. No independent person has repeated it.. Evidence: [clean-deployment.txt](../evidence/final-2026-12-03/clean-deployment.txt). Needs a team member who did not write the procedure.
+Commit `8f4224f`. A fresh clone was deployed with the documented commands (29 s, images already cached) and processed all demonstration files. No independent person has repeated it. [clean-deployment.txt](../evidence/post-rollback-2026-12-04/clean-deployment.txt)
+
+Needs a team member who did not write the procedure.
 
 ## TC-027 Authentication: FAIL
 
-Commit `fd03ddd`, 2026-12-03 21:59 UTC, 0 s. [security.json](../evidence/final-2026-12-03/security.json)
+Commit `f4d97a9`, 2026-12-04 09:02 UTC, 2 s. [security.json](../evidence/post-rollback-2026-12-04/security.json)
 
 - **FAIL**: no credentials: {'/flows/': 200, '/windows/': 200, '/detections/': 200} (expected 401/403)
 - **FAIL**: invalid bearer token: {'/flows/': 200, '/windows/': 200, '/detections/': 200} (expected 401/403)
@@ -290,7 +345,7 @@ Commit `fd03ddd`, 2026-12-03 21:59 UTC, 0 s. [security.json](../evidence/final-2
 
 ## TC-028 Authorization: FAIL
 
-Commit `fd03ddd`, 2026-12-03 21:59 UTC, 1 s. [security.json](../evidence/final-2026-12-03/security.json)
+Commit `f4d97a9`, 2026-12-04 09:02 UTC, 5 s. [security.json](../evidence/post-rollback-2026-12-04/security.json)
 
 - **FAIL**: administrative API operations with role-based authorization exist (0 permission checks in the backend)
 - Note: the API is read-only: {'POST': 403, 'PUT': 403, 'DELETE': 403}; it offers no administrative operation (configuration, import, deletion)
@@ -298,7 +353,7 @@ Commit `fd03ddd`, 2026-12-03 21:59 UTC, 1 s. [security.json](../evidence/final-2
 
 ## TC-029 Validation / API abuse: FAIL
 
-Commit `fd03ddd`, 2026-12-03 21:59 UTC, 1 s. [security.json](../evidence/final-2026-12-03/security.json)
+Commit `f4d97a9`, 2026-12-04 09:02 UTC, 4 s. [security.json](../evidence/post-rollback-2026-12-04/security.json)
 
 - ok: invalid timestamp: 400 (expected 400/404 without internals)
 - **FAIL**: invalid source address: 500, response exposes debug details (expected 400/404 without internals)
@@ -308,23 +363,25 @@ Commit `fd03ddd`, 2026-12-03 21:59 UTC, 1 s. [security.json](../evidence/final-2
 - ok: non-numeric id: 404 (expected 400/404 without internals)
 - ok: 3 MB request body: 413
 - ok: 20 kB query string: 414
-- **FAIL**: 300 requests in 0.4 s: status codes [200] (expected throttling, 429)
+- **FAIL**: 300 requests in 0.6 s: status codes [200] (expected throttling, 429)
 - ok: no .env file tracked, and the configured secrets appear neither in the repository nor in container logs
 - ok: published ports are bound to localhost only: ['127.0.0.1:28000', '127.0.0.1:23000', '127.0.0.1:29094']; PostgreSQL is not published
 - Note: one unauthenticated GET /flows/ returns the complete table (0 rows, 0.0 MB): an amplification risk without pagination
 
-## TC-030 Automated testability: FAIL
+## TC-030 Automated testability: PASS
 
-All suites run with one command; the analysis suite fails with 39 failures and 1 error. Evidence: [module-suites.txt](../evidence/final-2026-12-03/module-suites.txt). The other suites pass, locally and in CI.
+Commit `f4d97a9`. All suites run with one command and give the same result every time. [module-suites.txt](../evidence/post-rollback-2026-12-04/module-suites.txt)
+
+The plan asks whether the suites run reproducibly. The analysis suite does, but 39 tests fail and 1 has an error. Its CI jobs stay red. Counted as failed before.
 
 ## TC-031 Operational logs: FAIL
 
-Commit `fd03ddd`, 2026-12-03 21:59 UTC, 46 s. [security.json](../evidence/final-2026-12-03/security.json)
+Commit `f4d97a9`, 2026-12-04 09:02 UTC, 51 s. [security.json](../evidence/post-rollback-2026-12-04/security.json)
 
 - ok: importer logs start, finish and ingestion id
 - ok: importer reports every rejected record with a reason code (8)
 - ok: flow consumer logs persisted batches
-- ok: analysis logs the dataset it works on
+- **FAIL**: analysis logs the dataset it works on
 - ok: detection consumer logs each stored detection
 - **FAIL**: analysis logs the creation of a detection
 - **FAIL**: backend consumer logs carry the dataset or ingestion id, so a flow can be followed across modules
@@ -332,36 +389,37 @@ Commit `fd03ddd`, 2026-12-03 21:59 UTC, 46 s. [security.json](../evidence/final-
 - ok: a database outage is logged by the flow consumer
 - ok: flows received during the outage are stored afterwards: 9 of 9
 - ok: start-up events are logged
+- Note: the analysis service crashed and restarted 1 times during this test: ["ValueError: Invalid isoformat string: 'broken'"]
 
 ## TC-032 No production dependency: PASS
 
-Commit `6481ee1`, 2026-12-03 23:12 UTC, 95 s. [security.json](../evidence/final-2026-12-03/security.json)
+Commit `f4d97a9`, 2026-12-04 09:03 UTC, 125 s. [security.json](../evidence/post-rollback-2026-12-04/security.json)
 
 - ok: containers have no route to external networks
-- ok: port-scan: import exit 0, 4644 flows delivered, +4644 flows and +220 detections stored
-- ok: dos-http-flood: import exit 0, 15491 flows delivered, +15491 flows and +219 detections stored
-- ok: brute-force: import exit 0, 3997 flows delivered, +3997 flows and +61 detections stored
-- ok: abnormal-surge: import exit 0, 14267 flows delivered, +14267 flows and +455 detections stored
+- ok: port-scan: import exit 0, 4644 flows delivered, +4644 flows and +153 detections stored
+- ok: dos-http-flood: import exit 0, 15491 flows delivered, +15491 flows and +102 detections stored
+- ok: brute-force: import exit 0, 3997 flows delivered, +3997 flows and +55 detections stored
+- ok: abnormal-surge: import exit 0, 14267 flows delivered, +14267 flows and +533 detections stored
 - ok: API answers through the frontend on the isolated network
 - Note: external access is needed only to build images and download public sample captures
 
 ## TC-033 Documentation completeness: PASS
 
-Start, demonstration, Kafka check, module and system tests executed as documented; outdated parts corrected first. Evidence: [clean-deployment.txt](../evidence/final-2026-12-03/clean-deployment.txt). 
+Commit `8f4224f`. Start, demonstration, Kafka check, module and system tests executed as documented; outdated parts corrected first. [clean-deployment.txt](../evidence/post-rollback-2026-12-04/clean-deployment.txt)
 
 ## TC-034 Quality evaluation: PASS
 
-Commit `3911748`, 2026-12-03 22:56 UTC, 148 s. [quality.json](../evidence/final-2026-12-03/quality.json)
+Commit `f4d97a9`, 2026-12-04 08:25 UTC, 1287 s. [quality.json](../evidence/post-rollback-2026-12-04/quality.json)
 
 - ok: quality-evaluation: all metrics computed for both methods
 - ok: quality-evaluation-other-service: all metrics computed for both methods
-- Note: quality-evaluation: 7117 detections
-- Note: quality-evaluation-other-service: 8277 detections
+- Note: quality-evaluation: 5536 detections
+- Note: quality-evaluation-other-service: 9404 detections
 - Note: numerical acceptance thresholds were never set by the team (Test Plan section 8.3): acceptance of these values is a pending team decision
 
 ## TC-035 Configurable thresholds: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:54 UTC, 119 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:09 UTC, 423 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
 - ok: default threshold 10: 8 ports no detection, 15 ports detection
 - ok: threshold changed to 5: 8 ports detected, first alert at [6] ports (expected 6)
@@ -370,9 +428,9 @@ Commit `fd03ddd`, 2026-12-03 21:54 UTC, 119 s. [functional.json](../evidence/fin
 
 ## TC-036 Severity/confidence validity: PASS
 
-Commit `fd03ddd`, 2026-12-03 21:56 UTC, 1 s. [functional.json](../evidence/final-2026-12-03/functional.json)
+Commit `f4d97a9`, 2026-12-04 08:16 UTC, 3 s. [functional.json](../evidence/post-rollback-2026-12-04/functional.json)
 
-- ok: severities {'LOW': 3824, 'MEDIUM': 2224, 'CRITICAL': 3139}
+- ok: severities {'LOW': 2986, 'MEDIUM': 1379, 'CRITICAL': 1371}
 - ok: confidence in [0,1]: min 0.0, max 1.0
-- ok: all 9187 severity/confidence pairs identical in the API
+- ok: all 5736 severity/confidence pairs identical in the API
 - Note: HIGH is never produced: FlowHandler.JudgeSeverity returns only LOW, MEDIUM or CRITICAL

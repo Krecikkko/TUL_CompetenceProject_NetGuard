@@ -1,5 +1,7 @@
 # Security report
 
+Tested on 4 December 2026. The backend was not part of the rollback of PR #14 and #15, and all results are the same as before.
+
 **NFR06 is not met.** The API has no authentication, no authorization and no rate limit. Compose publishes it on localhost only,
 so it is safe for a demonstration on one machine, but not on a shared network.
 
@@ -10,7 +12,7 @@ so it is safe for a demonstration on one machine, but not on a shared network.
 | Django admin site (port 8000) | Refuses anonymous users and accounts without staff rights | TC-028 | |
 | Invalid address or NUL character in a filter | **Fails:** 500 instead of 400 | TC-029 | [#20](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/20) |
 | Unknown severity in a filter | **Fails:** 200 with an empty list instead of 400 | TC-029 | [#20](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/20) |
-| 300 requests in 0.4 s | **Fails:** all answered | TC-029 | [#20](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/20) |
+| 300 requests in 0.6 s | **Fails:** all answered | TC-029 | [#20](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/20) |
 | 3 MB request body, 20 kB address | Refused (413, 414) | TC-029 | |
 | Data volume of one request | **Fails:** `/api/flows/` returns the whole table and takes the API down at 1.3 million flows | TC-016 | [#21](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/21) |
 | Corrupt or unsupported import files | Rejected with a reason, nothing published | TC-002 | |

@@ -1,4 +1,7 @@
-# Evidence of the final system test
+# Evidence of the system test before the rollback
+
+**Historical.** These results are valid for baseline `119b7b1` only. PR #37 has since reverted parts of that code. Current results:
+[post-rollback-2026-12-04](../post-rollback-2026-12-04/).
 
 Summary: [summary.json](summary.json). Explanation: [test report](../../testing/TEST_REPORT.md).
 

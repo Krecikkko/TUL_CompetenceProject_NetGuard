@@ -1,9 +1,11 @@
 # Performance report
 
+Measured on 4 December 2026, after the rollback of PR #14 and #15 (`main` at `7a27ce5`).
+
 | Requirement | Verdict | Reason |
 |---|---|---|
-| NFR01: 5,000 flows/s for 5 minutes | **Not met** | Analysis and flow storage keep up. Storing the detections does not, and the importer reaches 2,758 flows/s. |
-| NFR02: p95 at most 3 s | **Not met** | From Kafka to the detection it is 0.02 s. From the importer it takes minutes, because the importer reads the whole file first. |
+| NFR01: 5,000 flows/s for 5 minutes | **Not met** | No stage behind Kafka keeps up, and the importer reaches 1,808 flows/s |
+| NFR02: p95 at most 3 s | **Not met** | At 5,000 flows/s no detection is created within 3 s |
 
 The pass rule was set before the measurement: every stage must keep up for at least 300 s. Offered load is 5,100 flows/s, so the
 result can be compared with 5,000 without a tolerance.
@@ -11,79 +13,92 @@ result can be compared with 5,000 without a tolerance.
 ## 1. Steady load (TC-021, TC-022)
 
 A generator publishes flows to Kafka in the importer's message format, because the importer cannot send at a steady rate. All
-later stages are the real system. Each run started with an empty system, warmed up for 75 s and was then measured for 310 s. All
-three runs are listed and all are valid: there were no pauses of the host.
+later stages are the real system. **This measures the system from Kafka onwards, not the importer** (see section 2). The run
+started with an empty system, warmed up for 75 s and was then measured for 305 s.
 
-Instances: 6 analysis, 6 flow consumers, 1 detection consumer.
+Instances: 1 analysis, 6 flow consumers, 1 detection consumer. Several analysis instances are not supported, see section 3.
 
-| | Run 1 | Run 2 | Run 3 |
+| | Formal run | Same test on battery | Before the rollback (first of 3 runs) |
 |---|---|---|---|
-| Flows offered per second | 5,100 | 5,099 | 5,100 |
-| Analysed per second | 5,100 | 5,099 | 5,101 |
-| Stored per second | 5,098 | 5,104 | 5,100 |
-| Detections created per second | 401 | 401 | 401 |
-| **Detections stored per second** | **12.5** | **12.8** | **12.5** |
-| Detections waiting at the end | 143,845 | 143,769 | 143,836 |
-| Flows waiting at the end (analysis / storage) | 71 / 378 | 25 / 597 | 63 / 305 |
-| Latency p50 | 0.011 s | 0.011 s | 0.011 s |
-| Latency p95 | 0.02 s | 0.022 s | 0.021 s |
-| Latency p99 | 0.03 s | 0.038 s | 0.033 s |
-| Latency max | 0.07 s | 0.104 s | 0.076 s |
-| Latency samples (missing) | 2480 (0) | 2480 (0) | 2480 (0) |
-| Flows in the measured interval | 1,555,590 | 1,555,316 | 1,555,572 |
+| Analysis instances | 1 | 1 | 6 |
+| Flows offered per second | 5,101 | 5,099 | 5,100 |
+| **Analysed per second** | **2,248** | 1,175 | 5,100 |
+| **Stored per second** | **4,082** | 3,260 | 5,098 |
+| Detections created per second | 1,183 | 627 | 401 |
+| **Detections stored per second** | **19** | 13 | 12.5 |
+| Flows waiting at the end (analysis / storage) | 1,050,732 / 385,335 | 1,486,148 / 703,788 | 71 / 378 |
+| Detections waiting at the end | 508,462 | 276,179 | 143,845 |
+| Highest memory: analysis / Kafka | 484 / 1,417 MiB | 392 / 1,268 MiB | 64 / 1,573 MiB |
+| CPU, mean: analysis / one flow consumer / PostgreSQL | 116 / 73 / 296 % | 108 / 85 / 295 % | 56 / 78 / 285 % |
 | Restarts / errors while sending | 0 / 0 | 0 / 0 | 0 / 0 |
 
-Latency is the time from sending a flow to Kafka until the detection exists. Each probe is a port scan of 12 ports, so exactly
-one known flow causes its detection.
+100 % CPU is one core. The laptop ran on battery during the first run, and the power supply was connected for the formal one.
 
-**Why detections pile up:** for each detection the consumer searches the flow table, which has no suitable index ([#34](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/34)). With a
-test-only index the rate rose from 23 to 378 per second. The load contains only 8 port scans per
-second, so most of the 400 detections per second are false alarms ([#27](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/27)).
+**Repetitions:** the Test Plan proposes three. The first two valid runs both fail by a large margin, so the third was left out. One more run was
+invalid, because Windows suspended the machine for 20 minutes.
 
-### Resources in run 1
+### Latency at 5,000 flows/s
 
-| Service | CPU per instance, mean | CPU, highest | Memory, highest |
-|---|---|---|---|
-| analysis | 56 % | 68 % | 64 MiB |
-| backend | 8 % | 72 % | 78 MiB |
-| backend-detection-consumer | 11 % | 21 % | 77 MiB |
-| backend-flow-consumer | 78 % | 88 % | 79 MiB |
-| kafka | 326 % | 504 % | 1573 MiB |
-| postgres | 285 % | 328 % | 406 MiB |
+| From → to | p50 | p95 | p99 | Samples | Missing |
+|---|---|---|---|---|---|
+| Sending a flow → accepted by Kafka | 0.012 s | 0.013 s | 0.026 s | 19,634 | 0 |
+| Sending a flow → detection created | 38 s | 149 s | 222 s | 1,575 | **905 of 2,480** |
 
-CPU is per instance; 100 % is one core.
+Each probe is a port scan of 12 ports, so exactly one known flow causes its detection. "Missing" probes had no detection 60 s after
+the load ended. They would raise the percentiles further, so the real p95 is higher than 149 s. No probe was answered within 3 s.
 
-## 2. Number of instances
+### What limits each stage
 
-Measured earlier on the same machine, also at 5,100 flows/s:
+- **Detection storage (19/s):** for each detection the consumer searches the flow table, which has no suitable index ([#34](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/34)).
+- **Analysis (2,248/s):** one Python process ([#35](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/35)).
+- **Flow storage (4,082/s with 6 instances):** flows are distributed by source address. All responses of the monitored server have the same
+  one, so **one of the six partitions receives 58 % of all flows** and only one consumer can read it. The other five have no backlog ([#35](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/35)).
 
-| Analysis / flow / detection instances | Result |
-|---|---|
-| 1 / 1 / 1 (default) | Analysis 3,000 flows/s, flow storage 2,600 flows/s, p95 139 s. One 17 s pause of the host. |
-| 3 / 3 / 3 | Analysis 4,200, flow storage 4,600 flows/s |
-| 3 / 6 / 1 | Flow storage keeps up, 38 scans not detected in time |
-| **6 / 6 / 1** | **Analysis and flow storage keep up** |
+## 2. Import of one large file
 
-These runs were for choosing the configuration and are not formal results. Set the number of instances in `.env`, see the
-[README](../../README.md#scale-the-consumers). More instances help only if several datasets are imported, because all flows of one
-dataset are on one partition ([#35](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/35)).
+The real importer reads 1.5 million flows (5 minutes of traffic at 5,000 flows/s) from one file. Workload and definitions are the same as
+before the rollback.
 
-## 3. Import of one large file
-
-The real importer reads 1.5 million flows (5 minutes of traffic at 5,000 flows/s) from one file.
-
-| | Formal run | Earlier run |
+| | Now | Before the rollback |
 |---|---|---|
-| Flows / import time | 1,500,000 / 543.9 s | 1,500,000 / 564.1 s |
-| **Importer throughput** | **2,758 flows/s** | **2,659 flows/s** |
-| First flow in Kafka after | 57.9 s | 59.9 s |
-| All flows analysed after | 547.2 s | 568.7 s |
-| All flows stored after | 651.3 s | 1951.4 s |
-| **p95 from import start to detection** | **517 s** | 537 s |
-| Importer memory, highest | 1554 MiB | 1537 MiB |
+| **Importer throughput** | **1,808 flows/s** | 2,758 flows/s |
+| Import time | 829.8 s | 543.9 s |
+| **First flow in Kafka after** | **2.5 s** | 57.9 s |
+| **Importer memory, highest** | **67 MiB** | 1,554 MiB |
+| All flows analysed after | 833 s | 547 s |
+| All flows stored after | 833 s | 651 s |
+| p95 from import start to detection | 783 s | 517 s |
+| p95 from publication to detection | 0.022 s | not measured |
+| Detections created / still waiting to be stored | 917,198 / 891,884 | 853,354 / not recorded |
 
-The importer reads and sorts the complete file before it sends the first flow ([#36](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/36)). The requirement does not define
-"data acceptance". This report uses the importer, because it is the only way to bring data into the system.
+The importer publishes while it reads, so the first flow arrives early and little memory is needed. It is still too slow for NFR01 ([#36](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/36)).
+Analysis and flow storage had no backlog when the import ended, so the importer itself was the limit here. It uses one CPU core fully.
+
+**The lower throughput cannot be attributed to the rollback.** The number of analysis instances changed too (6 → 1), and the power state of the
+laptop, which changes results by a factor of two, was not recorded before.
+
+### What "data acceptance" means
+
+NFR02 does not define it. Three readings are possible, and the team has to choose one:
+
+| Acceptance is … | p95 until the detection |
+|---|---|
+| the start of the import | 783 s. This is mostly the length of the import, not a delay of single flows. |
+| the publication of the flow by the importer | 0.022 s, but only at 1,808 flows/s |
+| the arrival of the flow in Kafka, at 5,000 flows/s | over 149 s |
+
+None of them meets the requirement at 5,000 flows/s.
+
+## 3. Number of instances
+
+| Stage | Supported | Reason |
+|---|---|---|
+| Analysis | **1** | Flows of one dataset are spread over all partitions. Each of several instances would see only a part of the traffic, and totals, statistics and alerts would be wrong. The earlier recommendation of 6 instances is withdrawn. |
+| Flow consumer | up to 6 | Storing a flow does not depend on other flows |
+| Detection consumer | 1 | Only one instance was tested |
+| Importer | several | Tested with two (TC-023). Their detections influence each other ([#9](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/9)). |
+
+A restart or crash of the analysis clears its time windows. Kafka keeps the order only within a partition ([#11](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/11)).
 
 ## Repeat the measurement
 
@@ -91,5 +106,6 @@ The importer reads and sorts the complete file before it sends the first flow ([
 scripts/system-test/run-campaign.sh test-results/campaign performance capacity
 ```
 
-Raw data, with a sample every 5 s: `performance-run1.json` to `performance-run3.json` and `importer-capacity.json` in
-[the evidence folder](../evidence/final-2026-12-03/).
+Connect the power supply and prevent standby. The scripts mark a run as invalid if the machine was suspended.
+
+Raw data: [the evidence folder](../evidence/post-rollback-2026-12-04/). Before the rollback: [final-2026-12-03](../evidence/final-2026-12-03/).

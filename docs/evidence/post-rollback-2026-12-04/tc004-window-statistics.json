@@ -1,0 +1,14 @@
+{
+ "reported": {
+  "total_network_flows": 11,
+  "packets_per_second": 22.0,
+  "bytes_per_second": 2200.0,
+  "active_connections": 11
+ },
+ "reference": {
+  "total_network_flows": 11,
+  "packets_per_second": 22.0,
+  "bytes_per_second": 2200.0,
+  "active_connections": 11
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "experiment": "tc024-crash-analysis",
+ "failure_at_s": 20,
+ "flows_sent": 69996,
+ "flows_accepted_by_kafka": 69996,
+ "flows_in_database": 69996,
+ "detections_kafka": 17362,
+ "detections_database": 17362,
+ "probes": 552,
+ "probes_without_detection": 0,
+ "probes_detected_twice": 0,
+ "longest_detection_delay_s": 46.6,
+ "detection_works_at_end_of_load": true,
+ "api_available_during_and_after": true,
+ "all_consumers_caught_up": true
+}

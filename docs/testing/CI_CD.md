@@ -9,7 +9,8 @@ Needs Docker with Compose v2, Python 3.12+ (with `venv`), Node 22+ and a `.env` 
 | All module suites | `scripts/test-modules.sh` | 5 min |
 | One suite | `scripts/test-modules.sh importer` (`contracts`, `kafka`, `backend`, `frontend`, `analysis`, `analysis:AlertTests`) | 1 min |
 | Smoke test PCAP → dashboard, on the normal stack | `scripts/e2e-smoke-test.sh` | 3 min |
-| Complete system test campaign | `scripts/system-test/run-campaign.sh` | 3 h |
+| Reproduce the known defects #9 and #10 (fails as long as they exist) | `scripts/test-modules.sh known-defects` | 1 min |
+| Complete system test campaign | `scripts/system-test/run-campaign.sh` | 2 h |
 | One campaign stage | `scripts/system-test/run-campaign.sh test-results/campaign security` | 5–60 min |
 
 Results are written to `test-results/`, which Git ignores. Every command exits with 1 if a test failed.
@@ -27,7 +28,8 @@ remove that stack with `scripts/system-test/stack.sh up`, `fresh` or `down`.
 
 Each module suite is a separate job. Failing suites stay red: nothing is skipped, retried or ignored. The jobs
 `analysis:AlertTests`, `analysis:BasicTests` and `analysis:DetectionTests` fail at the moment, see
-[KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md). Logs and JUnit files are attached to each run as artifacts.
+[KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md). The job `Known defects (#9, #10)` is no regular suite. It reproduces two open defects and turns
+green when both are fixed. Logs and JUnit files are attached to each run as artifacts.
 
 Performance is measured on a reference machine only, because shared GitHub runners are slower and vary.
 

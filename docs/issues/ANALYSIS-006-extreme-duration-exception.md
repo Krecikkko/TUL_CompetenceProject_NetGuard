@@ -24,6 +24,8 @@ One flow from 2026, passed directly to `FlowProcessor.ClassifyFlow`:
 | 2.6 × 10¹⁴ | `OverflowError: date value out of range` |
 | 10¹⁸ | `OverflowError: Python int too large to convert to C int` |
 
+A `start_time` that is not a time, for example `"broken"`, ends the service in the same way with a `ValueError`. Such a message breaks the contract.
+
 ## Affected code
 
 - `modules/analysis/Scripts/FlowHandler.py:40`: the calculation that fails.
@@ -32,5 +34,5 @@ One flow from 2026, passed directly to `FlowProcessor.ClassifyFlow`:
 ## Impact
 
 One such flow ends the analysis process. Since the final system test, `compose.yaml` restarts it, so detection continues,
-but the analysis state of all datasets is lost.
+but the analysis state is lost.
 Real traffic is very unlikely to contain such a duration. A faulty or manipulated dataset could.
