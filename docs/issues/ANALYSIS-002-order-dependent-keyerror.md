@@ -7,7 +7,7 @@
 | Found by | NFR03 integration test, offline replay of real Kafka data, 2026-12-02 ([docs/NFR03.md](../NFR03.md)) |
 | Type | robustness defect in internal state handling. It **does not depend on concurrent importers**: it reproduces with a single dataset. |
 | Severity | High if triggered live: an unhandled exception ends the service's main loop, and the service has no restart policy |
-| Status | **Fixed and verified, pending merge** on branch `fix/analysis-state-and-ordering` (GitHub issue #10 stays open until merged). See [Resolution](#resolution-2026-12-02). The sections up to *Evidence* describe the defect as found and are kept unchanged. |
+| Status | **Open.** The fix from PR #14 was reverted on 2026-12-04, because the analysis module belongs to another area. GitHub issue #10. The current code behaves as described up to *Evidence*. Reproduction without Docker: `modules/analysis/Tests/known_defects/ProfileLifecycleTests.py` |
 
 ## Summary
 
@@ -93,6 +93,9 @@ and the image does not set `PYTHONUNBUFFERED`. As a result `docker compose logs 
 empty during the runs. Tracebacks go to stderr and would still be visible.
 
 ## Resolution (2026-12-02)
+
+> **Historical: this solution is no longer in the code.** It was part of `main` from PR #14 until the rollback of 2026-12-04
+> and can be read in commit `312de73`. It shows one possible approach, not the required one. All results below are for that version.
 
 ### Confirmed root cause
 
