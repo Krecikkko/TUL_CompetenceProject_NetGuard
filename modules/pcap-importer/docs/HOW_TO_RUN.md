@@ -6,7 +6,7 @@ publishing to Kafka is optional (§10), and so is running in Docker (§11).
 
 ## 1. Requirements
 
-* Python **3.10+** (tested with 3.11.18 and 3.12.10)
+* Python **3.10+** (tested with 3.11.18, 3.12.10 and 3.14)
 * `pip`
 * Runtime libraries: `dpkt==1.9.8`, `jsonschema[format]` (4.26.0 tested) — the
   `[format]` extra is mandatory: it enables the `date-time`/`ipv4`/`ipv6` checks of
@@ -63,6 +63,8 @@ python -m netguard_ingest flows my_flows.csv   --output-dir ./out
 python -m netguard_ingest flows my_flows.jsonl --output-dir ./out
 # format override, explicit timezone for timestamps without offset, custom mapping profile
 python -m netguard_ingest flows export.txt --format csv --assume-timezone UTC --mapping ./my-profile.json
+# worker processes for large datasets (default: automatic)
+python -m netguard_ingest flows big.jsonl --workers 4
 ```
 
 Required columns/keys (NetGuard-native): `start_time` (RFC 3339 with offset),
@@ -124,6 +126,8 @@ CLI options override environment variables, which override the defaults.
 | Max reject details written | `--max-reject-details` | `NETGUARD_INGEST_MAX_REJECT_DETAILS` | `100000` (all are still counted) |
 | Kafka bootstrap servers | `--kafka-bootstrap-servers` | `NETGUARD_INGEST_KAFKA_BOOTSTRAP_SERVERS` | unset = files only |
 | Kafka topic | `--kafka-topic` | `NETGUARD_INGEST_KAFKA_TOPIC` | `flows.normalized` |
+| Kafka message key | `--kafka-key dataset\|src_ip\|conversation` | `NETGUARD_INGEST_KAFKA_KEY` | `dataset` |
+| Dataset worker processes | `--workers` (flows only) | `NETGUARD_INGEST_WORKERS` | `0` = automatic (serial below 8 MiB, else CPUs − 1, max 8) |
 | Disable Kafka for one run | `--no-kafka` | – | – |
 | Logging | `--log-level`, `--log-format text\|json` | – | `INFO`, `text` (stderr) |
 
@@ -134,7 +138,7 @@ Put global options before the sub-command:
 
 ```bash
 cd modules/pcap-importer
-python -m pytest            # 184 tests, about 3 s
+python -m pytest            # 190 tests, a few seconds
 python -m pytest -v tests/test_flow_aggregation.py
 ```
 
@@ -167,9 +171,12 @@ python -m netguard_ingest pcap tests/data/pcap/dns.cap --kafka-bootstrap-servers
 ```
 
 `localhost:9094` is the broker's host-side listener; inside the compose network
-it is `kafka:9092`. Messages are keyed by `src_ip` and carry the headers
-`netguard-flow-id`, `netguard-ingestion-id`, `netguard-source-type` and
-`netguard-dataset-id`. The summary line `kafka: ... delivered=N/N` and
+it is `kafka:9092`. Messages are keyed by the dataset ID (`--kafka-key` selects
+`src_ip` or `conversation` instead, DESIGN.md §12) and carry the headers
+`netguard-flow-id`, `netguard-ingestion-id`, `netguard-source-type`,
+`netguard-dataset-id` and `netguard-sequence`. Give every import that runs at
+the same time its own `--dataset-id`; the default ID is derived from the file
+name and content, so the same file imported twice gets the same ID. The summary line `kafka: ... delivered=N/N` and
 `report.json` → `kafka` show the delivery result; exit code **4** means the
 files were written but not every flow reached Kafka.
 
@@ -189,3 +196,15 @@ docker compose run --rm pcap-importer list                  # previous ingestion
 The container publishes to `kafka:9092`, topic `flows.normalized`. Output files
 go to the named volume `ingestion_output` (mounted at `/data/output`).
 `data/pcap-input` is mounted read-only at `/data/input`.
+
+## 12. Throughput benchmark
+
+`scripts/bench_dataset.py` writes a JSON-lines dataset with the shape used by
+`scripts/system-test/importer_capacity.py` (5 minutes of event time at
+5,000 flows/s, 1.5 million flows) and imports it once:
+
+```bash
+python scripts/bench_dataset.py                                   # no broker: messages are discarded
+python scripts/bench_dataset.py --kafka localhost:9094            # real broker
+python scripts/bench_dataset.py --kafka localhost:9094 --workers 4 --keep /tmp/ds.jsonl
+```

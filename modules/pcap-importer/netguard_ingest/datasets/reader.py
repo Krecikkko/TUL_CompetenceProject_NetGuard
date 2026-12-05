@@ -120,7 +120,15 @@ def iter_csv(path: Path) -> tuple[list[str], Iterator[SourceRecord | RecordError
 
 
 def iter_jsonl(path: Path) -> Iterator[SourceRecord | RecordError]:
-    with open(path, "rb") as handle:
+    for item in iter_jsonl_lines(path):
+        yield item if isinstance(item, RecordError) else parse_jsonl_line(*item)
+
+
+def iter_jsonl_lines(path: Path) -> Iterator[RecordError | tuple[int, int, str]]:
+    """Framing only: ``(record_number, line_number, text)`` per non-blank line,
+    or a ``RecordError`` for a line that is not valid UTF-8. JSON parsing is
+    done by :func:`parse_jsonl_line`, so it can run in worker processes."""
+    with open(path, "rb", buffering=1 << 20) as handle:
         lines = _LineDecoder(handle)
         record_number = 0
         reported_bad = 0
@@ -132,21 +140,23 @@ def iter_jsonl(path: Path) -> Iterator[SourceRecord | RecordError]:
             if not text.strip():
                 continue
             record_number += 1
-            try:
-                value = json.loads(text, parse_constant=_reject_constant)
-            except ValueError as exc:
-                yield RecordError(record_number, lines.line_number, ErrorCode.MALFORMED_RECORD,
-                                  f"invalid JSON: {exc}", raw=text.strip()[:512])
-                continue
-            if not isinstance(value, dict):
-                yield RecordError(record_number, lines.line_number, ErrorCode.MALFORMED_RECORD,
-                                  "JSON line is not an object", raw=text.strip()[:512])
-                continue
-            yield SourceRecord(record_number, lines.line_number, value)
+            yield record_number, lines.line_number, text
         while reported_bad < len(lines.bad_lines):
             line_no, message = lines.bad_lines[reported_bad]
             reported_bad += 1
             yield RecordError(0, line_no, ErrorCode.INVALID_ENCODING, message)
+
+
+def parse_jsonl_line(record_number: int, line_number: int, text: str) -> SourceRecord | RecordError:
+    try:
+        value = json.loads(text, parse_constant=_reject_constant)
+    except ValueError as exc:
+        return RecordError(record_number, line_number, ErrorCode.MALFORMED_RECORD,
+                           f"invalid JSON: {exc}", raw=text.strip()[:512])
+    if not isinstance(value, dict):
+        return RecordError(record_number, line_number, ErrorCode.MALFORMED_RECORD,
+                           "JSON line is not an object", raw=text.strip()[:512])
+    return SourceRecord(record_number, line_number, value)
 
 
 def _reject_constant(name: str):

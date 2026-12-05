@@ -14,18 +14,30 @@ from .model import PORT_PROTOCOLS, SCENARIO_LABELS, NormalizedFlow, Protocol
 # Byte convention: bytes count the IP layer (network header + transport header +
 # payload). Every packet therefore contributes at least the minimal IP header.
 MIN_IP_HEADER_BYTES = {4: 20, 6: 40}
+_VERSION_CACHE: dict[str, int] = {}
+_VERSION_CACHE_LIMIT = 1 << 16
+
+
+def _ip_version(text: str) -> int:
+    version = _VERSION_CACHE.get(text)
+    if version is None:
+        version = ipaddress.ip_address(text).version
+        if len(_VERSION_CACHE) >= _VERSION_CACHE_LIMIT:
+            _VERSION_CACHE.clear()
+        _VERSION_CACHE[text] = version
+    return version
 
 
 def validate_flow(flow: NormalizedFlow) -> None:
     """Raise :class:`ValidationIssue` if ``flow`` violates a model rule."""
     try:
-        src = ipaddress.ip_address(flow.src_ip)
-        dst = ipaddress.ip_address(flow.dst_ip)
-    except ValueError as exc:
+        src_version = _ip_version(flow.src_ip)
+        dst_version = _ip_version(flow.dst_ip)
+    except (ValueError, TypeError) as exc:
         raise ValidationIssue(ErrorCode.INVALID_IP_ADDRESS, str(exc), "src_ip/dst_ip") from None
-    if src.version != dst.version:
+    if src_version != dst_version:
         raise ValidationIssue(ErrorCode.INVALID_IP_ADDRESS,
-                              f"src_ip is IPv{src.version} but dst_ip is IPv{dst.version}", "dst_ip", flow.dst_ip)
+                              f"src_ip is IPv{src_version} but dst_ip is IPv{dst_version}", "dst_ip", flow.dst_ip)
 
     for name in ("src_port", "dst_port"):
         port = getattr(flow, name)
@@ -45,11 +57,11 @@ def validate_flow(flow: NormalizedFlow) -> None:
     if flow.packets < 1:
         raise ValidationIssue(ErrorCode.INCONSISTENT_COUNTERS,
                               "a flow must contain at least one observed packet", "packets", flow.packets)
-    min_bytes = flow.packets * MIN_IP_HEADER_BYTES[src.version]
+    min_bytes = flow.packets * MIN_IP_HEADER_BYTES[src_version]
     if flow.bytes < min_bytes:
         raise ValidationIssue(
             ErrorCode.INCONSISTENT_COUNTERS,
-            f"bytes={flow.bytes} is below packets x minimal IPv{src.version} header "
+            f"bytes={flow.bytes} is below packets x minimal IPv{src_version} header "
             f"({min_bytes}); inconsistent with the NetGuard byte-counting convention", "bytes", flow.bytes)
 
     if not isinstance(flow.duration_ms, (int, float)) or isinstance(flow.duration_ms, bool) \

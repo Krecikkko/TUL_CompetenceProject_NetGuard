@@ -46,6 +46,9 @@ def _common(parser: argparse.ArgumentParser) -> None:
                         help="also publish every flow to Kafka (default: $NETGUARD_INGEST_KAFKA_BOOTSTRAP_SERVERS; "
                         "unset = files only)")
     parser.add_argument("--kafka-topic", help="Kafka topic (default: $NETGUARD_INGEST_KAFKA_TOPIC or flows.normalized)")
+    parser.add_argument("--kafka-key", choices=["dataset", "src_ip", "conversation"],
+                        help="Kafka message key: dataset (default; one dataset = one partition, in order), src_ip, "
+                        "or conversation (both endpoints); default $NETGUARD_INGEST_KAFKA_KEY or dataset")
     parser.add_argument("--no-kafka", action="store_true", help="never publish to Kafka, even if configured")
     parser.add_argument("--json", action="store_true", help="print the full report(s) as JSON on stdout")
 
@@ -72,6 +75,9 @@ def build_parser() -> argparse.ArgumentParser:
     flows.add_argument("inputs", nargs="+", type=Path, help="dataset files (*.csv, *.jsonl, *.ndjson)")
     flows.add_argument("--format", choices=["csv", "jsonl"], help="override format detection by extension")
     flows.add_argument("--mapping", help="mapping profile: built-in name (netguard-native) or path to JSON")
+    flows.add_argument("--workers", type=int,
+                       help="worker processes for parsing/validation (default $NETGUARD_INGEST_WORKERS or 0 = "
+                       "automatic: one per available CPU minus one, serial below 8 MiB)")
     flows.add_argument("--assume-timezone", help="IANA timezone for timestamps WITHOUT offset (otherwise rejected)")
     _common(flows)
 
@@ -94,7 +100,8 @@ def _config_from_args(args: argparse.Namespace) -> IngestionConfig:
                        ("dataset_id", "dataset_id"), ("scenario_label", "scenario_label"),
                        ("format", "input_format"), ("mapping", "mapping_profile"),
                        ("assume_timezone", "assume_timezone"), ("contracts_dir", "contracts_dir"),
-                       ("kafka_bootstrap_servers", "kafka_bootstrap_servers"), ("kafka_topic", "kafka_topic")):
+                       ("kafka_bootstrap_servers", "kafka_bootstrap_servers"), ("kafka_topic", "kafka_topic"),
+                       ("kafka_key", "kafka_key"), ("workers", "workers")):
         value = getattr(args, attr, None)
         if value is not None:
             setattr(config, name, value)
@@ -138,7 +145,7 @@ def _print_result(result: IngestionResult) -> None:
         print("  rejections: " + ", ".join(f"{k}={v}" for k, v in report["rejections"]["by_code"].items()))
     kafka = report.get("kafka", {})
     if kafka.get("enabled"):
-        print(f"  kafka: topic={kafka['topic']} delivered={kafka['delivered']}/{kafka['produced']}")
+        print(f"  kafka: topic={kafka['topic']} key={kafka['key_mode']} delivered={kafka['delivered']}/{kafka['produced']}")
     for warning in report["warnings"]:
         print(f"  warning: {warning}")
     if report["error"]:
@@ -159,7 +166,8 @@ def _run_ingest(args: argparse.Namespace) -> int:
     publisher = None
     if config.kafka_bootstrap_servers:
         try:
-            publisher = KafkaFlowPublisher(config.kafka_bootstrap_servers, config.kafka_topic)
+            publisher = KafkaFlowPublisher(config.kafka_bootstrap_servers, config.kafka_topic,
+                                           key_mode=config.kafka_key)
         except KafkaUnavailable as exc:
             print(f"error: {exc}", file=sys.stderr)
             return 2

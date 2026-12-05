@@ -42,13 +42,16 @@ class IngestionOutput:
         if self.final_dir.exists():
             raise FileExistsError(f"output directory already exists: {self.final_dir}")
         self.tmp_dir.mkdir()
-        self._flows = open(self.tmp_dir / FLOWS_FILE, "w", encoding="utf-8", newline="\n")  # noqa: SIM115
-        self._prov = open(self.tmp_dir / PROVENANCE_FILE, "w", encoding="utf-8", newline="\n")  # noqa: SIM115
+        self._flows = open(self.tmp_dir / FLOWS_FILE, "w", encoding="utf-8", newline="\n",  # noqa: SIM115
+                           buffering=1 << 20)
+        self._prov = open(self.tmp_dir / PROVENANCE_FILE, "w", encoding="utf-8", newline="\n",  # noqa: SIM115
+                          buffering=1 << 20)
         self._rejects = open(self.tmp_dir / REJECTS_FILE, "w", encoding="utf-8", newline="\n")  # noqa: SIM115
 
-    def write_flow(self, event: dict[str, Any], provenance: dict[str, Any]) -> None:
-        self._flows.write(_dumps(event) + "\n")
-        self._prov.write(_dumps(provenance) + "\n")
+    def write_flow(self, event_line: str, provenance_line: str) -> None:
+        """Append one already serialised FlowEvent and its provenance record."""
+        self._flows.write(event_line + "\n")
+        self._prov.write(provenance_line + "\n")
         self.flows_written += 1
 
     def write_reject(self, reject: dict[str, Any]) -> None:
