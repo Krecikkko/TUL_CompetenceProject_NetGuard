@@ -240,3 +240,19 @@ Decisions the team still has to make:
 
 The platform runs end to end and can be deployed with one procedure. It cannot be released as a system that meets the specification. The
 failed tests should be run again after the issues are fixed.
+
+---
+
+## Targeted verification: importer optimization (2026-12-05)
+
+Branch `test/importer-optimization-verification` (candidate commit `597a411`) was verified independently.
+Full report: [IMPORTER_OPTIMIZATION_REPORT.md](IMPORTER_OPTIMIZATION_REPORT.md).
+
+**Changes to issue status** (candidate branch only; not yet in main):
+
+| Issue | Previous status | Candidate branch status |
+|---|---|---|
+| [#36](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/36) — Importer throughput | Not met (1,808 flows/s) | **RESOLVED** — 41,968–48,292 flows/s measured in two independent runs |
+| [#11](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/11) — Flow ordering | Open | **PARTIALLY IMPROVED** — dataset key mode stops cross-partition reordering within one import; it does not order flows within PCAP datasets or isolate Analysis state |
+
+No other test case status changed. NFR01 and NFR02 system-level compliance are not affected by the importer optimization alone.
