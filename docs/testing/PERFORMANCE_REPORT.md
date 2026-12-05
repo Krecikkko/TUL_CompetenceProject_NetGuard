@@ -109,3 +109,31 @@ scripts/system-test/run-campaign.sh test-results/campaign performance capacity
 Connect the power supply and prevent standby. The scripts mark a run as invalid if the machine was suspended.
 
 Raw data: [the evidence folder](../evidence/post-rollback-2026-12-04/). Before the rollback: [final-2026-12-03](../evidence/final-2026-12-03/).
+
+---
+
+## Targeted importer optimization verification — 2026-12-05
+
+Branch `test/importer-optimization-verification` (candidate commit `597a411`).
+Full verification report: [IMPORTER_OPTIMIZATION_REPORT.md](IMPORTER_OPTIMIZATION_REPORT.md).
+Evidence: [docs/evidence/importer-optimization-2026-12-05/](../evidence/importer-optimization-2026-12-05/).
+
+### Import of one large file — updated
+
+Same workload (1.5 million flows, DS-07 JSONL), same host and harness. This is a targeted importer verification, not a new full-system
+campaign: the historical column comes from the 2026-12-04 campaign above, and the system-level results in sections 1–2 still stand.
+Throughput counts flows acknowledged by the broker: the importer's duration includes the final Kafka flush. Peak memory covers the
+whole importer container, workers included, but is sampled every 1–2 s. Run 1 has no raw output file because run 2 overwrote it; run 2 is in
+[capacity-run2.json](../evidence/importer-optimization-2026-12-05/capacity-run2.json).
+
+| Metric | Historical baseline (2026-12-04) | Candidate run 1 | Candidate run 2 |
+|---|---:|---:|---:|
+| **Importer throughput (flows/s)** | **1,808** | **48,292** | **41,968** |
+| Import time (s) | 829.8 | 31.1 | 35.7 |
+| First flow in Kafka after (s) | 2.5 | 4.3 | 4.3 |
+| Importer peak memory (MiB) | 67 | 346 | 335 |
+| All 1,500,000 flows delivered | yes | yes | yes |
+| Valid run | yes | yes | yes |
+
+**NFR01 importer component target (≥5,000 flows/s): SATISFIED** (run 1: 48,292; run 2: 41,968).  
+**NFR01 system-level target: NOT satisfied** — end-to-end throughput remains ~3,300 flows/s due to Analysis and Backend bottlenecks. This verification makes no NFR01 or NFR02 compliance claim.

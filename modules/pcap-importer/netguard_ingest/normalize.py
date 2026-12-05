@@ -23,6 +23,10 @@ _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 _INT_RE = re.compile(r"^[+]?\d+$")
 _HEX_RE = re.compile(r"^0[xX][0-9a-fA-F]+$")
 _DECIMAL_RE = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$")
+# Already normalised form (format_timestamp output): parsed without further rewriting.
+_CANONICAL_TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z")
+_IP_CACHE: dict[str, str] = {}
+_IP_CACHE_LIMIT = 1 << 16
 
 # TCP flag letters (tcpdump/Argus style) -> bit
 TCP_FLAG_BITS = {"F": 0x01, "S": 0x02, "R": 0x04, "P": 0x08, "A": 0x10, "U": 0x20, "E": 0x40, "C": 0x80}
@@ -63,13 +67,16 @@ def parse_timestamp(value: Any, *, fmt: str = "rfc3339", assume_timezone: str | 
         elif fmt == "rfc3339":
             if not isinstance(value, str):
                 raise ValueError("RFC 3339 timestamp must be a string")
-            text = value.strip()
-            if not re.match(r"^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?", text):
-                raise ValueError("not an ISO 8601 / RFC 3339 date-time")
-            text = _trim_fraction(text)
-            if text[-1:] in ("z", "Z"):
-                text = text[:-1] + "+00:00"
-            dt = datetime.fromisoformat(text)
+            if _CANONICAL_TS_RE.fullmatch(value):
+                dt = datetime.fromisoformat(value[:-1] + "+00:00")
+            else:
+                text = value.strip()
+                if not re.match(r"^\d{4}-\d{2}-\d{2}[Tt ]\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?", text):
+                    raise ValueError("not an ISO 8601 / RFC 3339 date-time")
+                text = _trim_fraction(text)
+                if text[-1:] in ("z", "Z"):
+                    text = text[:-1] + "+00:00"
+                dt = datetime.fromisoformat(text)
         elif fmt.startswith("strptime:"):
             if not isinstance(value, str):
                 raise ValueError("strptime timestamp must be a string")
@@ -226,6 +233,10 @@ def canonical_ip(address: ipaddress.IPv4Address | ipaddress.IPv6Address) -> str:
 def normalize_ip(value: Any, *, field: str) -> str:
     """Validate IPv4/IPv6 text and return its canonical form (see
     :func:`canonical_ip`)."""
+    if type(value) is str:
+        cached = _IP_CACHE.get(value)
+        if cached is not None:
+            return cached
     if value is None:
         raise ValidationIssue(ErrorCode.MISSING_REQUIRED_FIELD, f"{field} is missing", field)
     if not isinstance(value, str):
@@ -238,7 +249,12 @@ def normalize_ip(value: Any, *, field: str) -> str:
     except ValueError:
         raise ValidationIssue(ErrorCode.INVALID_IP_ADDRESS, f"{field} {value!r} is not a valid IPv4/IPv6 address",
                               field, value) from None
-    return canonical_ip(address)
+    result = canonical_ip(address)
+    if type(value) is str:
+        if len(_IP_CACHE) >= _IP_CACHE_LIMIT:
+            _IP_CACHE.clear()
+        _IP_CACHE[value] = result
+    return result
 
 
 def ip_version(address: str) -> int:

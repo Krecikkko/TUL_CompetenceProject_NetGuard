@@ -12,7 +12,7 @@ NetGuard-native flow datasets (CSV / JSON-lines) into normalised,
 (`contracts/kafka/flow-event.v1.schema.json`, topic `flows.normalized`): exactly
 the ten contract fields per message. They are written as JSON-lines files and,
 when Kafka bootstrap servers are configured, also published to
-`flows.normalized` (key `src_ip`). Identifiers go to `provenance.jsonl` and
+`flows.normalized` (key: dataset ID, configurable). Identifiers go to `provenance.jsonl` and
 Kafka headers; ground-truth labels only to `provenance.jsonl`. Neither is ever
 in the message itself.
 
@@ -41,6 +41,7 @@ docker compose run --rm pcap-importer
 |---|---|
 | [docs/HOW_TO_RUN.md](docs/HOW_TO_RUN.md) | **How to run**: installation, every command, configuration, outputs, tests |
 | [docs/DESIGN.md](docs/DESIGN.md) | Components, formats, parsing, flow policy, timeouts, byte counting, normalisation, validation, errors, output schema, interfaces, limitations |
+| [docs/ANALYSIS_INTEGRATION.md](docs/ANALYSIS_INTEGRATION.md) | Several importers and analysis instances: findings and required changes on the consumer side |
 | [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md) | Implementation report: files, libraries, tests and results, benchmarks, deviations, limitations |
 | [tests/data/pcap/SOURCES.md](tests/data/pcap/SOURCES.md) | Genuine public captures used for testing (URLs, SHA-256) |
 
@@ -54,7 +55,8 @@ modules/pcap-importer/
 │   ├── capture/reader.py   # streaming pcap/pcapng record framing (dpkt header classes)
 │   ├── capture/decoder.py  # link/IP/transport decoding with dpkt
 │   ├── capture/aggregator.py # unidirectional flow table, timeouts
-│   ├── datasets/           # CSV/JSONL readers, mapping profiles (netguard-native built in)
+│   ├── datasets/           # CSV/JSONL readers, mapping profiles, (parallel) record processing
+│   ├── serialize.py        # final check and single JSON serialisation of a flow
 │   ├── normalize.py        # value normalisation rules
 │   ├── validation.py       # cross-field flow rules (same for every source)
 │   ├── contract.py         # FlowEvent v1 JSON Schema check (repo contract)
@@ -62,6 +64,6 @@ modules/pcap-importer/
 │   ├── model.py, errors.py, ids.py, output.py, config.py, logging_setup.py
 ├── tests/                  # pytest suite + genuine captures in tests/data/pcap
 ├── Dockerfile              # used by the `pcap-importer` compose service
-├── scripts/fetch_test_pcaps.sh
+├── scripts/fetch_test_pcaps.sh, scripts/bench_dataset.py
 └── docs/
 ```

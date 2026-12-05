@@ -42,14 +42,15 @@ def test_flows_published_with_key_headers_and_contract_payload(config):
     provenance = read_jsonl(result.output_dir / "provenance.jsonl")
 
     assert [m["value"] for m in producer.messages] == flows          # same payload as the file output
-    for message, prov in zip(producer.messages, provenance, strict=True):
+    for sequence, (message, prov) in enumerate(zip(producer.messages, provenance, strict=True), 1):
         assert message["topic"] == "flows.normalized"
         assert list(message["value"]) == FLOW_EVENT_FIELDS
-        assert message["key"] == message["value"]["src_ip"]          # per-source ordering
+        assert message["key"] == prov["dataset_id"]                  # one dataset = one partition, in order
         assert message["headers"] == {"netguard-flow-id": prov["flow_id"],
                                       "netguard-ingestion-id": result.ingestion_id,
                                       "netguard-source-type": "PCAP",
-                                      "netguard-dataset-id": prov["dataset_id"]}
+                                      "netguard-dataset-id": prov["dataset_id"],
+                                      "netguard-sequence": str(sequence)}
     kafka = result.report["kafka"]
     assert kafka["complete"] and kafka["produced"] == kafka["delivered"] == len(flows) > 0
     assert result.report["warnings"] == []
@@ -85,7 +86,8 @@ def test_kafka_disabled_by_default(config):
 def test_cli_exit_code_on_failed_delivery(tmp_path, monkeypatch):
     import netguard_ingest.cli as cli
     monkeypatch.setattr(cli, "KafkaFlowPublisher",
-                        lambda servers, topic: KafkaFlowPublisher(servers, topic, producer=FakeProducer(fail=True)))
+                        lambda servers, topic, key_mode: KafkaFlowPublisher(servers, topic, key_mode=key_mode,
+                                                                            producer=FakeProducer(fail=True)))
     args = ["pcap", str(genuine("dns.cap")), "--output-dir", str(tmp_path / "out"), "--kafka-bootstrap-servers", "x:1"]
     assert main(args) == 4
     assert main([*args, "--no-kafka"]) == 0

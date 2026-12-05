@@ -38,7 +38,7 @@ responsible for the fixes; none of them was repaired in this campaign, because a
 | A flow with an extreme duration or an invalid time crashes the analysis, which loses its state | [#33](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/33) |
 | Detections are stored at about 20 per second, so they pile up under load | [#34](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/34) |
 | The analysis handles about 2,200 flows/s, and one Kafka partition receives more than half of the traffic | [#35](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/35) |
-| The importer reaches 1,808 flows/s instead of 5,000 | [#36](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/36) |
+| ~~The importer reaches 1,808 flows/s instead of 5,000~~ Resolved on candidate branch (see #36 and [IMPORTER_OPTIMIZATION_REPORT.md](IMPORTER_OPTIMIZATION_REPORT.md)); not yet merged to main | [#36](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/36) |
 | The API fails when the flow table is large | [#21](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/21) |
 | The analysis unit tests fail | [#30](https://github.com/Krecikkko/TUL_CompetenceProject_NetGuard/issues/30) |
 

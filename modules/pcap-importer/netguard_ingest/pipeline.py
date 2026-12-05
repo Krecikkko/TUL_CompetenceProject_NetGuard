@@ -6,7 +6,6 @@ rejection handling and metadata reporting to every flow.
 """
 from __future__ import annotations
 
-import json
 import os
 import platform
 import time
@@ -24,16 +23,17 @@ from .capture.reader import CaptureReader
 from .config import IngestionConfig
 from .contract import FlowEventContract
 from .datasets.mapping import MappingProfile
-from .datasets.reader import RecordError, detect_dataset_format, iter_csv, iter_jsonl
-from .kafka_sink import (HEADER_DATASET_ID, HEADER_FLOW_ID, HEADER_INGESTION_ID, HEADER_SOURCE_TYPE,
-                         KafkaFlowPublisher)
+from .datasets.reader import detect_dataset_format, iter_csv, iter_jsonl_lines
+from .datasets.processing import (CONVERT_REJECT, RECORD_ERROR, DatasetRecordProcessor, DatasetSpec,
+                                  parallel_outcomes, resolve_workers)
+from .kafka_sink import HEADER_DATASET_ID, HEADER_INGESTION_ID, HEADER_SOURCE_TYPE, KafkaFlowPublisher, message_key
 from .errors import ErrorCode, InputFileError, PacketRejected, RejectRecord, ValidationIssue, category_of
-from .ids import dataset_flow_id, default_dataset_id, file_sha256, new_ingestion_id, pcap_flow_id
+from .ids import default_dataset_id, file_sha256, new_ingestion_id, pcap_flow_id
 from .logging_setup import get_logger
 from .model import NormalizedFlow, Protocol, SourceType
 from .normalize import UTC, format_timestamp, normalize_scenario_label, ns_to_datetime
 from .output import IngestionOutput
-from .validation import validate_flow
+from .serialize import check_and_serialize
 
 STATUS_COMPLETED = "COMPLETED"
 STATUS_COMPLETED_WITH_REJECTIONS = "COMPLETED_WITH_REJECTIONS"
@@ -53,11 +53,6 @@ def _lib_version(name: str) -> str | None:
         return metadata.version(name)
     except metadata.PackageNotFoundError:
         return None
-
-
-def _json_safe(value: Any, limit: int = 2048) -> Any:
-    text = json.dumps(value, ensure_ascii=False, default=str)
-    return value if len(text) <= limit else text[:limit] + "...<truncated>"
 
 
 class _IngestionRun:
@@ -85,11 +80,16 @@ class _IngestionRun:
         self.contract = FlowEventContract(config.contracts_dir) if config.validate_contract else None
         self.output = IngestionOutput(config.output_root, self.ingestion_id, config.max_reject_details)
         self.publisher = publisher
-        if publisher is not None:
-            publisher.begin()
+        self.workers = 1
+        self._begin_publishing()
         self.log.info("ingestion started source_type=%s file=%s", source_type.value, self.path)
 
     # ------------------------------------------------------------ helpers
+    def _begin_publishing(self) -> None:
+        if self.publisher is not None:
+            self.publisher.begin({HEADER_INGESTION_ID: self.ingestion_id, HEADER_SOURCE_TYPE: self.source_type.value,
+                                  HEADER_DATASET_ID: self.dataset_id})
+
     def check_file(self) -> None:
         """Existence, type, accessibility and size checks."""
         if not self.path.exists():
@@ -106,6 +106,7 @@ class _IngestionRun:
         except OSError as exc:
             raise InputFileError(ErrorCode.FILE_NOT_READABLE, f"cannot read input file: {exc}") from None
         self.dataset_id = self.config.dataset_id or default_dataset_id(self.path, self.sha256)
+        self._begin_publishing()
 
     def reject(self, record: RejectRecord) -> None:
         self.rejections[record.code.value] += 1
@@ -113,30 +114,21 @@ class _IngestionRun:
 
     def emit(self, flow: NormalizedFlow, provenance: dict[str, Any], location: dict[str, Any]) -> bool:
         """Validate, serialise, contract-check, write and (optionally) publish one flow."""
-        try:
-            validate_flow(flow)
-        except ValidationIssue as issue:
+        reject, event, prov = check_and_serialize(flow, provenance, location, self.contract)
+        if reject is not None:
             self.flows_rejected += 1
-            self.reject(RejectRecord(issue.code, issue.message, location, issue.field, issue.value,
-                                     details={"flow_id": flow.flow_id}))
+            self.reject(reject)
             return False
-        event = flow.to_flow_event()
-        if self.contract is not None:
-            errors = self.contract.errors(event)
-            if errors:
-                self.flows_rejected += 1
-                self.reject(RejectRecord(ErrorCode.CONTRACT_VIOLATION, "FlowEvent v1 contract violated",
-                                         location, details={"flow_id": flow.flow_id, "errors": errors}))
-                return False
-        # Fields outside the slim FlowEvent contract are kept in provenance.
-        provenance = {**provenance, "dataset_id": flow.dataset_id, "scenario_label": flow.scenario_label}
+        self.accept(event, prov, message_key(self.config.kafka_key, flow.src_ip, flow.dst_ip, flow.dataset_id),
+                    flow.flow_id)
+        return True
+
+    def accept(self, event: str, provenance: str, key: str, flow_id: str) -> None:
+        """Write and publish one serialised, already checked flow."""
         self.output.write_flow(event, provenance)
         if self.publisher is not None:
-            self.publisher.publish(event, {HEADER_FLOW_ID: flow.flow_id, HEADER_INGESTION_ID: self.ingestion_id,
-                                           HEADER_SOURCE_TYPE: flow.source_type.value,
-                                           HEADER_DATASET_ID: flow.dataset_id})
+            self.publisher.publish(key, event, flow_id)
         self.flows_normalized += 1
-        return True
 
     def fail(self, error: InputFileError | Exception) -> None:
         if isinstance(error, InputFileError):
@@ -184,6 +176,7 @@ class _IngestionRun:
                 **source_details,
             },
             "config": self.config.as_report_dict(),
+            "workers": self.workers,
             "started_at": format_timestamp(self.started_at),
             "completed_at": format_timestamp(completed_at),
             "processing_duration_ms": round((time.perf_counter() - self._t0) * 1000, 3),
@@ -422,63 +415,22 @@ def ingest_flow_dataset(path: str | Path, config: IngestionConfig,
             for column in profile.unmapped(header):
                 unmapped[column] += 1
         else:
-            items = iter_jsonl(run.path)
-        seen_source_ids: set[str] = set()
-        sha = run.sha256
-        for item in items:
-            if isinstance(item, RecordError):
-                if item.record_number:
-                    records["read"] += 1
-                records["rejected"] += 1
-                run.reject(RejectRecord(item.code, item.message,
-                                        {"record_number": item.record_number or None, "line_number": item.line_number},
-                                        raw=item.raw))
-                continue
-            records["read"] += 1
-            location = {"record_number": item.record_number, "line_number": item.line_number}
-            if fmt == "jsonl":
-                for key in profile.unmapped(item.values):
-                    unmapped[key] += 1
-            try:
-                conv = profile.convert(item.values, csv=fmt == "csv", allow_other=config.emit_other_protocols,
-                                       assume_timezone=config.assume_timezone)
-                if conv.source_flow_id is not None:
-                    if conv.source_flow_id in seen_source_ids:
-                        raise ValidationIssue(ErrorCode.DUPLICATE_RECORD,
-                                              f"flow_id {conv.source_flow_id!r} already imported from this dataset",
-                                              "flow_id", conv.source_flow_id)
-                    seen_source_ids.add(conv.source_flow_id)
-            except ValidationIssue as issue:
-                records["rejected"] += 1
-                run.reject(RejectRecord(issue.code, issue.message, location, issue.field, issue.value,
-                                        raw=_json_safe(item.values)))
-                continue
-            flow_id = dataset_flow_id(sha, item.record_number)
-            flow = NormalizedFlow(
-                flow_id=flow_id, start_time=conv.start_time, duration_ms=conv.duration_ms,
-                src_ip=conv.src_ip, src_port=conv.src_port, dst_ip=conv.dst_ip, dst_port=conv.dst_port,
-                protocol=conv.protocol, packets=conv.packets, bytes=conv.bytes, tcp_flags=conv.tcp_flags,
-                source_type=SourceType.FLOW_DATASET, scenario_label=conv.scenario_label, dataset_id=run.dataset_id,
-            )
-            run.flows_extracted += 1
-            provenance = {
-                "flow_id": flow_id,
-                "ingestion_id": run.ingestion_id,
-                "source_type": SourceType.FLOW_DATASET.value,
-                "source_file": run.path.name,
-                "source_sha256": sha,
-                "record_number": item.record_number,
-                "line_number": item.line_number,
-                "source_flow_id": conv.source_flow_id,
-                "original_source_type": conv.original_source_type,
-                "source_dataset_id": conv.source_dataset_id,
-                "ip_protocol_number": conv.ip_proto,
-                "mapping_profile": profile.name,
-                "mapping_profile_version": profile.version,
-                "scenario_label_origin": "dataset" if conv.scenario_label else None,
-            }
-            if not run.emit(flow, provenance, {**location, "flow_id": flow_id}):
-                records["rejected"] += 1
+            items = iter_jsonl_lines(run.path)
+        spec = DatasetSpec(profile=profile, fmt=fmt, allow_other=config.emit_other_protocols,
+                           assume_timezone=config.assume_timezone, sha256=run.sha256, dataset_id=run.dataset_id,
+                           ingestion_id=run.ingestion_id, source_file=run.path.name,
+                           contracts_dir=run.contract.schema_path.parent if run.contract else None,
+                           key_mode=config.kafka_key)
+        run.workers = resolve_workers(config.workers, run.size or 0)
+        if run.workers > 1:
+            outcomes = parallel_outcomes(items, spec, run.workers)
+        else:
+            outcomes = map(DatasetRecordProcessor(spec, run.contract).process, items)
+        try:
+            _consume_dataset_outcomes(run, outcomes, records, unmapped)
+        finally:
+            if hasattr(outcomes, "close"):
+                outcomes.close()   # stops worker processes at once if the main loop fails
         if unmapped:
             run.warnings.append(f"columns/keys not mapped to the flow model (not imported): {sorted(unmapped)}")
     except InputFileError as error:
@@ -491,3 +443,37 @@ def ingest_flow_dataset(path: str | Path, config: IngestionConfig,
         "dataset": {**details, "unmapped_columns": dict(sorted(unmapped.items()))},
     }
     return run.finish({"format": details.get("format")}, sections)
+
+
+def _consume_dataset_outcomes(run: _IngestionRun, outcomes, records: Counter, unmapped: Counter) -> None:
+    """Apply record outcomes in input order: counters, duplicates, rejects, output."""
+    seen_source_ids: set[str] = set()
+    for outcome in outcomes:
+        kind = outcome[0]
+        if kind == RECORD_ERROR:
+            if outcome[1]:
+                records["read"] += 1
+            records["rejected"] += 1
+            run.reject(outcome[2])
+            continue
+        records["read"] += 1
+        for key in outcome[1]:
+            unmapped[key] += 1
+        if kind == CONVERT_REJECT:
+            records["rejected"] += 1
+            run.reject(outcome[2])
+            continue
+        _, _, source_flow_id, duplicate, reject, event, prov, key, flow_id = outcome
+        if source_flow_id is not None:
+            if source_flow_id in seen_source_ids:
+                records["rejected"] += 1
+                run.reject(duplicate)
+                continue
+            seen_source_ids.add(source_flow_id)
+        run.flows_extracted += 1
+        if reject is not None:
+            run.flows_rejected += 1
+            records["rejected"] += 1
+            run.reject(reject)
+            continue
+        run.accept(event, prov, key, flow_id)

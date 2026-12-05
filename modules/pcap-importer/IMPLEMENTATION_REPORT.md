@@ -39,20 +39,23 @@ modules/pcap-importer/
 │   ├── cli.py              commands pcap | flows | list | validate-output
 │   ├── config.py           defaults < environment < CLI
 │   ├── pipeline.py         file checks, SHA-256, orchestration, report
+│   ├── serialize.py        final check and single JSON serialisation of a flow
 │   ├── capture/reader.py   pcap/pcapng record framing
 │   ├── capture/decoder.py  link/network/transport decoding (dpkt)
 │   ├── capture/aggregator.py  flow table and timeouts
 │   ├── datasets/reader.py  CSV / JSON-lines streaming
 │   ├── datasets/mapping.py mapping profiles, type conversion
+│   ├── datasets/processing.py  per-record processing, worker processes
 │   ├── datasets/profiles/netguard-native.json
 │   ├── normalize.py        value rules
 │   ├── validation.py       cross-field rules
 │   ├── contract.py         FlowEvent v1 JSON Schema check
 │   ├── output.py           atomic output directory, catalogue
+│   ├── kafka_sink.py       Kafka publishing, key modes, headers
 │   ├── model.py, errors.py, ids.py, logging_setup.py
 ├── tests/                  pytest suite, genuine captures in tests/data/pcap
-├── scripts/fetch_test_pcaps.sh
-├── docs/DESIGN.md, docs/HOW_TO_RUN.md
+├── scripts/fetch_test_pcaps.sh, scripts/bench_dataset.py
+├── docs/DESIGN.md, docs/HOW_TO_RUN.md, docs/ANALYSIS_INTEGRATION.md
 ├── README.md, IMPLEMENTATION_REPORT.md
 ├── pyproject.toml, requirements.txt, requirements-dev.txt
 ```
@@ -93,8 +96,8 @@ Command: `python -m pytest` in `modules/pcap-importer`.
 
 | Interpreter | Result |
 |---|---|
-| Python 3.11.18 (Linux) | 178 passed |
-| Python 3.12.10 (Linux) | 178 passed |
+| Python 3.11.18 (Linux) | 190 passed |
+| Python 3.14 (Linux, the Docker image's version) | 190 passed |
 
 | Test file | Tests | Scope |
 |---|---:|---|
@@ -104,6 +107,8 @@ Command: `python -m pytest` in `modules/pcap-importer`.
 | test_dataset_ingestion.py | 11 | CSV/JSON-lines, malformed lines, encoding, missing columns, simulator records |
 | test_normalize_validate.py | 66 | value rules, cross-field rules, contract check |
 | test_integration.py | 27 | CLI end to end on genuine captures, outputs, report, provenance |
+| test_kafka_sink.py | 7 | key, headers incl. sequence, delivery accounting, full producer queue |
+| test_throughput.py | 5 | parallel = serial output (JSON-lines and CSV, incl. rejects and duplicates), contract fast path = full validation, key modes |
 
 All captures in `tests/data/pcap/` are public captures listed with URL and
 SHA-256 in `tests/data/pcap/SOURCES.md`; `conftest.py` checks the hashes before
@@ -151,18 +156,52 @@ contains them.
 
 ## 6. Performance
 
-Python 3.11.18, single process, in-process timing on `synscan.pcapng`
-(185,072 bytes, 2,011 packets, 2,002 flows), best of 3:
+### NFR01: 1.5 million flows (5 minutes at 5,000 flows/s)
 
-| Mode | Time | Flows/s | Packets/s |
-|---|---:|---:|---:|
-| with per-flow JSON Schema check (default) | 0.365 s | ~5,480 | ~5,500 |
-| `--no-contract-validation` | 0.104 s | ~19,300 | ~19,400 |
+Dataset: the shape of `scripts/system-test/importer_capacity.py` (JSON-lines,
+1,500,000 flows, 290 MB), imported with `scripts/bench_dataset.py`. Kafka 3.9.0
+broker with 6 partitions on the same host. The host allowed **one CPU** (cgroup
+quota) for the importer *and* the broker, so these are single-core figures.
+All runs: status `COMPLETED`, 1,500,000 of 1,500,000 messages delivered.
 
-From the command line each file takes about 0.21 s more, mostly interpreter
-start-up and schema loading, so small captures take about 0.21 s each. The
-schema check (about 130 µs per flow) is the main cost. Memory is limited by
-`--max-active-flows`; input is streamed.
+| Version | Python | Kafka | Flows/s | Duration |
+|---|---|---|---:|---:|
+| before (7a27ce5 importer) | 3.11 | discarded | 5,172 | 290 s |
+| before (7a27ce5 importer) | 3.14 | real broker | 5,346 | 281 s |
+| now, 1 process | 3.11 | discarded | 23,255 | 64.5 s |
+| now, 1 process | 3.11 | real broker | 17,683 | 84.8 s |
+| now, 1 process | 3.14 | real broker | **19,276** | 77.8 s |
+| now, 4 workers on the same single CPU | 3.11 | real broker | 16,836 | 89.1 s |
+
+The single-process path is **3.6 times faster** with a real broker on the same
+CPU. On the test laptop of TC-021/TC-022 (1,808 flows/s before), the same factor
+gives about 6,500 flows/s on one core. The worker run on one CPU shows the
+process overhead only: it gives the same output, but cannot be faster without a
+second core. The gain from workers on several cores was **not measured** here;
+reading, writing and publishing stay in the main process, so it is bounded by
+that process.
+
+What changed (DESIGN.md §13):
+
+| Cost before (profile, per flow) | Change |
+|---|---|
+| JSON Schema validation with `jsonschema`, ~60 % | Fast path for the exact FlowEvent v1 schema with the same format checker; full validation only for events that fail it |
+| Event serialised twice (file and Kafka) | Serialised once, same text for both |
+| IP parsing and canonicalisation per record and again in validation, ~10 % | Cached per address |
+| RFC 3339 parsing with two regular-expression passes | Direct parse of the canonical form |
+| Everything in one process | Flow datasets: workers parse, normalise, validate and serialise; the main process keeps input order |
+
+### PCAP
+
+`synscan.pcapng` (2,011 packets, 2,002 flows), in-process, best of 3,
+Python 3.11: 0.203 s, about **9,900 flows/s** (before: about 5,500). PCAP
+aggregation stays in one process.
+
+### Not measured here
+
+The full system test (`importer_capacity.py`) with analysis and flow storage
+needs the Docker stack, which was not available. Memory: the main process holds
+at most `4 × workers` batches of 1,000 records; each worker holds one batch.
 
 ## 7. Quick reference
 
@@ -182,13 +221,15 @@ python -m pytest
 
 Options: `--idle-timeout`, `--active-timeout`, `--max-active-flows`,
 `--dataset-id`, `--scenario-label`, `--emit-other-protocols`,
-`--no-contract-validation`, `--fail-on-rejections`, `--json`; global
+`--no-contract-validation`, `--fail-on-rejections`, `--kafka-key`, `--workers`, `--json`; global
 `--log-level`, `--log-format json`. Full table in HOW_TO_RUN.md §7.
 
 ## 8. Deviations
 
 * Publishing to Kafka topic `flows.normalized` is optional (configured bootstrap
   servers); JSON-lines files are always written.
+* The Kafka key is the dataset ID by default, not `src_ip` as in
+  `examples/kafka/common.kafka_key` (reason: docs/ANALYSIS_INTEGRATION.md).
 * No time-window features (pps, bps, unique ports/IPs, new-connection rate);
   these belong downstream.
 * Only the `netguard-native` mapping profile is included.
@@ -202,5 +243,7 @@ Options: `--idle-timeout`, `--active-timeout`, `--max-active-flows`,
 * Bidirectional dataset records (for example CICFlowMeter) cannot be mapped to
   unidirectional flows by a profile alone.
 * Link types and formats listed in §5 "Not tested on genuine data".
-* NFR01 (5,000 flows/s for 5 minutes) has not been load-tested; no large
-  genuine capture was available. Short-run throughput is in §6.
+* NFR01 was measured for the importer alone (§6), not yet in the full stack.
+* PCAP flow aggregation runs in one process.
+* With several importers and analysis instances, correct detections need
+  changes in the analysis module (docs/ANALYSIS_INTEGRATION.md).

@@ -79,7 +79,7 @@ step "1-3. Import $DATASET_NAME with one pcap-importer instance -> flows.normali
   cat "$WORK/import.log"; die "importer exited non-zero"; }
 grep -E '^\[|flows imported|packets:|flows:|kafka:' "$WORK/import.log" | sed 's/^/  /'
 grep -q '^\[COMPLETED\]' "$WORK/import.log" && pass "importer status COMPLETED" || fail "importer did not report COMPLETED"
-DELIVERED="$(sed -nE 's/.*kafka: topic=flows\.normalized delivered=([0-9]+)\/([0-9]+).*/\1 \2/p' "$WORK/import.log")"
+DELIVERED="$(sed -nE 's/.*kafka: topic=flows\.normalized.* delivered=([0-9]+)\/([0-9]+).*/\1 \2/p' "$WORK/import.log")"
 read -r SENT TOTAL <<<"${DELIVERED:-0 -1}"
 [[ "$SENT" -gt 0 && "$SENT" == "$TOTAL" ]] && pass "importer delivered $SENT/$TOTAL normalized flows" \
   || die "importer delivery incomplete ($SENT/$TOTAL)"

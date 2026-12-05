@@ -17,6 +17,8 @@ DEFAULT_SWEEP_INTERVAL_S = 1.0
 DEFAULT_MAX_REJECT_DETAILS = 100_000
 DEFAULT_OUTPUT_ROOT = "ingestion-output"
 DEFAULT_KAFKA_TOPIC = "flows.normalized"
+DEFAULT_KAFKA_KEY = "dataset"
+KAFKA_KEY_MODES = ("dataset", "src_ip", "conversation")
 
 ENV_PREFIX = "NETGUARD_INGEST_"
 
@@ -68,6 +70,9 @@ class IngestionConfig:
     # Kafka publishing (off unless bootstrap servers are configured)
     kafka_bootstrap_servers: str | None = field(default_factory=lambda: _env("KAFKA_BOOTSTRAP_SERVERS"))
     kafka_topic: str = field(default_factory=lambda: _env("KAFKA_TOPIC") or DEFAULT_KAFKA_TOPIC)
+    kafka_key: str = field(default_factory=lambda: _env("KAFKA_KEY") or DEFAULT_KAFKA_KEY)
+    # Worker processes for flow datasets: 0 = automatic (by input size and available CPUs)
+    workers: int = field(default_factory=lambda: _env_int("WORKERS", 0))
 
     def validate(self) -> None:
         """Raise ``ValueError`` for impossible settings."""
@@ -85,6 +90,10 @@ class IngestionConfig:
             raise ValueError("input_format must be 'csv' or 'jsonl'")
         if not self.kafka_topic:
             raise ValueError("kafka_topic must not be empty")
+        if self.kafka_key not in KAFKA_KEY_MODES:
+            raise ValueError(f"kafka_key must be one of {list(KAFKA_KEY_MODES)}")
+        if self.workers < 0:
+            raise ValueError("workers must be >= 0 (0 = automatic)")
 
     def as_report_dict(self) -> dict[str, Any]:
         data = asdict(self)

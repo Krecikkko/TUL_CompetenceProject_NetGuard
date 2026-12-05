@@ -8,13 +8,15 @@ Architecture position (NetGuard Application Architecture, *Ingestion Tier*):
 
 ```text
 prepared PCAP / flow files ──► [PCAP/Flow Importer] ──┬─► FlowEvent v1 JSON-lines (+ provenance, report)
-                                 this subsystem         └─► Kafka flows.normalized (optional, key = src_ip)
+                                 this subsystem         └─► Kafka flows.normalized (optional, key = dataset ID)
 ```
 
 | Component | Module | Responsibility |
 |---|---|---|
 | CLI | `cli.py` | Commands, configuration precedence, exit codes, human summary |
 | Pipelines | `pipeline.py` | File checks, SHA-256, orchestration, shared emit path, report |
+| Serialisation | `serialize.py` | Cross-field validation, contract check and single JSON serialisation of a flow (shared by all pipelines and workers) |
+| Dataset processing | `datasets/processing.py` | Per-record conversion of dataset items, serial or in worker processes, results consumed in input order |
 | Capture reader | `capture/reader.py` | Streams pcap/pcapng records with exact `caplen`, `wirelen`, integer-ns timestamps and per-interface link type. Detects truncation and corruption |
 | Packet decoder | `capture/decoder.py` | Link layer, then IPv4/IPv6, then TCP/UDP/ICMP/ICMPv6 metadata (dpkt). Returns a precise rejection reason when it fails |
 | Flow aggregator | `capture/aggregator.py` | Unidirectional flow table, timeouts, end-of-capture flush, memory bound |
@@ -290,8 +292,9 @@ matching line of `provenance.jsonl` (same order as `flows.jsonl`):
 
 When publishing to Kafka, `flow_id`, `ingestion_id`, `source_type` and
 `dataset_id` are also sent as message headers (`netguard-flow-id`,
-`netguard-ingestion-id`, `netguard-source-type`, `netguard-dataset-id`).
-`scenario_label` is never published.
+`netguard-ingestion-id`, `netguard-source-type`, `netguard-dataset-id`), plus
+`netguard-sequence`: the 1-based position of the message among the messages of
+its ingestion (gap-free, in publication order). `scenario_label` is never published.
 
 ## 12. Integration interfaces
 
@@ -303,8 +306,15 @@ When publishing to Kafka, `flow_id`, `ingestion_id`, `source_type` and
   tier, so no database is used.
 * **Kafka (optional)**: when bootstrap servers are configured, every flow written
   to `flows.jsonl` is also produced to `flows.normalized` (idempotent producer,
-  `acks=all`, key `src_ip` as in `examples/kafka/common.kafka_key`, so one
-  source's flows stay ordered on one partition). Each ingestion flushes at its
+  `acks=all`, lz4 batches). The message key is selected with `--kafka-key`:
+
+  | Mode | Key | Effect |
+  |---|---|---|
+  | `dataset` (default) | dataset ID | All flows of one import on one partition, in publication order. One consumer sees the complete dataset; different datasets spread over partitions |
+  | `src_ip` | source address | Earlier behaviour (`examples/kafka/common.kafka_key`). One dataset is spread over all partitions; all responses of one server share one key, so that partition gets a large share |
+  | `conversation` | both addresses, sorted, joined by `\|` | Both directions between two hosts on one partition; spreads one dataset over the partitions by host pair |
+
+  Each ingestion flushes at its
   end; `report.json` → `kafka` records produced/delivered/failed counts, and an
   incomplete delivery adds a warning and makes the CLI exit with code 4. Flows
   are published as they are produced, so a run that fails midway may already
@@ -317,17 +327,35 @@ When publishing to Kafka, `flow_id`, `ingestion_id`, `source_type` and
 
 ## 13. Performance and resources
 
-* Streaming throughout: one packet record or dataset line in memory at a time.
-  SHA-256 is computed in 1 MiB chunks.
+* Streaming throughout: one packet record or dataset line in memory at a time
+  (with workers: at most `4 × workers` batches of 1,000 records in flight).
+  SHA-256 is computed in 1 MiB chunks. Publishing starts with the first record.
+* Each flow is serialised to JSON once; the same text is written to
+  `flows.jsonl` and sent to Kafka.
+* The contract check has a fast path: for the exact `flow-event.v1` schema it
+  checks the ten fields directly (types, ranges, enum, and the `date-time`,
+  `ipv4`/`ipv6` formats with the same `jsonschema` format checker, addresses
+  cached). Only an event that does not pass goes through full JSON Schema
+  validation, which produces the error messages. Any other schema file always
+  uses full validation. A test compares both paths on genuine and mutated events.
+* Parsed and canonical IP addresses and their IP versions are cached (up to
+  65,536 entries each). Canonical RFC 3339 timestamps (`...ffffffZ`) are parsed
+  directly.
+* **Flow datasets in worker processes** (`--workers`, default automatic): the
+  main process reads and numbers the lines, workers parse JSON, map, normalise,
+  validate, contract-check and serialise batches of 1,000 records, and the main
+  process consumes the results strictly in input order. It also keeps everything
+  that depends on earlier records (duplicate `flow_id`, counters), writes the
+  files and publishes. Output, Kafka messages, rejects and the report are
+  identical to serial processing (tested). Automatic = serial below 8 MiB of
+  input, otherwise one worker per available CPU minus one (CPU affinity and the
+  cgroup quota of a container are respected), at most 8. PCAP flow aggregation is
+  stateful and stays in one process.
 * The flow table is an `OrderedDict` with O(1) updates, a periodic idle sweep
   and a hard limit.
 * Addresses are converted once and cached (up to 65,536 entries).
 * Files are closed by context managers. Output appears atomically.
-* Measured on `synscan.pcapng` (2,011 packets, 2,002 flows; container CPU):
-  * about **5,500 flows/s** with the per-flow JSON Schema check
-  * about **19,000 flows/s** with `--no-contract-validation`
-
-  The JSON Schema check (about 130 µs per flow in `jsonschema`) is the dominant cost.
+* Measured throughput: see IMPLEMENTATION_REPORT.md §6.
 
 ## 14. Known limitations
 
@@ -345,5 +373,5 @@ When publishing to Kafka, `flow_id`, `ingestion_id`, `source_type` and
   nanosecond-resolution pcap and pcapng Packet/Simple Packet blocks. They are
   implemented following the format specifications, but none of the downloaded
   captures contains them (see IMPLEMENTATION_REPORT.md, section 9).
-* NFR01 (5,000 flows/s for 5 minutes) has not been load-tested, because no large
-  genuine capture was available.
+* PCAP aggregation runs in one process (about 10,000 flows/s on `synscan.pcapng`);
+  only flow datasets use worker processes.
