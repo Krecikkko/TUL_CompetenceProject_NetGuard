@@ -9,7 +9,7 @@ class ZScoreBehaviour:
         self.total_sum = 0
         self.sum_sq = 0
 
-    def Add(self, x: int) -> None:
+    def Add(self, x: float) -> None:
         #Modifies an existing item x -> x + 1
         self.mem.append(x)
         self.n += 1
@@ -21,6 +21,9 @@ class ZScoreBehaviour:
         self.n -= 1
         self.total_sum -= x
         self.sum_sq -= x*x
+
+    def Size(self) -> int:
+        return self.n
 
     def CalcMean(self) -> float:
         if self.n == 0:

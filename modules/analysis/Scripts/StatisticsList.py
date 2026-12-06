@@ -7,7 +7,6 @@ class ZScore:
         self.counts: dict[int, int] = {}
         self.n = 0
         self.total_sum = 0
-        self.sum_sq = 0
 
     def Add(self, x: int) -> None:
         #Modifies an existing item x -> x + 1
@@ -17,7 +16,6 @@ class ZScore:
             self.counts[1] = self.counts.get(1, 0) + 1
             self.n += 1
             self.total_sum += 1
-            self.sum_sq += 1
             return
         if count == 0:
             raise KeyError(f"Value {x} not in multiset")
@@ -30,8 +28,7 @@ class ZScore:
         self.counts[new_x] = self.counts.get(new_x, 0) + 1
         # Algebraic shortcut: (x + 1)^2 - x^2 = 2x + 1
         self.total_sum += 1
-        self.sum_sq += 2 * x + 1
-
+    
     def Low(self, x: int) -> None:
         #Modifies an existing item x -> x - 1; drops it if it hits 0.
         x = x+1
@@ -47,19 +44,19 @@ class ZScore:
             # Item becomes 0 and is removed from the multiset
             self.n -= 1
             self.total_sum -= 1
-            self.sum_sq -= 1
         else:
             new_x = x - 1
             self.counts[new_x] = self.counts.get(new_x, 0) + 1
             # Algebraic shortcut: (x - 1)^2 - x^2 = -(2x - 1)
             self.total_sum -= 1
-            self.sum_sq -= 2 * x - 1
+
 
     def CalcMean(self) -> float:
         if self.n == 0:
             return 0.0
         return self.total_sum / self.n
 
+    """
     def CalcDev(self, ddof: int = 1) -> float:
         if self.n <= ddof:
             return 0.0
@@ -72,3 +69,5 @@ class ZScore:
         if deviation == 0:
             return 0.0
         return (value - self.CalcMean()) / deviation
+    """
+        

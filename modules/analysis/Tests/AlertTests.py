@@ -1,4 +1,3 @@
-from collections import Counter
 from datetime import timedelta
 from math import sqrt
 from pathlib import Path
@@ -10,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Scripts"))
 from AlertCrafter import AlertCrafterLogic
 from AlertParams import AlertTypes
 from Config import Config
-from FlowDetectionParams import FlowDetectionData
+from FlowDetectionParams import FlowDetectionData, RuleDetectionTypes
 from FlowHandler import FlowProcessor
 from StatisticsListBehaviour import ZScoreBehaviour
 from TimeUtils import TimeUtils
@@ -103,7 +102,7 @@ class TestAlertGeneration(TestCase):
             with self.subTest(window=window):
                 self._assert_alert(
                     alert, flow, window, "Rule", rule_id, alert_type,
-                    feature_name, feature_value, "Medium", 1.0,
+                    feature_name, feature_value, "HIGH", 1.0,
                 )
 
     def _assert_statistical_alert(self, flow, window, rule_id, alert_type,
@@ -113,37 +112,43 @@ class TestAlertGeneration(TestCase):
         mean = sum(baseline) / len(baseline)
         variance = sum((value - mean) ** 2 for value in baseline) / (len(baseline) - 1)
         score = (feature_value - mean) / sqrt(variance)
-        self.assertGreater(
-            score,
-            2.5 * Config.SeverityMulti[0] *
-            pow(Config.LowDataSampleStatModifier, window_index),
-        )
+        self.assertGreater(score, 2.5 * Config.SeverityMulti[0])
         multi = score - 2.5
         if multi > Config.SeverityMulti[2]:
-            severity = "Severe"
+            severity = "CRITICAL"
         elif multi > Config.SeverityMulti[1]:
-            severity = "Medium"
+            severity = "HIGH"
+        elif multi > Config.SeverityMulti[0]:
+            severity = "MEDIUM"
         else:
-            severity = "Minor"
+            severity = "LOW"
         confidence = max(
             0.0,
             min(1.0, (multi - Config.SeverityMulti[0]) /
-                (Config.SeverityMulti[2] - Config.SeverityMulti[0])),
+                (Config.SeverityMulti[2] - 1)),
         )
         self._assert_alert(
             alerts[0], flow, window, "Statistical", rule_id, alert_type,
             feature_name, feature_value, severity, confidence,
         )
 
-    def _seed_zscore(self, zscore, values):
-        zscore.counts = Counter(values)
-        zscore.n = len(values)
-        zscore.total_sum = sum(values)
-        zscore.sum_sq = sum(value * value for value in values)
-
     def _seed_behavior(self, behavior, values):
         for value in values:
             behavior.Add(value)
+
+    def _seed_rule_mean_for_increment(self, rule, index, current_value):
+        mean = self.flow_processor.flowData.flowPatternData.RuleMeans[rule][index]
+        previous_value = current_value - 1
+        mean.counts[previous_value] = 1
+        mean.n = 1
+        mean.total_sum = previous_value
+        mean.sum_sq = previous_value * previous_value
+
+    def _seed_detection_behaviour(self, rule, values, index):
+        self._seed_behavior(
+            self.flow_processor.flowData.flowPatternData.RuleBehaviours[rule][index],
+            values,
+        )
 
     def test_rule_port_scan_each_window(self):
         Config.PortConnectedTresh = [1] * 3
@@ -175,7 +180,7 @@ class TestAlertGeneration(TestCase):
             flow, "DoS_Slowloris", "DOS_LIKE", "Maintained open connections", 2,
         )
 
-    def test_slowloris_window_expiry_removes_zero_count_from_statistics(self):
+    def test_static_pattern_cycle_resets_expired_window_data(self):
         self.flow_processor.ClassifyFlow(self._flow(tcp_flags=16))
         self.flow_processor.ClassifyFlow(self._flow(tcp_flags=2))
 
@@ -189,10 +194,7 @@ class TestAlertGeneration(TestCase):
         self.assertEqual(profile.SynPackets, [0, 1, 1])
         self.assertEqual(profile.AckPackets, [0, 1, 1])
         self.assertEqual(profile.OpenConnection, [0, 1, 1])
-        self.assertEqual(
-            [stats.n for stats in self.flow_processor.flowData.flowPatternData.DoSslow],
-            [0, 1, 1],
-        )
+        self.assertEqual(profile.DetectionValues[RuleDetectionTypes.DoSSlow], [0, 1, 1])
 
     def test_rule_hulk_each_window(self):
         Config.PSHRequestsSent = [1] * 3
@@ -253,10 +255,9 @@ class TestAlertGeneration(TestCase):
                 for index in range(3):
                     for port in range(2000, 2020):
                         profile.PortList[index].add(port)
-                    profile.AccesedPortsAmount[index] = 20
-                    self._seed_zscore(
-                        self.flow_processor.flowData.flowPatternData.PortStats[index],
-                        [1] * 20 + [10],
+                    profile.DetectionValues[RuleDetectionTypes.PortScan][index] = 20
+                    self._seed_detection_behaviour(
+                        RuleDetectionTypes.PortScan, [1] * 20 + [10], index,
                     )
                 self.flow_processor.flowData.IPRegistry[self.client_ip] = profile
                 self.flow_processor.flowData.shouldSendPatternAlerts[window_index] = True
@@ -280,13 +281,10 @@ class TestAlertGeneration(TestCase):
                     profile.SynPackets[index] = 5
                     profile.AckPackets[index] = 5
                     profile.OpenConnection[index] = 5
-                    self._seed_zscore(
-                        self.flow_processor.flowData.flowPatternData.DoSslow[index],
-                        [1] * 20 + [5],
-                    )
-                    self._seed_zscore(
-                        self.flow_processor.flowData.flowPatternData.PortStats[index],
-                        [1, 2, 3],
+                    profile.DetectionValues[RuleDetectionTypes.DoSSlow][index] = 5
+                    self._seed_rule_mean_for_increment(RuleDetectionTypes.DoSSlow, index, 6)
+                    self._seed_detection_behaviour(
+                        RuleDetectionTypes.DoSSlow, [1] * 20 + [5], index,
                     )
                 self.flow_processor.flowData.IPRegistry[self.client_ip] = profile
                 self.flow_processor.flowData.shouldSendPatternAlerts[window_index] = True
@@ -297,7 +295,7 @@ class TestAlertGeneration(TestCase):
                 self._assert_statistical_alert(
                     flow, window, "DoS_Slowloris", "DOS_LIKE",
                     "Maintained open connections", 6,
-                    [1] * 20 + [6], window_index,
+                    [1] * 20 + [5], window_index,
                 )
 
     def test_zscore_hulk_each_window(self):
@@ -308,10 +306,10 @@ class TestAlertGeneration(TestCase):
                 self._new_harness()
                 profile = FlowDetectionData()
                 for index in range(3):
-                    profile.PSHAmount[index] = 10
-                    self._seed_zscore(
-                        self.flow_processor.flowData.flowPatternData.DoSHulk[index],
-                        [1] * 20 + [10],
+                    profile.DetectionValues[RuleDetectionTypes.DoSHulk][index] = 10
+                    self._seed_rule_mean_for_increment(RuleDetectionTypes.DoSHulk, index, 11)
+                    self._seed_detection_behaviour(
+                        RuleDetectionTypes.DoSHulk, [1] * 20 + [10], index,
                     )
                 self.flow_processor.flowData.IPRegistry[self.client_ip] = profile
                 self.flow_processor.flowData.shouldSendPatternAlerts[window_index] = True
@@ -321,7 +319,7 @@ class TestAlertGeneration(TestCase):
 
                 self._assert_statistical_alert(
                     flow, window, "DoS_Hulk", "DOS_LIKE", "PSH requests amount", 11,
-                    [1] * 20 + [11], window_index,
+                    [1] * 20 + [10], window_index,
                 )
 
     def test_zscore_brute_force_each_window(self):
@@ -332,10 +330,10 @@ class TestAlertGeneration(TestCase):
                 self._new_harness()
                 profile = FlowDetectionData()
                 for index in range(3):
-                    profile.ClosedConnection[index] = 10
-                    self._seed_zscore(
-                        self.flow_processor.flowData.flowPatternData.Brute[index],
-                        [1] * 20 + [10],
+                    profile.DetectionValues[RuleDetectionTypes.Brute][index] = 10
+                    self._seed_rule_mean_for_increment(RuleDetectionTypes.Brute, index, 11)
+                    self._seed_detection_behaviour(
+                        RuleDetectionTypes.Brute, [1] * 20 + [10], index,
                     )
                 self.flow_processor.flowData.IPRegistry[self.client_ip] = profile
                 self.flow_processor.flowData.shouldSendPatternAlerts[window_index] = True
@@ -345,7 +343,7 @@ class TestAlertGeneration(TestCase):
 
                 self._assert_statistical_alert(
                     flow, window, "BRUTE_FORCE_LIKE", "BRUTE_FORCE_LIKE",
-                    "Failed connections amount", 11, [1] * 20 + [11], window_index,
+                    "Failed connections amount", 11, [1] * 20 + [10], window_index,
                 )
 
     def test_zscore_packet_amount_each_window(self):
@@ -426,7 +424,7 @@ class TestAlertGeneration(TestCase):
 
         for window_index in range(len(Config.TimeWindows)):
             self.alert_crafter.simplifiedAlertList[window_index].add(
-                flow.src_ip, "Rule", "Medium", AlertTypes.PORT_SCAN,
+                flow.src_ip, "Rule", "HIGH", AlertTypes.PORT_SCAN,
             )
 
         self.flow_processor.ClassifyFlow(flow)
@@ -434,7 +432,7 @@ class TestAlertGeneration(TestCase):
 
         for window_index in range(len(Config.TimeWindows)):
             self.alert_crafter.CraftAlert(
-                "Rule", "Medium", 1.0, flow, window_index,
+                "Rule", "HIGH", 1.0, flow, window_index,
                 AlertTypes.PORT_SCAN, 1,
             )
         self.assertEqual(len(self.alert_crafter.alertQueue), 3)
@@ -448,7 +446,7 @@ class TestAlertGeneration(TestCase):
 
         for window_index in range(len(Config.TimeWindows)):
             self.alert_crafter.CraftAlert(
-                "Rule", "Medium", 1.0, next_cycle_flow, window_index,
+                "Rule", "HIGH", 1.0, next_cycle_flow, window_index,
                 AlertTypes.PORT_SCAN, 1,
             )
         self.assertEqual(len(self.alert_crafter.alertQueue), 6)

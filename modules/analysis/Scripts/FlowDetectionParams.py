@@ -6,15 +6,25 @@ from multiset import Multiset
 from StatisticsList import ZScore
 from StatisticsListBehaviour import ZScoreBehaviour
 
+class RuleDetectionTypes(Enum):
+    PortScan = 1
+    DoSSlow = 2
+    DoSHulk = 3
+    Brute = 4
+
 @dataclass
 class FlowDetectionData:
     PortList: list[Multiset] = field(default_factory=lambda: [Multiset() for _ in range(3)])
-    AccesedPortsAmount: list[int] = field(default_factory=lambda: [0,0,0])
+    #AccesedPortsAmount: list[int] = field(default_factory=lambda: [0,0,0])
     SynPackets: list[int] = field(default_factory=lambda: [0,0,0])
     AckPackets: list[int] = field(default_factory=lambda: [0,0,0])
     OpenConnection: list[int] = field(default_factory=lambda: [0,0,0])
-    ClosedConnection: list[int] = field(default_factory=lambda: [0,0,0])
-    PSHAmount: list[int] = field(default_factory=lambda: [0,0,0])
+    #ClosedConnection: list[int] = field(default_factory=lambda: [0,0,0])
+    #PSHAmount: list[int] = field(default_factory=lambda: [0,0,0])
+    DetectionValues: dict[RuleDetectionTypes,list[int]] = field(default_factory=lambda: {RuleDetectionTypes.PortScan:[0,0,0],
+                                                                                          RuleDetectionTypes.DoSSlow:[0,0,0],
+                                                                                            RuleDetectionTypes.DoSHulk:[0,0,0],
+                                                                                            RuleDetectionTypes.Brute:[0,0,0]})
 
 @dataclass
 class FlowPatternData:
@@ -22,18 +32,14 @@ class FlowPatternData:
     AvgPacketAmount: list[int] = field(default_factory=lambda: [0,0,0])
     TotalPacketSizeStats: list[ZScoreBehaviour] = field(default_factory=lambda: [ZScoreBehaviour() for _ in range(3)])
     AvgPacketAmountStats: list[ZScoreBehaviour] = field(default_factory=lambda: [ZScoreBehaviour() for _ in range(3)])
-    PortStats: list[ZScore] = field(default_factory=lambda: [ZScore() for _ in range(3)])
-    DoSslow: list[ZScore] = field(default_factory=lambda: [ZScore() for _ in range(3)])
-    DoSHulk: list[ZScore] = field(default_factory=lambda: [ZScore() for _ in range(3)])
-    Brute: list[ZScore] = field(default_factory=lambda: [ZScore() for _ in range(3)])
-
-@dataclass
-class MarkToCheck:
-    PortScan:bool = False
-    DoSslow:bool = False
-    DoSHulk:bool = False
-    Brute:bool = False
-
+    RuleMeans: dict[RuleDetectionTypes,list[ZScore]] = field(default_factory=lambda: {RuleDetectionTypes.PortScan:[ZScore() for _ in range(3)],
+                                                                                          RuleDetectionTypes.DoSSlow:[ZScore() for _ in range(3)],
+                                                                                            RuleDetectionTypes.DoSHulk:[ZScore() for _ in range(3)],
+                                                                                            RuleDetectionTypes.Brute:[ZScore() for _ in range(3)]})
+    RuleBehaviours: dict[RuleDetectionTypes,list[ZScoreBehaviour]] = field(default_factory=lambda: {RuleDetectionTypes.PortScan:[ZScoreBehaviour() for _ in range(3)],
+                                                                                            RuleDetectionTypes.DoSSlow:[ZScoreBehaviour() for _ in range(3)],
+                                                                                            RuleDetectionTypes.DoSHulk:[ZScoreBehaviour() for _ in range(3)],
+                                                                                            RuleDetectionTypes.Brute:[ZScoreBehaviour() for _ in range(3)]})
 class Flags(Enum):
     FIN = 1
     SYN = 2

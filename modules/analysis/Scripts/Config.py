@@ -9,7 +9,7 @@ class Config:
     BruteConnectionsTresh = [5,20,60]
     AvgPacketSize = [100000000,1000000000,1000000000]
     AvgFlowPerS = [2500,20000,100000]
-    SeverityMulti = [1,1.5,2]
+    SeverityMulti = [1.33,1.66,2]
     MinimumDataForStatistical = 10
     MaximumDataForStatistical = 2000
     LowDataSampleStatModifier = 1.2

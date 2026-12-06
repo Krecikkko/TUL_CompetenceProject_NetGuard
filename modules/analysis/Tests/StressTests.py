@@ -19,7 +19,7 @@ from WebData import WebRecordData
 
 
 class TestFlowStress(TestCase):
-    flow_count = 5000
+    flow_count = 900000
 
     def generate_flows(self):
         rng = random.Random(42)
