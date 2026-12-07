@@ -87,7 +87,7 @@ class TestAlertGeneration(TestCase):
         self.assertEqual(alert.src_ip, flow.src_ip)
         self.assertEqual(alert.dst_ip, flow.dst_ip)
         self.assertEqual(alert.duration_seconds, window)
-        expected_start = TimeUtils.add(TimeUtils.parse(flow.start_time), -window, 0)
+        expected_start = TimeUtils.parse(flow.start_time)
         self.assertEqual(alert.window_start, TimeUtils.to_string(expected_start))
         self.assertTrue(alert.timestamp)
         self.assertEqual(len(alert.features), 1)
@@ -101,7 +101,7 @@ class TestAlertGeneration(TestCase):
         for alert, window in zip(alerts, Config.TimeWindows):
             with self.subTest(window=window):
                 self._assert_alert(
-                    alert, flow, window, "Rule", rule_id, alert_type,
+                    alert, flow, window, "RULE", rule_id, alert_type,
                     feature_name, feature_value, "HIGH", 1.0,
                 )
 
@@ -128,13 +128,20 @@ class TestAlertGeneration(TestCase):
                 (Config.SeverityMulti[2] - 1)),
         )
         self._assert_alert(
-            alerts[0], flow, window, "Statistical", rule_id, alert_type,
+            alerts[0], flow, window, "STATISTICAL", rule_id, alert_type,
             feature_name, feature_value, severity, confidence,
         )
 
     def _seed_behavior(self, behavior, values):
         for value in values:
             behavior.Add(value)
+
+    def _prepare_pattern_window_ends(self, flow):
+        flow_time = TimeUtils.parse(flow.start_time)
+        self.flow_processor.flowData.patternWindowEnd = [
+            TimeUtils.add(flow_time, window)
+            for window in Config.TimeWindows
+        ]
 
     def _seed_rule_mean_for_increment(self, rule, index, current_value):
         mean = self.flow_processor.flowData.flowPatternData.RuleMeans[rule][index]
@@ -262,6 +269,7 @@ class TestAlertGeneration(TestCase):
                 self.flow_processor.flowData.IPRegistry[self.client_ip] = profile
                 self.flow_processor.flowData.shouldSendPatternAlerts[window_index] = True
                 flow = self._flow(protocol="UDP", tcp_flags=None, dst_port=2000)
+                self._prepare_pattern_window_ends(flow)
 
                 self.flow_processor.ClassifyFlow(flow)
 
@@ -289,6 +297,7 @@ class TestAlertGeneration(TestCase):
                 self.flow_processor.flowData.IPRegistry[self.client_ip] = profile
                 self.flow_processor.flowData.shouldSendPatternAlerts[window_index] = True
                 flow = self._flow(tcp_flags=18)
+                self._prepare_pattern_window_ends(flow)
 
                 self.flow_processor.ClassifyFlow(flow)
 
@@ -314,6 +323,7 @@ class TestAlertGeneration(TestCase):
                 self.flow_processor.flowData.IPRegistry[self.client_ip] = profile
                 self.flow_processor.flowData.shouldSendPatternAlerts[window_index] = True
                 flow = self._flow(tcp_flags=8)
+                self._prepare_pattern_window_ends(flow)
 
                 self.flow_processor.ClassifyFlow(flow)
 
@@ -338,6 +348,7 @@ class TestAlertGeneration(TestCase):
                 self.flow_processor.flowData.IPRegistry[self.client_ip] = profile
                 self.flow_processor.flowData.shouldSendPatternAlerts[window_index] = True
                 flow = self._flow(tcp_flags=1, src_ip=Config.serviceIp)
+                self._prepare_pattern_window_ends(flow)
 
                 self.flow_processor.ClassifyFlow(flow)
 
@@ -397,13 +408,18 @@ class TestAlertGeneration(TestCase):
 
     def test_simplified_alert_list_suppresses_duplicates(self):
         flow = self._flow()
+        flow_time = TimeUtils.parse(flow.start_time)
+        self.flow_processor.flowData.patternWindowEnd = [
+            TimeUtils.add(flow_time, window)
+            for window in Config.TimeWindows
+        ]
         for window_index, window in enumerate(Config.TimeWindows):
             self.alert_crafter.CraftAlert(
-                "Rule", "Medium", 1.0, flow, window_index,
+                "RULE", "Medium", 1.0, flow, window_index,self.flow_processor.flowData.patternWindowEnd[window_index],
                 AlertTypes.PORT_SCAN, 5,
             )
             self.alert_crafter.CraftAlert(
-                "Rule", "Medium", 1.0, flow, window_index,
+                "RULE", "Medium", 1.0, flow, window_index,self.flow_processor.flowData.patternWindowEnd[window_index],
                 AlertTypes.PORT_SCAN, 8,
             )
 
@@ -424,7 +440,7 @@ class TestAlertGeneration(TestCase):
 
         for window_index in range(len(Config.TimeWindows)):
             self.alert_crafter.simplifiedAlertList[window_index].add(
-                flow.src_ip, "Rule", "HIGH", AlertTypes.PORT_SCAN,
+                flow.src_ip, "RULE", "HIGH", AlertTypes.PORT_SCAN,
             )
 
         self.flow_processor.ClassifyFlow(flow)
@@ -432,7 +448,7 @@ class TestAlertGeneration(TestCase):
 
         for window_index in range(len(Config.TimeWindows)):
             self.alert_crafter.CraftAlert(
-                "Rule", "HIGH", 1.0, flow, window_index,
+                "RULE", "HIGH", 1.0, flow, window_index,self.flow_processor.flowData.patternWindowEnd[window_index],
                 AlertTypes.PORT_SCAN, 1,
             )
         self.assertEqual(len(self.alert_crafter.alertQueue), 3)
@@ -446,7 +462,7 @@ class TestAlertGeneration(TestCase):
 
         for window_index in range(len(Config.TimeWindows)):
             self.alert_crafter.CraftAlert(
-                "Rule", "HIGH", 1.0, next_cycle_flow, window_index,
+                "RULE", "HIGH", 1.0, next_cycle_flow, window_index,self.flow_processor.flowData.patternWindowEnd[window_index],
                 AlertTypes.PORT_SCAN, 1,
             )
         self.assertEqual(len(self.alert_crafter.alertQueue), 6)

@@ -48,24 +48,25 @@ class FlowProcessor:
         for rule in RuleDetectionTypes:
             if(markToCheck[rule]):
                 for i in range(0,3):
-                    self.DetectRule(rule,flowIpProfile.DetectionValues[rule][i],self.flowData.flowPatternData.RuleBehaviours[rule][i],flow,i)
+                    self.DetectAttack(rule,flowIpProfile.DetectionValues[rule][i],self.flowData.flowPatternData.RuleBehaviours[rule][i],flow,i)
         #patterns
         for i in range(0,3):
             if(self.flowData.shouldSendPatternAlerts[i] == True):
                 if(self.flowData.flowPatternData.AvgPacketAmount[i] > Config.AvgFlowPerS[i]):
                     multi = self.flowData.flowPatternData.AvgPacketAmount[i]/Config.AvgFlowPerS[i]
                     confidence = self.normalize(multi,1, Config.SeverityMulti[2])
-                    AlertCrafterLogic.CraftAlert(self.alertCrafter,"Rule",self.JudgeSeverity(multi),confidence,flow,i,AlertTypes.Abnormal_Connection_Heavy_Traffic,self.flowData.flowPatternData.AvgPacketAmount[i])
+                    AlertCrafterLogic.CraftAlert(self.alertCrafter,"RULE",self.JudgeSeverity(multi),confidence,flow,i,self.flowData.patternWindowEnd[i],AlertTypes.Abnormal_Connection_Heavy_Traffic,self.flowData.flowPatternData.AvgPacketAmount[i])
                 if(self.flowData.flowPatternData.TotalPacketSize[i] > Config.AvgPacketSize[i] and self.flowData.flowPatternData.AvgPacketAmount[i] > Config.MinimumDataForStatistical):
                     multi = self.flowData.flowPatternData.TotalPacketSize[i]/Config.AvgPacketSize[i]
                     confidence = self.normalize(multi,1, Config.SeverityMulti[2])
-                    AlertCrafterLogic.CraftAlert(self.alertCrafter,"Rule",self.JudgeSeverity(multi),confidence,flow,i,AlertTypes.Abnormal_Connection_Big_Payloads,self.flowData.flowPatternData.TotalPacketSize[i])
+                    AlertCrafterLogic.CraftAlert(self.alertCrafter,"RULE",self.JudgeSeverity(multi),confidence,flow,i,self.flowData.patternWindowEnd[i],AlertTypes.Abnormal_Connection_Big_Payloads,self.flowData.flowPatternData.TotalPacketSize[i])
         #Update pattern Window
         for i in range(0,3):
                 if(self.flowData.patternWindowEnd[i] == datetime.min):
                     self.flowData.patternWindowEnd[i] = TimeUtils.add(currentFlowTime,Config.TimeWindows[i])
                 elif(TimeUtils.is_older(self.flowData.patternWindowEnd[i],currentFlowTime)):
                     self.flowData.patternWindowEnd[i] = TimeUtils.add(currentFlowTime,Config.TimeWindows[i])
+                    self.alertCrafter.simplifiedAlertList[i].cleanup()
                     #Statistical Detection
                     #Statistical for abnormal
                     if(self.flowData.flowPatternData.AvgPacketAmountStats[i].n> Config.MinimumDataForStatistical):
@@ -73,7 +74,7 @@ class FlowProcessor:
                         if(score > 2.5*1):
                             multi = score - 2.5
                             confidence = self.normalize(multi,1, Config.SeverityMulti[2])
-                            AlertCrafterLogic.CraftAlert(self.alertCrafter,"Statistical",self.JudgeSeverity(multi),confidence,flow,i,AlertTypes.Abnormal_Connection_Heavy_Traffic,self.flowData.flowPatternData.AvgPacketAmount[i])
+                            AlertCrafterLogic.CraftAlert(self.alertCrafter,"STATISTICAL",self.JudgeSeverity(multi),confidence,flow,i,self.flowData.patternWindowEnd[i],AlertTypes.Abnormal_Connection_Heavy_Traffic,self.flowData.flowPatternData.AvgPacketAmount[i])
                     self.flowData.flowPatternData.AvgPacketAmountStats[i].Add(self.flowData.flowPatternData.AvgPacketAmount[i])
                     if(self.flowData.flowPatternData.AvgPacketAmountStats[i].n > Config.MaximumDataForStatistical):
                         self.flowData.flowPatternData.AvgPacketAmountStats[i].Low()
@@ -82,7 +83,7 @@ class FlowProcessor:
                         if(score > 2.5*1):
                             multi = score - 2.5
                             confidence = self.normalize(multi,1, Config.SeverityMulti[2])
-                            AlertCrafterLogic.CraftAlert(self.alertCrafter,"Statistical",self.JudgeSeverity(multi),confidence,flow,i,AlertTypes.Abnormal_Connection_Big_Payloads,self.flowData.flowPatternData.TotalPacketSize[i])
+                            AlertCrafterLogic.CraftAlert(self.alertCrafter,"STATISTICAL",self.JudgeSeverity(multi),confidence,flow,i,self.flowData.patternWindowEnd[i],AlertTypes.Abnormal_Connection_Big_Payloads,self.flowData.flowPatternData.TotalPacketSize[i])
                     self.flowData.flowPatternData.TotalPacketSizeStats[i].Add(self.flowData.flowPatternData.TotalPacketSize[i])
                     if(self.flowData.flowPatternData.TotalPacketSizeStats[i].n > Config.MaximumDataForStatistical):
                         self.flowData.flowPatternData.TotalPacketSizeStats[i].Low()
@@ -121,7 +122,7 @@ class FlowProcessor:
 
         return
 
-    def DetectRule(self,rule:RuleDetectionTypes,value:int,behaviourData:ZScoreBehaviour,flow:WebRecordData,i:int):
+    def DetectAttack(self,rule:RuleDetectionTypes,value:int,behaviourData:ZScoreBehaviour,flow:WebRecordData,i:int):
             thresholds = {
                 RuleDetectionTypes.PortScan: (Config.PortConnectedTresh, AlertTypes.PORT_SCAN),
                 RuleDetectionTypes.DoSSlow: (Config.UnclosedConnectionsTresh, AlertTypes.DoS_Slowloris),
@@ -132,13 +133,13 @@ class FlowProcessor:
             if value > threshold[i]:
                 multi = value / threshold[i]
                 confidence = self.normalize(multi,1, Config.SeverityMulti[2])
-                AlertCrafterLogic.CraftAlert(self.alertCrafter,"Rule",self.JudgeSeverity(multi),confidence,flow,i,alertType,value)
+                AlertCrafterLogic.CraftAlert(self.alertCrafter,"RULE",self.JudgeSeverity(multi),confidence,flow,i,self.flowData.patternWindowEnd[i],alertType,value)
             if(self.flowData.shouldSendPatternAlerts[i] == True and behaviourData.n > Config.MinimumDataForStatistical):
                 score = behaviourData.CalcZScore(value)
                 if(score > 2.5):
                     multi = score - 2.5
                     confidence = self.normalize(multi,1, Config.SeverityMulti[2])
-                    AlertCrafterLogic.CraftAlert(self.alertCrafter,"Statistical",self.JudgeSeverity(multi),confidence,flow,i,alertType,value)
+                    AlertCrafterLogic.CraftAlert(self.alertCrafter,"STATISTICAL",self.JudgeSeverity(multi),confidence,flow,i,self.flowData.patternWindowEnd[i],alertType,value)
 
     def UpdateDetection(self, flow:WebRecordData,incoming:int,window:int): # incoming 1 or -1, window 0-2 when incoming -1
         b:int

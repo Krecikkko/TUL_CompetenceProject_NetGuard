@@ -31,7 +31,7 @@ class AlertCrafterLogic:
         self.simplifiedAlertList = [SimplifiedAlertManager() for _ in Config.TimeWindows]
         self.alertQueue = []
 
-    def CraftAlert(self,method:str,severity:str,confidence:float,flow:WebRecordData,windowType:int,alertType:AlertTypes,featureParam:int | str | float):
+    def CraftAlert(self,method:str,severity:str,confidence:float,flow:WebRecordData,windowType:int,patternWindowEnd:datetime,alertType:AlertTypes,featureParam:int | str | float):
         if(alertType.name != AlertTypes.BRUTE_FORCE_LIKE):
                if(self.simplifiedAlertList[windowType].add(flow.src_ip,method,severity,alertType)):
                       return
@@ -50,7 +50,7 @@ class AlertCrafterLogic:
         alertData.src_ip = flow.src_ip
         alertData.dst_ip = flow.dst_ip
         alertData.timestamp = TimeUtils.to_string(datetime.now(timezone.utc))
-        alertData.window_start = TimeUtils.to_string(TimeUtils.add(TimeUtils.parse(flow.start_time),-Config.TimeWindows[windowType],0))
+        alertData.window_start = TimeUtils.to_string(TimeUtils.add(patternWindowEnd,-Config.TimeWindows[windowType],0))
         alertData.duration_seconds = Config.TimeWindows[windowType]
         if(alertType == AlertTypes.PORT_SCAN):
             alertData.features.append(DetectionFeature("Ports Scanned", featureParam))
