@@ -61,7 +61,7 @@ class Command(BaseCommand):
         signal.signal(signal.SIGINT, self.stop)
 
         # validator
-        self.validator = self.load_schema()
+        # self.validator = self.load_schema()
 
         # kafka init
         consumer = KafkaConsumer(
