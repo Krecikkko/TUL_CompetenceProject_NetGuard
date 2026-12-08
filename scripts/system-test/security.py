@@ -16,12 +16,26 @@ from datetime import datetime, timezone
 
 import lib
 from functional import probe
-from lib import DETECTIONS, FLOWS, Delta, case, compose, container, count, end_offsets, http as request, import_file, publish, run, settle, sql
+from lib import DETECTIONS, auth_headers, FLOWS, Delta, case, compose, container, count, end_offsets, http as request, import_file, publish, run, settle, sql
 
 FX = lib.Path(sys.argv[1]).resolve()
 RUN = secrets.token_hex(3)
 PATHS = ("/flows/", "/windows/", "/detections/")
 BACKEND = f"http://127.0.0.1:{lib.os.environ['BACKEND_HOST_PORT']}"
+# runs inside the backend container (manage.py shell): create an account, log in through the frontend, read the API
+ISOLATED_API_CHECK = """
+import http.cookiejar, json, secrets, urllib.request as u
+from django.contrib.auth import get_user_model
+pw = secrets.token_urlsafe(16)
+user, _ = get_user_model().objects.get_or_create(username="systest-isolated")
+user.set_password(pw); user.save()
+op = u.build_opener(u.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+base, h = "http://frontend/api", {"Host": "localhost"}
+token = json.load(op.open(u.Request(base + "/auth/csrf/", headers=h)))["csrfToken"]
+op.open(u.Request(base + "/auth/login/", data=json.dumps({"username": "systest-isolated", "password": pw}).encode(),
+                  headers={**h, "Content-Type": "application/json", "X-CSRFToken": token}))
+print(op.open(u.Request(base + "/detections/", headers=h)).status)
+"""
 
 
 @case("TC-027", ["NFR06"], "Authentication", "Unauthenticated or invalidly authenticated protected API calls are rejected")
@@ -29,12 +43,13 @@ def tc027(c):
     for label, headers in (("no credentials", {}), ("invalid bearer token", {"Authorization": "Bearer invalid"}), ("invalid basic credentials", {"Authorization": "Basic eDp5"})):
         codes = {p: request(p, headers=headers)[0] for p in PATHS}
         c.check(all(v in (401, 403) for v in codes.values()), f"{label}: {codes} (expected 401/403)")
-    c.note("no authentication classes are configured (backend/config/settings.py) and no view requires a login")
+    codes = {p: request(p, headers=auth_headers())[0] for p in PATHS}
+    c.check(all(v == 200 for v in codes.values()), f"logged-in session ({lib.TEST_USER}): {codes} (expected 200)")
 
 
 @case("TC-028", ["NFR06"], "Authorization", "A non-admin token cannot perform administrative operations")
 def tc028(c):
-    methods = {m: request("/detections/", m, data=b"" if m != "DELETE" else None)[0] for m in ("POST", "PUT", "DELETE")}
+    methods = {m: request("/detections/", m, headers=auth_headers(), data=b"" if m != "DELETE" else None)[0] for m in ("POST", "PUT", "DELETE")}
     c.note(f"the API is read-only: {methods}; it offers no administrative operation (configuration, import, deletion)")
     schemes = [x for x in run("grep", "-rnE", "permission_required|login_required|IsAdminUser|permission_classes|DEFAULT_PERMISSION", "backend/core", "backend/config",
                               "--include=*.py", check=False).stdout.splitlines()]
@@ -60,19 +75,19 @@ def tc029(c):
            "unknown severity": "/detections/?severity=EXTREME", "NUL character": "/detections/?type=%00", "id out of range": "/flows/99999999999999999999999/",
            "non-numeric id": "/flows/abc/"}
     for label, path in bad.items():
-        status, body, _ = request(path)
+        status, body, _ = request(path, headers=auth_headers())
         leak = "Traceback" in body or "DJANGO_" in body or "Settings" in body
         c.check(status in (400, 404) and not leak, f"{label}: {status}{', response exposes debug details' if leak else ''} (expected 400/404 without internals)")
-    status, _, _ = request("/detections/", "POST", {"Content-Type": "application/json"}, b"x" * 3_000_000)
+    status, _, _ = request("/detections/", "POST", {**auth_headers(), "Content-Type": "application/json"}, b"x" * 3_000_000)
     c.check(status in (405, 413), f"3 MB request body: {status}")
-    status, _, _ = request("/detections/?type=" + "A" * 20000)
+    status, _, _ = request("/detections/?type=" + "A" * 20000, headers=auth_headers())
     c.check(status in (400, 414), f"20 kB query string: {status}")
     t, codes = time.time(), []
     for _ in range(300):
         codes.append(request("/health/")[0])
     c.check(429 in codes or 503 in codes, f"300 requests in {time.time() - t:.1f} s: status codes {sorted(set(codes))} (expected throttling, 429)")
-    n, size = count("core_networkflow"), len(request("/flows/")[1])
-    c.note(f"one unauthenticated GET /flows/ returns the complete table ({n} rows, {size / 1e6:.1f} MB): an amplification risk without pagination")
+    n, size = count("core_networkflow"), len(request("/flows/", headers=auth_headers())[1])
+    c.note(f"one authenticated GET /flows/ returns the complete table ({n} rows, {size / 1e6:.1f} MB): an amplification risk without pagination")
     # secrets and exposure
     env = dict(l.split("=", 1) for l in (lib.ROOT / ".env").read_text().splitlines() if "=" in l and not l.startswith("#"))
     hidden = [v.strip() for k, v in env.items() if ("PASSWORD" in k or "SECRET" in k) and len(v.strip()) > 7 and "change_this" not in v and "replace_with" not in v]
@@ -157,8 +172,9 @@ def tc032(c):
                 after = rows()
             c.check(rc == 0 and n and after[0] - before[0] == n and after[1] > before[1],
                     f"{name}: import exit {rc}, {n} flows delivered, +{after[0] - before[0]} flows and +{after[1] - before[1]} detections stored")
-        py = "import urllib.request as u; print(u.urlopen(u.Request('http://frontend/api/detections/', headers={'Host': 'localhost'})).status)"
-        c.check("200" in compose("exec", "-T", "backend", "python", "-c", py, check=False).stdout, "API answers through the frontend on the isolated network")
+        # the volumes are new, so the test account is created again; login and request go through the frontend
+        c.check("200" in compose("exec", "-T", "backend", "python", "manage.py", "shell", "-c", ISOLATED_API_CHECK, check=False).stdout,
+                "API answers a logged-in request through the frontend on the isolated network")
     finally:
         compose("--profile", "importer", "down", "-v", "--remove-orphans")
         lib.os.environ["COMPOSE_FILE"] = normal
