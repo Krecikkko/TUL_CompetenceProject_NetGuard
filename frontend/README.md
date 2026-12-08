@@ -66,7 +66,9 @@ frontend/src/
    ```bash
    npm run dev
    ```
-   The application will be accessible at `http://localhost:5173`.
+   The application will be accessible at `http://localhost:5173`. Sign in with an
+   existing Django account (create a superuser with
+   `docker compose exec backend python manage.py createsuperuser`).
    
    Vite includes a proxy that forwards `/api` requests to `http://localhost:8000`, so no CORS configuration is required on the backend for local development.
 
@@ -124,10 +126,19 @@ The frontend will be available at `http://localhost:3000`. nginx serves the buil
 
 ## 6. Actual Django REST API Endpoints Integrated
 
+All data endpoints require a Django session, established with the CSRF-protected
+`/api/auth/login/` endpoint. The app provides a login page and sign-out control.
+`/api/health/` remains public for service health checks. Django's admin panel
+requires an active staff account.
+
 All endpoints are relative to `/api/` and preserve trailing slashes:
 
 | Endpoint | Method | Response Shape | Frontend Usage |
 |---|---|---|---|
+| `/auth/csrf/` | GET | `{ csrfToken }` | Obtain a token for login/logout |
+| `/auth/login/` | POST | `{ username, is_staff }` | Create the authenticated session |
+| `/auth/me/` | GET | `{ username, is_staff }` | Restore the current session |
+| `/auth/logout/` | POST | `{ detail }` | End the authenticated session |
 | `/health/` | GET | `{ status, service }` | Backend connection health badge & automatic polling |
 | `/detections/` | GET | `{ count, results: Detection[] }` | Detections & History tables with server query parameters |
 | `/detections/{id}/` | GET | `Detection` | Detection detail view & anomaly evidence |
@@ -146,7 +157,7 @@ All endpoints are relative to `/api/` and preserve trailing slashes:
 ## 7. Known Backend Limitations & Future Integration Notes
 
 1. **Server-Side Pagination**:
-   Backend collection endpoints currently return all rows in `{ count, results }` without `page` or `limit` parameters. Client-side pagination is handled by TanStack Table.
+   Backend collection endpoints intentionally return all rows in `{ count, results }` without `page` or `limit` parameters. Client-side pagination is handled by TanStack Table.
 2. **Window & Flow Filtering**:
    Only `/api/detections/` supports query parameter filters (`start_timestamp_us`, `end_timestamp_us`, `type`, `severity`, `source_ip`, `destination_ip`). Flow and window filtering are performed client-side.
 3. **Clean Windows 404 Behavior**:

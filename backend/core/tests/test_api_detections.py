@@ -45,6 +45,7 @@ def test_detection_details_from_list(
     
     data = response.json()
     
+    assert set(data) == {"count", "results"}
     assert data["count"] == 1
 
     result = data["results"][0]
@@ -63,6 +64,26 @@ def test_detection_details_from_list(
     }
     assert result["explanation"] == "Suspicious port scanning activity"
     assert result["window"] == time_window.id
+
+
+@pytest.mark.django_db
+def test_detection_filters_keep_unpaginated_collection_shape(api_client, detection):
+    response = api_client.get(
+        "/api/detections/",
+        {
+            "severity": "HIGH",
+            "source_ip": "192.168.1.10",
+            "start_timestamp_us": "2026-11-23T09:00:00Z",
+            "end_timestamp_us": "2026-11-23T10:00:00Z",
+        },
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert set(data) == {"count", "results"}
+    assert data["count"] == 1
+    assert [item["id"] for item in data["results"]] == [detection.id]
+
 
 @pytest.mark.django_db
 def test_detection_window(

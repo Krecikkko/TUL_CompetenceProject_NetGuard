@@ -1,8 +1,9 @@
 import React, { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Menu, RefreshCw, Clock } from 'lucide-react'
+import { Menu, RefreshCw, Clock, LogOut } from 'lucide-react'
 import { ConnectionStatus } from '@/components/common/ConnectionStatus'
 import { formatLocalDateTime } from '@/utils/formatters'
+import { useAuth } from '@/auth/context'
 
 interface HeaderProps {
   onToggleSidebar?: () => void
@@ -14,6 +15,7 @@ export const Header: React.FC<HeaderProps> = ({
   title = 'Security Operations Center',
 }) => {
   const queryClient = useQueryClient()
+  const { user, logout, error } = useAuth()
   const [isRefreshing, setIsRefreshing] = useState(false)
   const [lastRefreshed, setLastRefreshed] = useState<string>(
     new Date().toISOString()
@@ -78,6 +80,21 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Health status */}
         <ConnectionStatus />
+        {user && (
+          <div className="flex items-center gap-2">
+            <span className="hidden text-xs text-slate-400 sm:inline">{user.username}</span>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="flex items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-800"
+              aria-label="Sign out"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Sign out</span>
+            </button>
+          </div>
+        )}
+        {error && user && <span role="alert" className="text-xs text-red-300">{error}</span>}
       </div>
     </header>
   )
