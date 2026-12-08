@@ -30,7 +30,8 @@
 # Env: TIMEOUT (seconds per wait, default 300), SKIP_BROWSER=1,
 #      FRONTEND_URL (default http://127.0.0.1:3000), COMPOSE_PROJECT_NAME / COMPOSE_FILE
 #      (honoured by docker compose; the project name also selects the backend image
-#      used for JSON Schema validation).
+#      used for JSON Schema validation), NETGUARD_TEST_USER / NETGUARD_TEST_PASSWORD
+#      (API login, see scripts/test-auth.sh).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -38,7 +39,6 @@ A_FILE="${1:?capture A}"; B_FILE="${2:?capture B}"
 EV="${3:-$(mktemp -d -t nfr03-XXXXXX)}"; mkdir -p "$EV"
 TIMEOUT="${TIMEOUT:-300}"
 FRONTEND_URL="${FRONTEND_URL:-http://127.0.0.1:3000}"
-CHROME_IMAGE="${CHROME_IMAGE:-zenika/alpine-chrome:124}"
 DC=(docker compose)
 FAILS=0
 step() { printf '\n== %s\n' "$*" | tee -a "$EV/summary.txt"; }
@@ -51,6 +51,8 @@ offsets() {
     | awk -F: '{print $2"="$3}' | sort -n | xargs
 }
 sum_offsets() { local t=0 kv; for kv in $1; do t=$((t + ${kv#*=})); done; echo "$t"; }
+# shellcheck source=scripts/test-auth.sh
+source scripts/test-auth.sh
 lag() {
   "${DC[@]}" exec -T kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server kafka:9092 \
     --describe --group "$1" 2>/dev/null | awk -v t="$2" '$2==t{s+=$6} END{print s+0}'
@@ -81,6 +83,8 @@ done
 ANALYSIS_CID="$("${DC[@]}" ps -q analysis)"
 ANALYSIS_START="$(docker inspect -f '{{.State.StartedAt}} restarts={{.RestartCount}}' "$ANALYSIS_CID")"
 info "analysis container: $ANALYSIS_START"
+AUTH_DIR="$(mktemp -d)"; trap 'rm -rf "$AUTH_DIR"' EXIT
+test_login "$AUTH_DIR" && pass "logged in to the API as '$TEST_USER'" || { fail "API login as '$TEST_USER' failed"; exit 1; }
 
 step "Baseline"
 FLOW_OFF0="$(offsets flows.normalized)"; DET_OFF0="$(offsets detections.created)"
@@ -268,19 +272,17 @@ n="$(grep -cE 'Invalid Kafka message|Database error|Traceback' "$EV/backend-dete
 # ---------------------------------------------------------------------------
 step "7. REST API (through frontend nginx)"
 DB_FLOWS1="$(sql 'select count(*) from core_networkflow')"; DB_DETS1="$(sql 'select count(*) from core_detection')"
-curl -fsS "$FRONTEND_URL/api/flows/" -o "$EV/api_flows.json"; curl -fsS "$FRONTEND_URL/api/detections/" -o "$EV/api_detections.json"
+api_get "$FRONTEND_URL/api/flows/" -o "$EV/api_flows.json"; api_get "$FRONTEND_URL/api/detections/" -o "$EV/api_detections.json"
 AF="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["count"])' "$EV/api_flows.json")"
 AD="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["count"])' "$EV/api_detections.json")"
 [[ "$AF" == "$DB_FLOWS1" ]] && pass "/api/flows/ count $AF == db" || fail "/api/flows/ count $AF != db $DB_FLOWS1"
 [[ "$AD" == "$DB_DETS1" ]] && pass "/api/detections/ count $AD == db" || fail "/api/detections/ count $AD != db $DB_DETS1"
-curl -fsS "$FRONTEND_URL/api/detections/?detected_at_from=$T0" -o "$EV/api_detections_since_t0.json" 2>/dev/null || true
+api_get "$FRONTEND_URL/api/detections/?detected_at_from=$T0" -o "$EV/api_detections_since_t0.json" 2>/dev/null || true
 
 # ---------------------------------------------------------------------------
 step "8. Frontend rendering (headless Chrome)"
 if [[ "${SKIP_BROWSER:-0}" == 1 ]]; then info "NOT RUN (SKIP_BROWSER=1)"; else
-  render() { docker run --rm --network host "$CHROME_IMAGE" --no-sandbox --headless --disable-gpu \
-    --virtual-time-budget=20000 --dump-dom "$FRONTEND_URL$1" 2>/dev/null | sed 's/<[^>]*>/ /g' | tr -s ' \n' ' '; }
-  render /flows >"$EV/frontend_flows.txt"; render /detections >"$EV/frontend_detections.txt"
+  render_page /flows >"$EV/frontend_flows.txt"; render_page /detections >"$EV/frontend_detections.txt"
   grep -q "Flow count: $DB_FLOWS1" "$EV/frontend_flows.txt" && pass "/flows shows 'Flow count: $DB_FLOWS1'" \
     || fail "/flows does not show 'Flow count: $DB_FLOWS1'"
   grep -q "Server count: $DB_DETS1" "$EV/frontend_detections.txt" && pass "/detections shows 'Server count: $DB_DETS1'" \

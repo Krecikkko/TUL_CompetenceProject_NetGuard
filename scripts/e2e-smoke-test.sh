@@ -16,7 +16,8 @@
 # Default capture: modules/pcap-importer/tests/data/pcap/synscan.pcapng
 #
 # Env: TIMEOUT (seconds per wait, default 120), SKIP_BROWSER=1 to skip the
-# headless-Chrome rendering check, FRONTEND_URL (default http://127.0.0.1:3000).
+# headless-Chrome rendering check, FRONTEND_URL (default http://127.0.0.1:3000),
+# NETGUARD_TEST_USER / NETGUARD_TEST_PASSWORD (API login, see scripts/test-auth.sh).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -24,7 +25,6 @@ cd "$(dirname "$0")/.."
 DATASET="${1:-modules/pcap-importer/tests/data/pcap/synscan.pcapng}"
 TIMEOUT="${TIMEOUT:-120}"
 FRONTEND_URL="${FRONTEND_URL:-http://127.0.0.1:3000}"
-CHROME_IMAGE="${CHROME_IMAGE:-zenika/alpine-chrome:124}"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -34,6 +34,8 @@ step() { printf '\n== %s\n' "$*"; }
 pass() { printf '  PASS  %s\n' "$*"; }
 fail() { printf '  FAIL  %s\n' "$*"; FAILS=$((FAILS + 1)); }
 die()  { fail "$*"; printf '\nRESULT: FAILED\n'; exit 1; }
+# shellcheck source=scripts/test-auth.sh
+source scripts/test-auth.sh
 
 [[ -f "$DATASET" ]] || die "dataset not found: $DATASET"
 DATASET_DIR="$(cd "$(dirname "$DATASET")" && pwd)"
@@ -61,6 +63,7 @@ for svc in analysis backend backend-flow-consumer backend-detection-consumer fro
   state="$("${DC[@]}" ps --format '{{.State}}' "$svc" 2>/dev/null || true)"
   [[ "$state" == "running" ]] && pass "$svc running" || die "$svc is not running (state='$state')"
 done
+test_login "$WORK" && pass "logged in to the API as '$TEST_USER'" || die "API login as '$TEST_USER' failed"
 
 # ---------------------------------------------------------------------------
 step "Baseline (current offsets and row counts)"
@@ -157,12 +160,12 @@ REJECTS="$("${DC[@]}" logs --since 10m backend-detection-consumer 2>&1 | grep -c
 
 # ---------------------------------------------------------------------------
 step "9. REST API (through the frontend nginx proxy) returns the stored records"
-curl -fsS "$FRONTEND_URL/api/flows/" -o "$WORK/api_flows.json"
-curl -fsS "$FRONTEND_URL/api/detections/" -o "$WORK/api_detections.json"
+api_get "$FRONTEND_URL/api/flows/" -o "$WORK/api_flows.json"
+api_get "$FRONTEND_URL/api/detections/" -o "$WORK/api_detections.json"
 DB_FLOWS1="$(sql 'select count(*) from core_networkflow')"
 DB_DETS1="$(sql 'select count(*) from core_detection')"
 python3 - "$WORK" "$DB_FLOWS1" "$DB_DETS1" "$FRONTEND_URL" <<'PY' || FAILS=$((FAILS + 1))
-import json, sys, urllib.request
+import json, os, sys, urllib.request
 from datetime import datetime
 work, db_flows, db_dets, base = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 flows = json.load(open(f"{work}/api_flows.json"))
@@ -188,7 +191,9 @@ hits = [(m, r) for m, r in matched if r]
 check(len(hits) == len(kafka), f"{len(hits)}/{len(kafka)} Kafka detections found field-for-field in the API")
 if hits:
     m, r = hits[-1]
-    win = json.load(urllib.request.urlopen(f"{base}/api/detections/{r['id']}/window/"))
+    req = urllib.request.Request(f"{base}/api/detections/{r['id']}/window/",
+                                 headers={"Cookie": f"sessionid={os.environ['NETGUARD_SESSION']}"})
+    win = json.load(urllib.request.urlopen(req))
     check(ts(win["start_timestamp_us"]) == ts(m["window_start"]),
           f"detection {r['id']} window start {win['start_timestamp_us']} == Kafka window_start {m['window_start']}")
     print(f"  evidence: kafka={json.dumps(m)}")
@@ -204,20 +209,15 @@ step "10. Frontend renders the data (headless Chrome against $FRONTEND_URL)"
 if [[ "${SKIP_BROWSER:-0}" == "1" ]]; then
   echo "  NOT RUN (SKIP_BROWSER=1)"
 else
-  render() {
-    docker run --rm --network host "$CHROME_IMAGE" --no-sandbox --headless --disable-gpu \
-      --virtual-time-budget=15000 --dump-dom "$FRONTEND_URL$1" 2>/dev/null \
-      | sed 's/<[^>]*>/ /g' | tr -s ' \n' ' '
-  }
-  page="$(render /flows)"
+  page="$(render_page /flows)"
   grep -q "Flow count: $DB_FLOWS1" <<<"$page" && pass "/flows shows 'Flow count: $DB_FLOWS1'" \
     || fail "/flows does not show 'Flow count: $DB_FLOWS1'"
-  page="$(render /detections)"
+  page="$(render_page /detections)"
   grep -q "Server count: $DB_DETS1" <<<"$page" && pass "/detections shows 'Server count: $DB_DETS1'" \
     || fail "/detections does not show 'Server count: $DB_DETS1'"
   if [[ -f "$WORK/sample_id" ]]; then
     id="$(cat "$WORK/sample_id")"; rule="$(cat "$WORK/sample_rule")"; expl="$(cut -c1-40 "$WORK/sample_explanation")"
-    page="$(render "/detections/$id")"
+    page="$(render_page "/detections/$id")"
     grep -qF "$rule" <<<"$page" && grep -qF "$expl" <<<"$page" \
       && pass "/detections/$id shows rule '$rule' and its explanation" \
       || fail "/detections/$id does not show rule '$rule' / explanation"
