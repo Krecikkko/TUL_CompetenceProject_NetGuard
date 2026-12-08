@@ -16,7 +16,16 @@ http://localhost:8000/api/
 
 ## 2. Use the API
 
-All listed endpoints use **GET**. You can open them in a browser or call them from your frontend.
+The frontend is available at `http://localhost:3000/`. Sign in with an existing
+Django user account before using the data API. All API endpoints below require
+an authenticated session except `/health/`, which remains public for service
+health checks. Login and logout use CSRF-protected POST requests.
+
+The Django administration interface at `/admin/` requires an active staff
+account. Create the initial administrator with
+`docker compose exec backend python manage.py createsuperuser`.
+
+The listed data endpoints use **GET**:
 
 | Endpoint | Purpose |
 |---|---|
@@ -57,7 +66,13 @@ Example:
 http://localhost:8000/api/detections/?severity=HIGH&source_ip=192.168.1.3
 ```
 
-You can combine filters. Invalid date/time values return a `400` response with an error message.
+You can combine filters. Invalid or reversed date/time ranges, malformed IP
+addresses, unsupported severities, and unknown filters return `400`.
+
+Collection responses keep their existing `{ "count", "results" }` shape and
+remain unpaginated for frontend compatibility. Login is limited to five
+attempts per minute per client IP; authenticated API requests are limited to
+120 per minute per user.
 
 ## 4. Check response data
 

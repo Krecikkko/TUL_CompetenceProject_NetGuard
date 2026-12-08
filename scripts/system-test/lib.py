@@ -57,8 +57,44 @@ def http(path, method="GET", headers=None, data=None, base=API, timeout=60):
         return e.code, e.read().decode("utf-8", "replace"), dict(e.headers)
 
 
+TEST_USER = os.environ.get("NETGUARD_TEST_USER", "systest-api")
+_session = {}
+
+
+def ensure_user(username, password):
+    """Create the account, or reset its password, inside the backend container."""
+    compose("exec", "-T", "-e", f"NG_USER={username}", "-e", f"NG_PASSWORD={password}", "backend",
+            "python", "manage.py", "shell", "-c",
+            "import os\nfrom django.contrib.auth import get_user_model\n"
+            "u, _ = get_user_model().objects.get_or_create(username=os.environ['NG_USER'])\n"
+            "u.set_password(os.environ['NG_PASSWORD']); u.is_active = True; u.save()")
+
+
+def auth_headers():
+    """Headers of a logged-in API session (session cookie + CSRF token); logs in once per process.
+    Uses NETGUARD_TEST_PASSWORD for an existing account, otherwise creates TEST_USER with a random password."""
+    if not _session:
+        import http.cookiejar
+        import secrets
+        password = os.environ.get("NETGUARD_TEST_PASSWORD")
+        if not password:
+            password = secrets.token_urlsafe(24)
+            ensure_user(TEST_USER, password)
+        jar = http.cookiejar.CookieJar()
+        opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+        token = json.load(opener.open(API + "/auth/csrf/", timeout=60))["csrfToken"]
+        body = json.dumps({"username": TEST_USER, "password": password}).encode()
+        opener.open(urllib.request.Request(API + "/auth/login/", data=body, headers={
+            "Content-Type": "application/json", "X-CSRFToken": token}), timeout=60)
+        cookies = {c.name: c.value for c in jar}
+        _session.update({"Cookie": "; ".join(f"{k}={v}" for k, v in cookies.items()),
+                         "X-CSRFToken": cookies.get("csrftoken", token)})
+    return dict(_session)
+
+
 def get(path):
-    status, body, _ = http(path)
+    """Authenticated GET of an API path; raises unless 200."""
+    status, body, _ = http(path, headers=auth_headers())
     if status != 200:
         raise RuntimeError(f"GET {path} -> {status}")
     return json.loads(body)

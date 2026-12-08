@@ -10,15 +10,13 @@ from pathlib import Path
 from django.core.management.base import BaseCommand
 from django.db import DatabaseError, close_old_connections, transaction
 from django.conf import settings
-from django.db.models import F, ExpressionWrapper, DateTimeField
-
 from kafka import KafkaConsumer
 from kafka.errors import KafkaError
 
 from jsonschema import Draft202012Validator, FormatChecker
 from jsonschema.exceptions import ValidationError
 
-from core.models import NetworkFlow, TimeWindow, WindowFlow, Detection
+from core.models import TimeWindow, Detection
 
 logger = logging.getLogger(__name__)
 
@@ -218,7 +216,6 @@ class Command(BaseCommand):
             for event in batch:
                 window_start = event["window_start"]
                 duration = event["duration"]
-                window_end = window_start + duration
 
                 # determining window type
                 window_type = None
@@ -232,59 +229,12 @@ class Command(BaseCommand):
                 else:
                     window_type = TimeWindow.WindowType.SO1DE1
 
-                # dynamic filters
-                flow_filters = {
-                    "start_timestamp_us__range": (window_start, window_end)
-                }
-
-                if window_type in (
-                    TimeWindow.WindowType.SOURCE,
-                    TimeWindow.WindowType.SO1DE1,
-                ):
-                    flow_filters["source_ip"] = event["source_ip"]
-
-                if window_type in (
-                    TimeWindow.WindowType.DESTIN,
-                    TimeWindow.WindowType.SO1DE1,
-                ):
-                    flow_filters["destination_ip"] = event["destination_ip"]
-
-                # finding flows that overlap with window
-                candidate_flows = (
-                    NetworkFlow.objects
-                    .filter(**flow_filters)
-                    .annotate(
-                        end_timestamp_us=ExpressionWrapper(
-                            F("start_timestamp_us") + F("duration_us"),
-                            output_field=DateTimeField(),
-                        )
-                    ).filter(
-                        end_timestamp_us__range=(window_start, window_end),
-                    )
-                )
-
                 # creating window
                 window = TimeWindow.objects.create(
                     start_timestamp_us=window_start,
                     duration_us=duration,
                     type=window_type,
                 )
-
-                # assigning flows to window
-                flows = list(candidate_flows)
-
-                if flows:
-                    WindowFlow.objects.bulk_create(
-                        [
-                            WindowFlow(
-                                window=window,
-                                flow=flow,
-                            )
-                            for flow in flows
-                        ],
-                        batch_size=self.batch_size,
-                        ignore_conflicts=True,
-                    )
 
                 # creating detection and assigning window
                 Detection.objects.create(
@@ -303,12 +253,11 @@ class Command(BaseCommand):
 
                 # log
                 logger.info(
-                    "Saved detection. Rule=%s Type=%s Severity=%s Window=%s Flows=%d",
+                    "Saved detection. Rule=%s Type=%s Severity=%s Window=%s",
                     event["rule_id"],
                     event["type"],
                     event["severity"],
                     window.id,
-                    len(flows),
                 )
 
         logger.info("Saved %d detections.", len(batch))

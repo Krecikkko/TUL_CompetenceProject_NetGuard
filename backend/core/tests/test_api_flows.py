@@ -47,6 +47,7 @@ def test_network_flow_details_from_list(
 
     data = response.json()
 
+    assert set(data) == {"count", "results"}
     assert data["count"] == 2
 
     result = data["results"][0]

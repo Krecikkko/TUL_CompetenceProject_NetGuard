@@ -66,11 +66,12 @@ export async function apiFetch<T>(
   let response: Response
   try {
     response = await fetch(url, {
+      ...init,
       headers: {
         Accept: 'application/json',
         ...init?.headers,
       },
-      ...init,
+      credentials: init?.credentials ?? 'same-origin',
     })
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : 'Network request failed'
