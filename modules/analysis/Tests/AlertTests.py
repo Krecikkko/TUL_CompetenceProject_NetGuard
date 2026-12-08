@@ -106,14 +106,15 @@ class TestAlertGeneration(TestCase):
                 )
 
     def _assert_statistical_alert(self, flow, window, rule_id, alert_type,
-                                  feature_name, feature_value, baseline, window_index):
+                                  feature_name, feature_value, baseline, window_index,
+                                  score_floor=2.5):
         alerts = self.alert_crafter.alertQueue
         self.assertEqual(len(alerts), 1)
         mean = sum(baseline) / len(baseline)
         variance = sum((value - mean) ** 2 for value in baseline) / (len(baseline) - 1)
         score = (feature_value - mean) / sqrt(variance)
-        self.assertGreater(score, 2.5 * Config.SeverityMulti[0])
-        multi = score - 2.5
+        self.assertGreater(score, score_floor)
+        multi = score / 2.5
         if multi > Config.SeverityMulti[2]:
             severity = "CRITICAL"
         elif multi > Config.SeverityMulti[1]:
@@ -341,6 +342,7 @@ class TestAlertGeneration(TestCase):
                 profile = FlowDetectionData()
                 for index in range(3):
                     profile.DetectionValues[RuleDetectionTypes.Brute][index] = 10
+                    profile.RejectedPortsList[index][54321] = 10
                     self._seed_rule_mean_for_increment(RuleDetectionTypes.Brute, index, 11)
                     self._seed_detection_behaviour(
                         RuleDetectionTypes.Brute, [1] * 20 + [10], index,
@@ -379,7 +381,7 @@ class TestAlertGeneration(TestCase):
                     flow, window, "Abnormal_Connection_Heavy_Traffic",
                     "ABNORMAL_CONNECTION_PATTERN", "Average traffic amount",
                     Config.MinimumDataForStatistical + 2, [1] * 20 + [2],
-                    window_index,
+                    window_index, score_floor=3,
                 )
 
     def test_zscore_packet_size_each_window(self):
@@ -403,8 +405,35 @@ class TestAlertGeneration(TestCase):
                 self._assert_statistical_alert(
                     flow, window, "Abnormal_Connection_Big_Payloads",
                     "ABNORMAL_CONNECTION_PATTERN", "Average payload size", 1200,
-                    [100] * 20 + [200], window_index,
+                    [100] * 20 + [200], window_index, score_floor=3,
                 )
+
+    def test_pattern_statistics_below_three_sigma_do_not_alert(self):
+        baseline = [0] * 11 + [2] * 10
+        mean = sum(baseline) / len(baseline)
+        variance = sum((value - mean) ** 2 for value in baseline) / (len(baseline) - 1)
+        score = (4 - mean) / sqrt(variance)
+        self.assertGreater(score, 2.5)
+        self.assertLess(score, 3)
+
+        for window_index in range(len(Config.TimeWindows)):
+            with self.subTest(window=Config.TimeWindows[window_index]):
+                self._new_harness()
+                flow = self._flow(byte_count=1)
+                pattern = self.flow_processor.flowData.flowPatternData
+                pattern.AvgPacketAmount[window_index] = 3
+                self._seed_behavior(
+                    pattern.AvgPacketAmountStats[window_index],
+                    baseline,
+                )
+                self.flow_processor.flowData.shouldSendPatternAlerts[window_index] = True
+                self.flow_processor.flowData.patternWindowEnd[window_index] = (
+                    TimeUtils.parse(flow.start_time) - timedelta(seconds=1)
+                )
+
+                self.flow_processor.ClassifyFlow(flow)
+
+                self.assertEqual(self.alert_crafter.alertQueue, [])
 
     def test_simplified_alert_list_suppresses_duplicates(self):
         flow = self._flow()

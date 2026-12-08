@@ -5,6 +5,7 @@ import numpy as np
 from multiset import Multiset
 from StatisticsList import ZScore
 from StatisticsListBehaviour import ZScoreBehaviour
+from collections import Counter
 
 class RuleDetectionTypes(Enum):
     PortScan = 1
@@ -19,7 +20,8 @@ class FlowDetectionData:
     SynPackets: list[int] = field(default_factory=lambda: [0,0,0])
     AckPackets: list[int] = field(default_factory=lambda: [0,0,0])
     OpenConnection: list[int] = field(default_factory=lambda: [0,0,0])
-    #ClosedConnection: list[int] = field(default_factory=lambda: [0,0,0])
+    RejectedPortsList: list[Counter] = field(default_factory=lambda: [Counter() for _ in range(3)])
+    ClosedConnection: list[int] = field(default_factory=lambda: [0,0,0])
     #PSHAmount: list[int] = field(default_factory=lambda: [0,0,0])
     DetectionValues: dict[RuleDetectionTypes,list[int]] = field(default_factory=lambda: {RuleDetectionTypes.PortScan:[0,0,0],
                                                                                           RuleDetectionTypes.DoSSlow:[0,0,0],

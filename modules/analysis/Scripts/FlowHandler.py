@@ -69,20 +69,22 @@ class FlowProcessor:
                     #Statistical for abnormal
                     if(self.flowData.flowPatternData.AvgPacketAmountStats[i].n> Config.MinimumDataForStatistical):
                         score = self.flowData.flowPatternData.AvgPacketAmountStats[i].CalcZScore(self.flowData.flowPatternData.AvgPacketAmount[i])
-                        if(score > 2.5*1):
+                        if(score > 3*1):
                             multi = score /2.5
                             confidence = self.normalize(multi,1, Config.SeverityMulti[2])
                             AlertCrafterLogic.CraftAlert(self.alertCrafter,"STATISTICAL",self.JudgeSeverity(multi),confidence,flow,i,self.flowData.patternWindowEnd[i],AlertTypes.Abnormal_Connection_Heavy_Traffic,self.flowData.flowPatternData.AvgPacketAmount[i])
-                    self.flowData.flowPatternData.AvgPacketAmountStats[i].Add(self.flowData.flowPatternData.AvgPacketAmount[i])
+                    if(self.flowData.flowPatternData.AvgPacketAmount[i]):
+                        self.flowData.flowPatternData.AvgPacketAmountStats[i].Add(self.flowData.flowPatternData.AvgPacketAmount[i])
                     if(self.flowData.flowPatternData.AvgPacketAmountStats[i].n > Config.MaximumDataForStatistical):
                         self.flowData.flowPatternData.AvgPacketAmountStats[i].Low()
                     if(self.flowData.flowPatternData.TotalPacketSizeStats[i].n > Config.MinimumDataForStatistical):
                         score = self.flowData.flowPatternData.TotalPacketSizeStats[i].CalcZScore(self.flowData.flowPatternData.TotalPacketSize[i])
-                        if(score > 2.5*1):
+                        if(score > 3*1):
                             multi = score /2.5
                             confidence = self.normalize(multi,1, Config.SeverityMulti[2])
                             AlertCrafterLogic.CraftAlert(self.alertCrafter,"STATISTICAL",self.JudgeSeverity(multi),confidence,flow,i,self.flowData.patternWindowEnd[i],AlertTypes.Abnormal_Connection_Big_Payloads,self.flowData.flowPatternData.TotalPacketSize[i])
-                    self.flowData.flowPatternData.TotalPacketSizeStats[i].Add(self.flowData.flowPatternData.TotalPacketSize[i])
+                    if(self.flowData.flowPatternData.AvgPacketAmount[i]):
+                        self.flowData.flowPatternData.TotalPacketSizeStats[i].Add(self.flowData.flowPatternData.TotalPacketSize[i])
                     if(self.flowData.flowPatternData.TotalPacketSizeStats[i].n > Config.MaximumDataForStatistical):
                         self.flowData.flowPatternData.TotalPacketSizeStats[i].Low()
                     #Clean Detection Data
@@ -104,6 +106,8 @@ class FlowProcessor:
                             checkedData.OpenConnection[i] = 0
                             checkedData.SynPackets[i] = 0
                             checkedData.AckPackets[i] = 0
+                            checkedData.ClosedConnection[i] = 0
+                            checkedData.RejectedPortsList[i].clear()
                             checkedData.PortList[i].clear()
                     self.flowData.flowPatternData.AvgPacketAmount[i] = 0
                     self.flowData.flowPatternData.TotalPacketSize[i] = 0
@@ -166,7 +170,7 @@ class FlowProcessor:
                             flowDetectionData.AckPackets[i] += 1;
                             if(min(flowDetectionData.AckPackets[i],flowDetectionData.SynPackets[i]) != flowDetectionData.OpenConnection[i]):
                                 flowDetectionData.OpenConnection[i] = min(flowDetectionData.AckPackets[i],flowDetectionData.SynPackets[i])
-                                connnectionsAmount = flowDetectionData.OpenConnection[i] - flowDetectionData.DetectionValues[RuleDetectionTypes.Brute][i]
+                                connnectionsAmount = flowDetectionData.OpenConnection[i] - flowDetectionData.ClosedConnection[i]
                                 if(connnectionsAmount>0):
                                     flowDetectionData.DetectionValues[RuleDetectionTypes.DoSSlow][i] = connnectionsAmount
                                     self.flowData.flowPatternData.RuleMeans[RuleDetectionTypes.DoSSlow][i].Add(connnectionsAmount)
@@ -176,7 +180,7 @@ class FlowProcessor:
                             flowDetectionData.SynPackets[i] += 1
                             if(min(flowDetectionData.AckPackets[i],flowDetectionData.SynPackets[i]) != flowDetectionData.OpenConnection[i]):
                                 flowDetectionData.OpenConnection[i] = min(flowDetectionData.AckPackets[i],flowDetectionData.SynPackets[i])
-                                connnectionsAmount = flowDetectionData.OpenConnection[i] - flowDetectionData.DetectionValues[RuleDetectionTypes.Brute][i]
+                                connnectionsAmount = flowDetectionData.OpenConnection[i] - flowDetectionData.ClosedConnection[i]
                                 if(connnectionsAmount>0):
                                     flowDetectionData.DetectionValues[RuleDetectionTypes.DoSSlow][i] = connnectionsAmount
                                     self.flowData.flowPatternData.RuleMeans[RuleDetectionTypes.DoSSlow][i].Add(connnectionsAmount)
@@ -197,13 +201,16 @@ class FlowProcessor:
             if(flow.protocol == "TCP"):
                 if Flags.FIN in self.flowFlags or Flags.RST in self.flowFlags: # check if connection was terminated by server
                     for i in range(b,e):
-                        flowDetectionData.DetectionValues[RuleDetectionTypes.Brute][i] += 1
-                        #print(Config.BruteConnectionsTresh[i])
-                        #print(flowDetectionData.DetectionValues[RuleDetectionTypes.Brute][i])
-
-                        if(flowDetectionData.DetectionValues[RuleDetectionTypes.Brute][i] <= flowDetectionData.OpenConnection[i]):
-                            self.flowData.flowPatternData.RuleMeans[RuleDetectionTypes.DoSSlow][i].Low(flowDetectionData.OpenConnection[i] - flowDetectionData.DetectionValues[RuleDetectionTypes.Brute][i])
-                        self.flowData.flowPatternData.RuleMeans[RuleDetectionTypes.Brute][i].Add(flowDetectionData.DetectionValues[RuleDetectionTypes.Brute][i])
+                        flowDetectionData.ClosedConnection[i] += 1
+                        ports = flowDetectionData.RejectedPortsList[i]
+                        ports[flow.src_port] += 1
+                        if(ports[flow.src_port] > flowDetectionData.DetectionValues[RuleDetectionTypes.Brute][i]):
+                            flowDetectionData.DetectionValues[RuleDetectionTypes.Brute][i] = ports[flow.src_port]
+                            self.flowData.flowPatternData.RuleMeans[RuleDetectionTypes.Brute][i].Add(flowDetectionData.DetectionValues[RuleDetectionTypes.Brute][i])
+                            #print(Config.BruteConnectionsTresh[i])
+                            #print(flowDetectionData.DetectionValues[RuleDetectionTypes.Brute][i])
+                        if(flowDetectionData.ClosedConnection[i] <= flowDetectionData.OpenConnection[i]):
+                            self.flowData.flowPatternData.RuleMeans[RuleDetectionTypes.DoSSlow][i].Low(flowDetectionData.OpenConnection[i] - flowDetectionData.ClosedConnection[i])
                         self.markToCheck[RuleDetectionTypes.Brute] = True
         return
 
@@ -219,22 +226,13 @@ class FlowProcessor:
     def ModifyAccesedPorts(self,flow:WebRecordData,flowDetectionData:FlowDetectionData,table:int):
         #adds accesed ports to memory
         self.markToCheck[RuleDetectionTypes.PortScan] = True
-        if(1 == 1):
-            for i in range(0,3):
-                    ports = flowDetectionData.PortList[i]
-                    ports.add(flow.dst_port)
-                    portCount = len(set(ports))
-                    if(portCount > flowDetectionData.DetectionValues[RuleDetectionTypes.PortScan][i]):
-                        flowDetectionData.DetectionValues[RuleDetectionTypes.PortScan][i] = portCount
-                        self.flowData.flowPatternData.RuleMeans[RuleDetectionTypes.PortScan][i].Add(flowDetectionData.DetectionValues[RuleDetectionTypes.PortScan][i])
-
-        else:
-            ports = flowDetectionData.PortList[table]
-            ports.remove(flow.dst_port,1)
-            portCount = len(set(ports))
-            if(portCount < flowDetectionData.DetectionValues[RuleDetectionTypes.PortScan][table]):
-                flowDetectionData.DetectionValues[RuleDetectionTypes.PortScan][table] = portCount
-                self.flowData.flowPatternData.RuleMeans[RuleDetectionTypes.PortScan][table].Low(flowDetectionData.DetectionValues[RuleDetectionTypes.PortScan][table])
+        for i in range(0,3):
+                ports = flowDetectionData.PortList[i]
+                ports.add(flow.dst_port)
+                portCount = len(set(ports))
+                if(portCount > flowDetectionData.DetectionValues[RuleDetectionTypes.PortScan][i]):
+                    flowDetectionData.DetectionValues[RuleDetectionTypes.PortScan][i] = portCount
+                    self.flowData.flowPatternData.RuleMeans[RuleDetectionTypes.PortScan][i].Add(flowDetectionData.DetectionValues[RuleDetectionTypes.PortScan][i])
 
     def JudgeSeverity(self,multi:float) -> str:
         #Used once, but could be transscribed to an enum

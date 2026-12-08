@@ -181,6 +181,72 @@ class TestBasicTests(TestCase):
         self.assertEqual(self.flowHandler.flowData.IPRegistry["192.0.2.10"].DetectionValues[RuleDetectionTypes.PortScan][1],0)
         self.assertEqual(self.flowHandler.flowData.IPRegistry["192.0.2.10"].DetectionValues[RuleDetectionTypes.PortScan][2],0)
 
+    def test_brute_force_tracks_rejections_per_client_and_server_port(self):
+        client = "192.0.2.10"
+        other_client = "192.0.2.11"
+
+        def rejection(dst_ip, server_port):
+            return WebRecordData(
+                start_time=self.webDataSyn.start_time,
+                duration_ms=0,
+                src_ip=Config.serviceIp,
+                src_port=server_port,
+                dst_ip=dst_ip,
+                dst_port=54321,
+                protocol="TCP",
+                packets=1,
+                bytes=60,
+                tcp_flags=1,
+            )
+
+        self.flowHandler.ClassifyFlow(rejection(client, 443))
+        self.flowHandler.ClassifyFlow(rejection(client, 443))
+        self.flowHandler.ClassifyFlow(rejection(client, 22))
+        self.flowHandler.ClassifyFlow(rejection(other_client, 443))
+
+        client_profile = self.flowHandler.flowData.IPRegistry[client]
+        other_profile = self.flowHandler.flowData.IPRegistry[other_client]
+        self.assertEqual(client_profile.DetectionValues[RuleDetectionTypes.Brute], [2, 2, 2])
+        self.assertEqual(other_profile.DetectionValues[RuleDetectionTypes.Brute], [1, 1, 1])
+        self.assertEqual(client_profile.RejectedPortsList[0][443], 2)
+        self.assertEqual(client_profile.RejectedPortsList[0][22], 1)
+
+    def test_rejected_port_counters_remain_window_scoped_after_rollover(self):
+        client = "192.0.2.10"
+
+        def rejection(timestamp):
+            return WebRecordData(
+                start_time=timestamp,
+                duration_ms=0,
+                src_ip=Config.serviceIp,
+                src_port=443,
+                dst_ip=client,
+                dst_port=54321,
+                protocol="TCP",
+                packets=1,
+                bytes=60,
+                tcp_flags=1,
+            )
+
+        self.flowHandler.ClassifyFlow(rejection("2025-01-15T12:34:56.789Z"))
+        self.flowHandler.ClassifyFlow(WebRecordData(
+            start_time="2025-01-15T12:34:58.789Z",
+            duration_ms=0,
+            src_ip=client,
+            src_port=50000,
+            dst_ip=Config.serviceIp,
+            dst_port=80,
+            protocol="UDP",
+            packets=1,
+            bytes=60,
+            tcp_flags=None,
+        ))
+
+        profile = self.flowHandler.flowData.IPRegistry[client]
+        self.assertEqual(len(profile.RejectedPortsList), len(Config.TimeWindows))
+        self.assertEqual(profile.RejectedPortsList[0][443], 0)
+        self.assertEqual(profile.RejectedPortsList[1][443], 1)
+        self.assertEqual(profile.RejectedPortsList[2][443], 1)
 
 
 
