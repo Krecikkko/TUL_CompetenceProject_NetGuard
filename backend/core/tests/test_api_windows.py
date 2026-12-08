@@ -29,6 +29,7 @@ def test_window_details_from_list(api_client, time_window):
     
     data = response.json()
 
+    assert set(data) == {"count", "results"}
     assert data["count"] == 1
 
     result = data["results"][0]

@@ -148,7 +148,7 @@ http://localhost:8000/api/health/
 
 Django database migrations are executed automatically during startup, so no manual migration command is required.
 
-### 6. Create a Django superuser (first-time setup, optional)
+### 6. Create an account for the frontend and admin panel
 
 To access the Django administration panel, create a superuser:
 
@@ -156,7 +156,9 @@ To access the Django administration panel, create a superuser:
 docker compose exec backend python manage.py createsuperuser
 ```
 
-Follow the prompts to configure the administrator account.
+Follow the prompts to configure the administrator account. Use this account to
+sign in to the frontend at `http://localhost:3000/` and to access the Django
+administration panel:
 
 The Django administration panel is available at:
 
@@ -165,6 +167,11 @@ http://localhost:8000/admin/
 ```
 
 **Important:** Store the superuser credentials securely. For local development, you may save them in a file named `django-suser.txt` in the project root. Do not commit administrator credentials to the repository.
+
+The read-only data API requires an authenticated session. Login is CSRF-protected
+and limited to five attempts per minute per client IP; authenticated API traffic
+is also rate-limited. Health checks remain public. Django's admin interface is
+restricted to active staff users by Django's built-in permissions.
 
 Superuser creation is only required once, provided the PostgreSQL database volume is preserved.
 

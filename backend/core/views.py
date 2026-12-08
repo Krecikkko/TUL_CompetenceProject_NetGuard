@@ -1,25 +1,89 @@
-from datetime import datetime
-
+from django.contrib.auth import authenticate, login, logout
 from django.db.models import DateTimeField, ExpressionWrapper, F, Q
 from django.db.models.aggregates import Count, Sum
 from django.http import Http404, JsonResponse
-from django.views.decorators.http import require_GET
+from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404
+from rest_framework.decorators import (
+    api_view,
+    permission_classes,
+    throttle_classes,
+)
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
 
 from .models import Detection, NetworkFlow, TimeWindow
-from .serializers import DetectionSerializer, NetworkFlowSerializer, TimeWindowSerializer
+from .serializers import (
+    DetectionFilterSerializer,
+    DetectionSerializer,
+    LoginSerializer,
+    NetworkFlowSerializer,
+    TimeWindowSerializer,
+)
+from .throttles import LoginRateThrottle
 
 
-@require_GET
+@api_view(["GET"])
+@permission_classes([AllowAny])
 def health_check(request):
-    return JsonResponse({
+    return Response({
         "status": "ok",
         "service": "netguard-backend",
     })
 
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def csrf_token(request):
+    return Response({"csrfToken": get_token(request)})
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+@throttle_classes([LoginRateThrottle])
+def login_view(request):
+    serializer = LoginSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+
+    user = authenticate(
+        request,
+        username=serializer.validated_data["username"],
+        password=serializer.validated_data["password"],
+    )
+    if user is None:
+        return Response({"detail": "Invalid username or password."}, status=401)
+
+    login(request, user)
+    return Response({
+        "username": user.get_username(),
+        "is_staff": user.is_staff,
+    })
+
+
+# DRF exempts API views from Django's CSRF middleware by default.
+login_view.csrf_exempt = False
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def current_user(request):
+    return Response({
+        "username": request.user.get_username(),
+        "is_staff": request.user.is_staff,
+    })
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def logout_view(request):
+    logout(request)
+    return Response({"detail": "Logged out."})
+
+
 # FLOWS
 
-@require_GET
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
 def flows(request, pk=None):
     if pk is not None:
         flow = get_object_or_404(NetworkFlow, pk=pk)
@@ -36,7 +100,8 @@ def flows(request, pk=None):
         "results": serializer.data,
     })
 
-@require_GET
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
 def flow_windows(request, pk):
     flow = get_object_or_404(NetworkFlow, pk=pk)
     flow_end = flow.start_timestamp_us + flow.duration_us
@@ -79,7 +144,8 @@ def flow_windows(request, pk):
 
 # WINDOWS
 
-@require_GET
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
 def windows(request, pk=None):
     if pk is not None:
         window = get_object_or_404(TimeWindow, pk=pk)
@@ -96,7 +162,8 @@ def windows(request, pk=None):
         "results": serializer.data,
     })
 
-@require_GET
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
 def window_flows(request, pk):
     window = get_object_or_404(TimeWindow, pk=pk)
     flows = _flows_for_window(window)
@@ -152,7 +219,8 @@ def _flows_for_window(window: TimeWindow):
     return flows.filter(matching_addresses)
 
 
-@require_GET
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
 def window_statistics(request, pk):
     window = get_object_or_404(TimeWindow, pk=pk)
 
@@ -194,7 +262,8 @@ def window_statistics(request, pk):
         "active_connections": active_connections
     })
 
-@require_GET
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
 def window_detection(request, pk):
     window = get_object_or_404(TimeWindow, pk=pk)
     serializer = DetectionSerializer(window.detection, many=True)
@@ -206,7 +275,8 @@ def window_detection(request, pk):
 
 # DETECTIONS
 
-@require_GET
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
 def detections(request, pk=None):
     if pk is not None:
         detection = get_object_or_404(Detection, pk=pk)
@@ -217,45 +287,23 @@ def detections(request, pk=None):
     # multiple
     detections = Detection.objects.all()
 
-    #filters
-    start = request.GET.get("start_timestamp_us")
-    end = request.GET.get("end_timestamp_us")
+    filters = DetectionFilterSerializer(data=request.query_params)
+    if set(request.query_params) - set(filters.fields):
+        return Response({"detail": "Unknown detection filter."}, status=400)
+    filters.is_valid(raise_exception=True)
+    validated = filters.validated_data
 
-    if start:
-        try:
-            timestamp = datetime.fromisoformat(start)
-        except ValueError:
-            return JsonResponse(
-                {"error": "Invalid start_timestamp_us"},
-                status=400,
-            )
-
-        detections = detections.filter(detected_at_us__gte=timestamp)
-
-    if end:
-        try:
-            timestamp = datetime.fromisoformat(end)
-
-        except ValueError:
-            return JsonResponse(
-                {"error": "Invalid end_timestamp_us"},
-                status=400,
-            )
-
-        detections = detections.filter(detected_at_us__lte=timestamp)
-
-    filters = [
-        "type",
-        "severity",
-        "source_ip",
-        "destination_ip"
-    ]
-
-    for filter in filters:
-        value = request.GET.get(filter)
-
-        if value:
-            detections = detections.filter(**{filter: value})
+    if "start_timestamp_us" in validated:
+        detections = detections.filter(
+            detected_at_us__gte=validated["start_timestamp_us"]
+        )
+    if "end_timestamp_us" in validated:
+        detections = detections.filter(
+            detected_at_us__lte=validated["end_timestamp_us"]
+        )
+    for field in ("type", "severity", "source_ip", "destination_ip"):
+        if field in validated:
+            detections = detections.filter(**{field: validated[field]})
 
     # serializer & return
     serializer = DetectionSerializer(
@@ -268,7 +316,8 @@ def detections(request, pk=None):
         "results": serializer.data,
     })
 
-@require_GET
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
 def detection_window(request, pk):
     detection = get_object_or_404(Detection, pk=pk)
     serializer = TimeWindowSerializer(detection.window)

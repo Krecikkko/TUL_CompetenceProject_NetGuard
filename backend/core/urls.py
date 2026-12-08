@@ -3,6 +3,10 @@ from . import views
 
 urlpatterns = [
     path("health/", views.health_check, name="health-check"),
+    path("auth/csrf/", views.csrf_token, name="csrf-token"),
+    path("auth/login/", views.login_view, name="login"),
+    path("auth/me/", views.current_user, name="current-user"),
+    path("auth/logout/", views.logout_view, name="logout"),
 
     # Flows
     path("flows/", views.flows, name="flows"),

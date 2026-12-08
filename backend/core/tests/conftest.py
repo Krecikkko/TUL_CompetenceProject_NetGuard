@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 
 import pytest
+from django.contrib.auth import get_user_model
 from model_bakery import baker
 from rest_framework.test import APIClient
 
@@ -11,8 +12,18 @@ from core.models import (
 )
 
 @pytest.fixture
-def api_client():
-    return APIClient()
+def api_client(user):
+    client = APIClient()
+    client.force_authenticate(user=user)
+    return client
+
+
+@pytest.fixture
+def user(db):
+    return get_user_model().objects.create_user(
+        username="analyst",
+        password="test-password",
+    )
 
 @pytest.fixture
 def network_flow_tcp(db):
