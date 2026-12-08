@@ -1,5 +1,7 @@
 import pytest
 
+from core.models import NetworkFlow
+
 # Endpoints tested:
 # - /api/flows/<int:pk>/windows/
 # - /api/windows/
@@ -36,19 +38,14 @@ def test_window_details_from_list(api_client, time_window):
     assert result["type"] == "SO1DE1"
 
 @pytest.mark.django_db
-def test_window_flows_relationships(
+def test_window_flows_are_matched_on_request(
     api_client,
     time_window,
+    detection,
     network_flow_tcp,
     network_flow_icmp,
 ):
-    # adding flows to window
-    time_window.network_flows.add(
-        network_flow_tcp,
-        network_flow_icmp,
-    )
-
-    # window -> flows relationship
+    # Flow/window matching is computed from timestamps and the detection's IPs.
     response = api_client.get(f"/api/windows/{time_window.id}/flows/")
     
     assert response.status_code == 200
@@ -101,15 +98,10 @@ def test_window_flows_relationships(
 def test_window_stats(
     api_client,
     time_window,
+    detection,
     network_flow_tcp,
     network_flow_icmp,
 ):
-    # adding flows to window
-    time_window.network_flows.add(
-        network_flow_tcp,
-        network_flow_icmp,
-    )
-
     #verifying stats
     response = api_client.get(f"/api/windows/{time_window.id}/statistics/")
         
@@ -127,20 +119,11 @@ def test_flow_2windows(
     api_client,
     time_window,
     time_window_2,
+    detection,
     network_flow_tcp,
     network_flow_icmp,
 ):
-    # adding flows to window
-    time_window.network_flows.add(
-        network_flow_tcp,
-        network_flow_icmp,
-    )
-
-    time_window_2.network_flows.add(
-        network_flow_tcp,
-    )
-
-    # 1 flow belongs to 2 windows
+    # Flow/window matching is computed for both windows at request time.
     response = api_client.get(f"/api/flows/{network_flow_tcp.id}/windows/")
     
     assert response.status_code == 200
@@ -160,3 +143,35 @@ def test_flow_2windows(
     assert result_tcp_window2["start_timestamp_us"] == "2026-11-23T08:59:30Z"
     assert result_tcp_window2["duration_us"] == "00:01:00"
     assert result_tcp_window2["type"] == "GLOBAL"
+
+
+@pytest.mark.django_db
+def test_flow_window_matching_uses_detection_ips(
+    api_client,
+    time_window,
+    detection,
+    network_flow_tcp,
+):
+    mismatched_flow = NetworkFlow.objects.create(
+        start_timestamp_us=network_flow_tcp.start_timestamp_us,
+        duration_us=network_flow_tcp.duration_us,
+        source_ip="192.168.1.11",
+        destination_ip=network_flow_tcp.destination_ip,
+        source_port=network_flow_tcp.source_port,
+        destination_port=network_flow_tcp.destination_port,
+        protocol=network_flow_tcp.protocol,
+        packet_count=network_flow_tcp.packet_count,
+        byte_count=network_flow_tcp.byte_count,
+        tcp_flags=network_flow_tcp.tcp_flags,
+    )
+
+    response = api_client.get(f"/api/windows/{time_window.id}/flows/")
+
+    assert response.status_code == 200
+    assert response.json()["count"] == 1
+    assert response.json()["results"][0]["id"] == network_flow_tcp.id
+
+    response = api_client.get(f"/api/flows/{mismatched_flow.id}/windows/")
+
+    assert response.status_code == 200
+    assert response.json()["count"] == 0

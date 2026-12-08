@@ -6,7 +6,6 @@ from math import floor
 from core.models import (
     TimeWindow,
     NetworkFlow,
-    WindowFlow,
     Detection,
 )
 
@@ -35,12 +34,10 @@ class Command(BaseCommand):
         windows.append(gen_time_window(50, TimeWindow.WindowType.SOURCE))
 
         # Network flows
-        flows: list[NetworkFlow] = []
-
         for i in range(40):
             i_halved = floor(i / 2)
 
-            flow, _ = NetworkFlow.objects.get_or_create(
+            NetworkFlow.objects.get_or_create(
                 start_timestamp_us=now - timedelta(seconds=6*i),
                 source_ip=f"192.168.1.{i_halved + 10}",
                 destination_ip=f"10.0.0.{i_halved + 1}",
@@ -53,29 +50,6 @@ class Command(BaseCommand):
                     "byte_count": 5000 + i * 100,
                     "tcp_flags": 18,
                 },
-            )
-            flows.append(flow)
-
-        # Many-to-many associations
-        for window in windows:
-            window_end = window.start_timestamp_us + window.duration_us
-
-            # flows wholly in windows
-            matching_flows = [
-                flow for flow in flows
-                if window.start_timestamp_us <= flow.start_timestamp_us < window_end 
-                and flow.start_timestamp_us + flow.duration_us < window_end
-            ]
-
-            WindowFlow.objects.bulk_create(
-                [
-                    WindowFlow(
-                        window=window,
-                        flow=flow,
-                    )
-                    for flow in matching_flows
-                ],
-                ignore_conflicts=True,
             )
 
         # Detections

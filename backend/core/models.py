@@ -45,41 +45,12 @@ class TimeWindow(models.Model):
         default=WindowType.GLOBAL
     )
 
-    # derived
-    network_flows = models.ManyToManyField(
-        "NetworkFlow",
-        through="WindowFlow",
-        through_fields=("window", "flow"),
-        related_name="time_windows",
-    )
-
     def __str__(self):
         return (
             f"TW{self.id}[{self.start_timestamp_us.now().isoformat()} -> "
             f"{(self.start_timestamp_us + self.duration_us).now().isoformat()}] "
             f"{self.get_type_display()}"
         )
-
-class WindowFlow(models.Model):
-    pk = models.CompositePrimaryKey(
-        "window",
-        "flow",
-    )
-
-    window = models.ForeignKey(
-        TimeWindow,
-        on_delete=models.CASCADE,
-        related_name="window_flows"
-    )
-
-    flow = models.ForeignKey(
-        NetworkFlow,
-        on_delete=models.CASCADE,
-        related_name="window_flows"
-    )
-
-    def __str__(self):
-        return f"WF(TW{self.time_window_id}, FL{self.flow_id})"
 
 class Detection(models.Model):
     class Severity(models.TextChoices):

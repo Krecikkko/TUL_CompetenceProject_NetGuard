@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from django.db.models import DateTimeField, ExpressionWrapper, F, Q
 from django.db.models.aggregates import Count, Sum
 from django.http import Http404, JsonResponse
 from django.views.decorators.http import require_GET
@@ -38,7 +39,37 @@ def flows(request, pk=None):
 @require_GET
 def flow_windows(request, pk):
     flow = get_object_or_404(NetworkFlow, pk=pk)
-    windows = flow.time_windows.all()
+    flow_end = flow.start_timestamp_us + flow.duration_us
+    windows = (
+        TimeWindow.objects
+        .annotate(
+            window_end_timestamp_us=ExpressionWrapper(
+                F("start_timestamp_us") + F("duration_us"),
+                output_field=DateTimeField(),
+            )
+        )
+        .filter(
+            start_timestamp_us__lte=flow.start_timestamp_us,
+            window_end_timestamp_us__gte=flow_end,
+        )
+        .filter(
+            Q(type=TimeWindow.WindowType.GLOBAL)
+            | Q(
+                type=TimeWindow.WindowType.SOURCE,
+                detection__source_ip=flow.source_ip,
+            )
+            | Q(
+                type=TimeWindow.WindowType.DESTIN,
+                detection__destination_ip=flow.destination_ip,
+            )
+            | Q(
+                type=TimeWindow.WindowType.SO1DE1,
+                detection__source_ip=flow.source_ip,
+                detection__destination_ip=flow.destination_ip,
+            )
+        )
+        .distinct()
+    )
     serializer = TimeWindowSerializer(windows, many=True)
 
     return JsonResponse({
@@ -68,7 +99,7 @@ def windows(request, pk=None):
 @require_GET
 def window_flows(request, pk):
     window = get_object_or_404(TimeWindow, pk=pk)
-    flows = window.network_flows.all()
+    flows = _flows_for_window(window)
     serializer = NetworkFlowSerializer(flows, many=True)
 
     return JsonResponse({
@@ -76,11 +107,57 @@ def window_flows(request, pk):
         "results": serializer.data,
     })
 
+
+def _flows_for_window(window: TimeWindow):
+    window_end = window.start_timestamp_us + window.duration_us
+    flows = (
+        NetworkFlow.objects
+        .filter(start_timestamp_us__range=(window.start_timestamp_us, window_end))
+        .annotate(
+            end_timestamp_us=ExpressionWrapper(
+                F("start_timestamp_us") + F("duration_us"),
+                output_field=DateTimeField(),
+            )
+        )
+        .filter(end_timestamp_us__range=(window.start_timestamp_us, window_end))
+    )
+
+    if window.type == TimeWindow.WindowType.GLOBAL:
+        return flows
+
+    detection_addresses = window.detection.values_list(
+        "source_ip",
+        "destination_ip",
+    )
+    matching_addresses = Q()
+
+    for source_ip, destination_ip in detection_addresses:
+        if window.type == TimeWindow.WindowType.SOURCE and source_ip is not None:
+            matching_addresses |= Q(source_ip=source_ip)
+        elif window.type == TimeWindow.WindowType.DESTIN and destination_ip is not None:
+            matching_addresses |= Q(destination_ip=destination_ip)
+        elif (
+            window.type == TimeWindow.WindowType.SO1DE1
+            and source_ip is not None
+            and destination_ip is not None
+        ):
+            matching_addresses |= Q(
+                source_ip=source_ip,
+                destination_ip=destination_ip,
+            )
+
+    if not matching_addresses:
+        return flows.none()
+
+    return flows.filter(matching_addresses)
+
+
 @require_GET
 def window_statistics(request, pk):
     window = get_object_or_404(TimeWindow, pk=pk)
 
-    stats = window.network_flows.aggregate(
+    flows = _flows_for_window(window)
+    stats = flows.aggregate(
         total_network_flows=Count("id"),
         total_packets=Sum("packet_count"),
         total_bytes=Sum("byte_count"),
@@ -101,7 +178,7 @@ def window_statistics(request, pk):
         bytes_per_second = 0
 
     active_connections = (
-        window.network_flows.values(
+        flows.values(
             "source_ip",
             "source_port",
             "destination_ip",
