@@ -34,21 +34,27 @@ def main():
     try:
         while True:
 
-            # Receive network flow
-            flow = flow_receiver.receive()
-
-            if flow is None:
+            # Receive a batch of network flows
+            messages = flow_receiver.receive_batch()
+            if not messages:
                 continue
 
-            # Classify flow
-            flow_processor.ClassifyFlow(flow)
+            batch_messages = []
+            for message, flow in messages:
+                # Classify flow
+                flow_processor.ClassifyFlow(flow)
 
-            # Publish alert if generated
-            if alert_crafter.alertQueue.count != 0:
-                alertsToSend = alert_crafter.alertQueue.copy()
-                alert_crafter.alertQueue.clear()
-                for alert in alertsToSend:
-                    alert_producer.produceAlert(alert)
+                # Publish alert if generated
+                if alert_crafter.alertQueue:
+                    alertsToSend = alert_crafter.alertQueue.copy()
+                    alert_crafter.alertQueue.clear()
+                    for alert in alertsToSend:
+                        alert_producer.produceAlert(alert)
+
+                batch_messages.append(message)
+
+            # Commit offsets only after every flow in the batch was processed.
+            flow_receiver.commit_batch(batch_messages)
 
     except KeyboardInterrupt:
         print("Stopping NetGuard Detection Engine...")

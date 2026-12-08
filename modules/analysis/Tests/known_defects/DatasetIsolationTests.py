@@ -44,14 +44,19 @@ def detections(tagged):
     class Consumer:
         def __init__(self, config): pass
         def subscribe(self, topics): pass
-        def commit(self, **kwargs): pass
+        def commit(self, offsets=None, **kwargs): return offsets or []
         def close(self): pass
 
-        def poll(self, timeout=None):
-            try:
-                return next(messages)
-            except StopIteration:
+        def consume(self, num_messages=1, timeout=None):
+            batch = []
+            for _ in range(num_messages):
+                try:
+                    batch.append(next(messages))
+                except StopIteration:
+                    break
+            if not batch:
                 raise KeyboardInterrupt  # how main.py is stopped
+            return batch
 
     class Producer:
         def __init__(self, config): pass

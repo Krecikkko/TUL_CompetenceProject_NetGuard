@@ -1,6 +1,16 @@
-from confluent_kafka import Consumer
+from collections.abc import Sequence
+from confluent_kafka import Consumer, KafkaException, Message, TopicPartition
+from typing import Protocol
 import Decoder
-from WebData import *
+from WebData import WebRecordData
+
+
+class CommittableMessage(Protocol):
+    def topic(self) -> str: ...
+
+    def partition(self) -> int: ...
+
+    def offset(self) -> int: ...
 
 
 class FlowReceiver:
@@ -19,28 +29,45 @@ class FlowReceiver:
         self.consumer = Consumer(config)
         self.consumer.subscribe([topic])
 
-    def receive(self, timeout=1.0) -> WebRecordData | None:
+    def receive_batch(
+        self, max_messages: int = 10, timeout: float = 1.0
+    ) -> list[tuple[Message, WebRecordData]]:
+        messages = self.consumer.consume(
+            num_messages=max_messages,
+            timeout=timeout
+        )
+        decoded_messages = []
 
-        msg = self.consumer.poll(timeout)
+        for msg in messages:
+            if msg is None:
+                continue
+            if msg.error():
+                raise KafkaException(msg.error())
 
-        if msg is None:
-            return None
+            decoded_messages.append((msg, Decoder.decode_message(msg)))
 
-        if msg.error():
-            print(f"Kafka error: {msg.error()}")
-            return None
+        return decoded_messages
 
-        try:
-            flow = Decoder.decode_message(msg)
+    def commit_batch(self, messages: Sequence[CommittableMessage]) -> None:
+        offsets_by_partition: dict[tuple[str, int], int] = {}
+        for msg in messages:
+            key = (msg.topic(), msg.partition())
+            offsets_by_partition[key] = msg.offset() + 1
 
-            # Commit only after successful decoding
-            self.consumer.commit(message=msg)
+        offsets = [
+            TopicPartition(topic, partition, offset)
+            for (topic, partition), offset in offsets_by_partition.items()
+        ]
+        if not offsets:
+            return
 
-            return flow
-
-        except Exception as e:
-            print(f"Message processing error: {e}")
-            return None
+        committed_offsets = self.consumer.commit(
+            offsets=offsets,
+            asynchronous=False
+        )
+        for committed_offset in committed_offsets:
+            if committed_offset.error is not None:
+                raise KafkaException(committed_offset.error)
 
     def close(self):
         self.consumer.close()
