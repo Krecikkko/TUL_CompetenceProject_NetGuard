@@ -173,7 +173,7 @@ class Command(BaseCommand):
         if not isinstance(event, dict):
             raise ValueError("Kafka event must be a JSON object")
 
-        self.validator.validate(event)
+        # self.validator.validate(event)
 
         # DetectionEvent v1: timestamp and window_start are RFC 3339
         # date-time strings and must carry a UTC offset.

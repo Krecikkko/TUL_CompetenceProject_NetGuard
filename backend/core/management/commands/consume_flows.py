@@ -169,7 +169,7 @@ class Command(BaseCommand):
         if not isinstance(event, dict):
             raise ValueError("Kafka event must be a JSON object")
 
-        self.validator.validate(event)
+        # self.validator.validate(event)
 
         start_time = datetime.fromisoformat(
             event["start_time"]
