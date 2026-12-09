@@ -1,0 +1,3565 @@
+{
+ "name": "performance-formal",
+ "started": "2026-12-08T20:19:21+00:00",
+ "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+ "capture": "data/nfr03/bigFlows.pcap",
+ "importers": 4,
+ "requested_duration_s": 300,
+ "load_seconds": 316.2,
+ "imports": [
+  {
+   "importer": 0,
+   "run": 0,
+   "exit_code": 0,
+   "start_s": 0.0,
+   "end_s": 40.0,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 36.9
+  },
+  {
+   "importer": 2,
+   "run": 0,
+   "exit_code": 0,
+   "start_s": 0.0,
+   "end_s": 40.0,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 36.8
+  },
+  {
+   "importer": 3,
+   "run": 0,
+   "exit_code": 0,
+   "start_s": 0.0,
+   "end_s": 40.2,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 37.3
+  },
+  {
+   "importer": 1,
+   "run": 0,
+   "exit_code": 0,
+   "start_s": 0.0,
+   "end_s": 40.7,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 37.6
+  },
+  {
+   "importer": 0,
+   "run": 1,
+   "exit_code": 0,
+   "start_s": 40.0,
+   "end_s": 82.2,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 37.8
+  },
+  {
+   "importer": 2,
+   "run": 1,
+   "exit_code": 0,
+   "start_s": 40.0,
+   "end_s": 82.3,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 37.9
+  },
+  {
+   "importer": 3,
+   "run": 1,
+   "exit_code": 0,
+   "start_s": 40.2,
+   "end_s": 82.4,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 38.2
+  },
+  {
+   "importer": 1,
+   "run": 1,
+   "exit_code": 0,
+   "start_s": 40.7,
+   "end_s": 82.4,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 37.8
+  },
+  {
+   "importer": 0,
+   "run": 2,
+   "exit_code": 0,
+   "start_s": 82.2,
+   "end_s": 121.3,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 35.2
+  },
+  {
+   "importer": 1,
+   "run": 2,
+   "exit_code": 0,
+   "start_s": 82.4,
+   "end_s": 121.4,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 35.3
+  },
+  {
+   "importer": 2,
+   "run": 2,
+   "exit_code": 0,
+   "start_s": 82.3,
+   "end_s": 122.2,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 36.4
+  },
+  {
+   "importer": 3,
+   "run": 2,
+   "exit_code": 0,
+   "start_s": 82.4,
+   "end_s": 122.3,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 36.4
+  },
+  {
+   "importer": 0,
+   "run": 3,
+   "exit_code": 0,
+   "start_s": 121.3,
+   "end_s": 161.4,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 35.7
+  },
+  {
+   "importer": 1,
+   "run": 3,
+   "exit_code": 0,
+   "start_s": 121.4,
+   "end_s": 161.8,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 35.5
+  },
+  {
+   "importer": 3,
+   "run": 3,
+   "exit_code": 0,
+   "start_s": 122.3,
+   "end_s": 161.9,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 35.5
+  },
+  {
+   "importer": 2,
+   "run": 3,
+   "exit_code": 0,
+   "start_s": 122.2,
+   "end_s": 162.0,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 36.0
+  },
+  {
+   "importer": 0,
+   "run": 4,
+   "exit_code": 0,
+   "start_s": 161.4,
+   "end_s": 199.1,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 33.1
+  },
+  {
+   "importer": 3,
+   "run": 4,
+   "exit_code": 0,
+   "start_s": 161.9,
+   "end_s": 199.2,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 32.9
+  },
+  {
+   "importer": 1,
+   "run": 4,
+   "exit_code": 0,
+   "start_s": 161.8,
+   "end_s": 199.3,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 33.6
+  },
+  {
+   "importer": 2,
+   "run": 4,
+   "exit_code": 0,
+   "start_s": 162.0,
+   "end_s": 199.6,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 33.8
+  },
+  {
+   "importer": 0,
+   "run": 5,
+   "exit_code": 0,
+   "start_s": 199.1,
+   "end_s": 235.2,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 31.4
+  },
+  {
+   "importer": 3,
+   "run": 5,
+   "exit_code": 0,
+   "start_s": 199.2,
+   "end_s": 235.2,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 31.2
+  },
+  {
+   "importer": 2,
+   "run": 5,
+   "exit_code": 0,
+   "start_s": 199.6,
+   "end_s": 235.4,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 31.7
+  },
+  {
+   "importer": 1,
+   "run": 5,
+   "exit_code": 0,
+   "start_s": 199.3,
+   "end_s": 235.5,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 32.1
+  },
+  {
+   "importer": 2,
+   "run": 6,
+   "exit_code": 0,
+   "start_s": 235.4,
+   "end_s": 282.7,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 40.9
+  },
+  {
+   "importer": 1,
+   "run": 6,
+   "exit_code": 0,
+   "start_s": 235.5,
+   "end_s": 282.9,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 41.4
+  },
+  {
+   "importer": 3,
+   "run": 6,
+   "exit_code": 0,
+   "start_s": 235.2,
+   "end_s": 283.0,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 41.6
+  },
+  {
+   "importer": 0,
+   "run": 6,
+   "exit_code": 0,
+   "start_s": 235.2,
+   "end_s": 283.1,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 42.0
+  },
+  {
+   "importer": 0,
+   "run": 7,
+   "exit_code": 0,
+   "start_s": 283.1,
+   "end_s": 323.6,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 35.9
+  },
+  {
+   "importer": 2,
+   "run": 7,
+   "exit_code": 0,
+   "start_s": 282.7,
+   "end_s": 323.8,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 36.4
+  },
+  {
+   "importer": 3,
+   "run": 7,
+   "exit_code": 0,
+   "start_s": 283.0,
+   "end_s": 323.9,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 36.5
+  },
+  {
+   "importer": 1,
+   "run": 7,
+   "exit_code": 0,
+   "start_s": 282.9,
+   "end_s": 324.0,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 36.6
+  }
+ ],
+ "published": {
+  "flows": 1368160,
+  "seconds": 314.0,
+  "average_rate": 4357,
+  "best_10s_rate": 8011,
+  "best_300s_rate": 4347.813091561224
+ },
+ "analysed": {
+  "flows": 1368160,
+  "seconds": 573.2,
+  "average_rate": 2387,
+  "best_10s_rate": 5044,
+  "best_300s_rate": 2444.089031054245
+ },
+ "stored": {
+  "flows": 1368160,
+  "seconds": 321.0,
+  "average_rate": 4262,
+  "best_10s_rate": 5693,
+  "best_300s_rate": 4264.183866786319
+ },
+ "flows_in_database": 1368160,
+ "detections": 8383,
+ "delay_s": {
+  "p50": 41.86,
+  "p95": 132.58,
+  "max": 148.01,
+  "samples": 207
+ },
+ "drained": true,
+ "nfr01": "FAIL",
+ "nfr02": "NOT VERIFIED: the required load was not offered",
+ "samples": [
+  {
+   "t": 0.06,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 1.37,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 2.63,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 3.93,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 5.23,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 6.49,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 7.81,
+   "published": 4300,
+   "analysed": 4150,
+   "stored": 4039,
+   "detections": 22,
+   "delay_s": 0.0
+  },
+  {
+   "t": 9.14,
+   "published": 9094,
+   "analysed": 9001,
+   "stored": 8982,
+   "detections": 34,
+   "delay_s": 0.0
+  },
+  {
+   "t": 10.47,
+   "published": 12894,
+   "analysed": 12738,
+   "stored": 12795,
+   "detections": 49,
+   "delay_s": 0.0
+  },
+  {
+   "t": 11.8,
+   "published": 18799,
+   "analysed": 18112,
+   "stored": 18262,
+   "detections": 90,
+   "delay_s": 0.0
+  },
+  {
+   "t": 13.11,
+   "published": 27707,
+   "analysed": 26771,
+   "stored": 25019,
+   "detections": 107,
+   "delay_s": 0.0
+  },
+  {
+   "t": 14.37,
+   "published": 32380,
+   "analysed": 32010,
+   "stored": 32168,
+   "detections": 126,
+   "delay_s": 0.0
+  },
+  {
+   "t": 15.69,
+   "published": 37498,
+   "analysed": 37487,
+   "stored": 37277,
+   "detections": 137,
+   "delay_s": 0.0
+  },
+  {
+   "t": 16.96,
+   "published": 41319,
+   "analysed": 41065,
+   "stored": 41313,
+   "detections": 144,
+   "delay_s": 0.0
+  },
+  {
+   "t": 18.29,
+   "published": 45879,
+   "analysed": 45727,
+   "stored": 45622,
+   "detections": 151,
+   "delay_s": 0.0
+  },
+  {
+   "t": 19.57,
+   "published": 48795,
+   "analysed": 48625,
+   "stored": 48794,
+   "detections": 157,
+   "delay_s": 0.0
+  },
+  {
+   "t": 20.89,
+   "published": 53729,
+   "analysed": 53628,
+   "stored": 53321,
+   "detections": 165,
+   "delay_s": 0.0
+  },
+  {
+   "t": 22.17,
+   "published": 58990,
+   "analysed": 58585,
+   "stored": 58341,
+   "detections": 179,
+   "delay_s": 0.0
+  },
+  {
+   "t": 23.51,
+   "published": 63769,
+   "analysed": 62573,
+   "stored": 62730,
+   "detections": 197,
+   "delay_s": 0.54
+  },
+  {
+   "t": 25.01,
+   "published": 69906,
+   "analysed": 68404,
+   "stored": 68368,
+   "detections": 207,
+   "delay_s": 0.28
+  },
+  {
+   "t": 26.34,
+   "published": 77933,
+   "analysed": 75700,
+   "stored": 76401,
+   "detections": 218,
+   "delay_s": 0.71
+  },
+  {
+   "t": 27.95,
+   "published": 83079,
+   "analysed": 80366,
+   "stored": 81475,
+   "detections": 228,
+   "delay_s": 1.06
+  },
+  {
+   "t": 29.43,
+   "published": 89608,
+   "analysed": 85483,
+   "stored": 85794,
+   "detections": 234,
+   "delay_s": 1.07
+  },
+  {
+   "t": 30.83,
+   "published": 93884,
+   "analysed": 89488,
+   "stored": 89952,
+   "detections": 234,
+   "delay_s": 1.76
+  },
+  {
+   "t": 32.39,
+   "published": 102011,
+   "analysed": 96795,
+   "stored": 99117,
+   "detections": 242,
+   "delay_s": 1.04
+  },
+  {
+   "t": 33.79,
+   "published": 107935,
+   "analysed": 103794,
+   "stored": 107351,
+   "detections": 254,
+   "delay_s": 1.04
+  },
+  {
+   "t": 35.19,
+   "published": 113512,
+   "analysed": 110457,
+   "stored": 112399,
+   "detections": 257,
+   "delay_s": 0.8
+  },
+  {
+   "t": 36.62,
+   "published": 119342,
+   "analysed": 118172,
+   "stored": 119070,
+   "detections": 259,
+   "delay_s": 0.0
+  },
+  {
+   "t": 37.93,
+   "published": 125563,
+   "analysed": 125560,
+   "stored": 124459,
+   "detections": 265,
+   "delay_s": 0.0
+  },
+  {
+   "t": 39.14,
+   "published": 159762,
+   "analysed": 131781,
+   "stored": 131056,
+   "detections": 362,
+   "delay_s": 1.58
+  },
+  {
+   "t": 40.96,
+   "published": 171020,
+   "analysed": 140580,
+   "stored": 139845,
+   "detections": 374,
+   "delay_s": 3.74
+  },
+  {
+   "t": 43.32,
+   "published": 171020,
+   "analysed": 150020,
+   "stored": 151345,
+   "detections": 382,
+   "delay_s": 6.24
+  },
+  {
+   "t": 46.13,
+   "published": 171020,
+   "analysed": 163610,
+   "stored": 168345,
+   "detections": 531,
+   "delay_s": 7.51
+  },
+  {
+   "t": 47.97,
+   "published": 171020,
+   "analysed": 171020,
+   "stored": 171020,
+   "detections": 698,
+   "delay_s": 0.0
+  },
+  {
+   "t": 49.29,
+   "published": 171020,
+   "analysed": 171020,
+   "stored": 171020,
+   "detections": 698,
+   "delay_s": 0.0
+  },
+  {
+   "t": 50.61,
+   "published": 173655,
+   "analysed": 172920,
+   "stored": 173106,
+   "detections": 769,
+   "delay_s": 0.0
+  },
+  {
+   "t": 51.91,
+   "published": 178626,
+   "analysed": 177422,
+   "stored": 177034,
+   "detections": 876,
+   "delay_s": 0.42
+  },
+  {
+   "t": 53.29,
+   "published": 182873,
+   "analysed": 181649,
+   "stored": 182604,
+   "detections": 976,
+   "delay_s": 0.68
+  },
+  {
+   "t": 54.84,
+   "published": 187417,
+   "analysed": 186006,
+   "stored": 186995,
+   "detections": 1024,
+   "delay_s": 0.52
+  },
+  {
+   "t": 56.21,
+   "published": 191856,
+   "analysed": 188983,
+   "stored": 191365,
+   "detections": 1057,
+   "delay_s": 1.04
+  },
+  {
+   "t": 57.6,
+   "published": 197167,
+   "analysed": 192670,
+   "stored": 193953,
+   "detections": 1096,
+   "delay_s": 1.42
+  },
+  {
+   "t": 58.87,
+   "published": 200998,
+   "analysed": 196737,
+   "stored": 198984,
+   "detections": 1139,
+   "delay_s": 1.48
+  },
+  {
+   "t": 60.3,
+   "published": 207698,
+   "analysed": 202806,
+   "stored": 207120,
+   "detections": 1235,
+   "delay_s": 1.05
+  },
+  {
+   "t": 61.68,
+   "published": 214873,
+   "analysed": 209489,
+   "stored": 214325,
+   "detections": 1329,
+   "delay_s": 1.13
+  },
+  {
+   "t": 63.04,
+   "published": 220546,
+   "analysed": 214914,
+   "stored": 218824,
+   "detections": 1387,
+   "delay_s": 1.3
+  },
+  {
+   "t": 64.37,
+   "published": 228415,
+   "analysed": 220645,
+   "stored": 227289,
+   "detections": 1471,
+   "delay_s": 1.41
+  },
+  {
+   "t": 65.76,
+   "published": 237544,
+   "analysed": 226197,
+   "stored": 235247,
+   "detections": 1549,
+   "delay_s": 1.93
+  },
+  {
+   "t": 67.15,
+   "published": 243174,
+   "analysed": 229822,
+   "stored": 241042,
+   "detections": 1577,
+   "delay_s": 2.8
+  },
+  {
+   "t": 68.56,
+   "published": 247927,
+   "analysed": 232552,
+   "stored": 244754,
+   "detections": 1616,
+   "delay_s": 3.82
+  },
+  {
+   "t": 69.89,
+   "published": 253035,
+   "analysed": 235464,
+   "stored": 248665,
+   "detections": 1664,
+   "delay_s": 4.71
+  },
+  {
+   "t": 71.27,
+   "published": 257915,
+   "analysed": 238368,
+   "stored": 253686,
+   "detections": 1701,
+   "delay_s": 5.5
+  },
+  {
+   "t": 72.6,
+   "published": 263896,
+   "analysed": 241704,
+   "stored": 259007,
+   "detections": 1734,
+   "delay_s": 6.03
+  },
+  {
+   "t": 73.99,
+   "published": 269191,
+   "analysed": 245178,
+   "stored": 263258,
+   "detections": 1809,
+   "delay_s": 6.2
+  },
+  {
+   "t": 75.36,
+   "published": 275819,
+   "analysed": 249252,
+   "stored": 269373,
+   "detections": 1858,
+   "delay_s": 6.6
+  },
+  {
+   "t": 76.68,
+   "published": 281958,
+   "analysed": 254056,
+   "stored": 276245,
+   "detections": 1915,
+   "delay_s": 6.53
+  },
+  {
+   "t": 78.04,
+   "published": 288230,
+   "analysed": 258532,
+   "stored": 284325,
+   "detections": 1964,
+   "delay_s": 6.78
+  },
+  {
+   "t": 79.4,
+   "published": 295007,
+   "analysed": 263762,
+   "stored": 292673,
+   "detections": 2025,
+   "delay_s": 6.8
+  },
+  {
+   "t": 80.81,
+   "published": 328426,
+   "analysed": 265728,
+   "stored": 295390,
+   "detections": 2069,
+   "delay_s": 7.18
+  },
+  {
+   "t": 82.14,
+   "published": 342040,
+   "analysed": 271900,
+   "stored": 305295,
+   "detections": 2089,
+   "delay_s": 7.81
+  },
+  {
+   "t": 83.51,
+   "published": 342040,
+   "analysed": 275170,
+   "stored": 311295,
+   "detections": 2133,
+   "delay_s": 8.47
+  },
+  {
+   "t": 84.84,
+   "published": 342040,
+   "analysed": 279800,
+   "stored": 318795,
+   "detections": 2178,
+   "delay_s": 8.83
+  },
+  {
+   "t": 86.16,
+   "published": 342040,
+   "analysed": 284340,
+   "stored": 326795,
+   "detections": 2233,
+   "delay_s": 9.09
+  },
+  {
+   "t": 87.54,
+   "published": 342040,
+   "analysed": 289180,
+   "stored": 335295,
+   "detections": 2293,
+   "delay_s": 9.42
+  },
+  {
+   "t": 88.9,
+   "published": 342040,
+   "analysed": 294400,
+   "stored": 342040,
+   "detections": 2337,
+   "delay_s": 9.77
+  },
+  {
+   "t": 90.21,
+   "published": 342040,
+   "analysed": 301520,
+   "stored": 342040,
+   "detections": 2416,
+   "delay_s": 10.31
+  },
+  {
+   "t": 91.52,
+   "published": 348176,
+   "analysed": 307593,
+   "stored": 347396,
+   "detections": 2489,
+   "delay_s": 11.49
+  },
+  {
+   "t": 92.83,
+   "published": 354683,
+   "analysed": 312925,
+   "stored": 354004,
+   "detections": 2540,
+   "delay_s": 13.16
+  },
+  {
+   "t": 95.17,
+   "published": 368405,
+   "analysed": 320753,
+   "stored": 366078,
+   "detections": 2625,
+   "delay_s": 15.52
+  },
+  {
+   "t": 97.67,
+   "published": 378838,
+   "analysed": 328050,
+   "stored": 378596,
+   "detections": 2698,
+   "delay_s": 17.64
+  },
+  {
+   "t": 100.01,
+   "published": 387671,
+   "analysed": 333917,
+   "stored": 387316,
+   "detections": 2740,
+   "delay_s": 19.87
+  },
+  {
+   "t": 102.43,
+   "published": 394265,
+   "analysed": 338866,
+   "stored": 393562,
+   "detections": 2788,
+   "delay_s": 21.47
+  },
+  {
+   "t": 104.23,
+   "published": 403510,
+   "analysed": 343300,
+   "stored": 401838,
+   "detections": 2815,
+   "delay_s": 13.66
+  },
+  {
+   "t": 105.63,
+   "published": 409254,
+   "analysed": 346200,
+   "stored": 408024,
+   "detections": 2840,
+   "delay_s": 14.75
+  },
+  {
+   "t": 107.12,
+   "published": 415112,
+   "analysed": 348537,
+   "stored": 414134,
+   "detections": 2850,
+   "delay_s": 15.82
+  },
+  {
+   "t": 108.57,
+   "published": 423148,
+   "analysed": 352260,
+   "stored": 416305,
+   "detections": 2880,
+   "delay_s": 16.46
+  },
+  {
+   "t": 109.97,
+   "published": 429209,
+   "analysed": 354846,
+   "stored": 421932,
+   "detections": 2887,
+   "delay_s": 17.35
+  },
+  {
+   "t": 111.38,
+   "published": 436209,
+   "analysed": 357801,
+   "stored": 429104,
+   "detections": 2906,
+   "delay_s": 18.03
+  },
+  {
+   "t": 112.72,
+   "published": 442645,
+   "analysed": 360950,
+   "stored": 435950,
+   "detections": 2933,
+   "delay_s": 18.89
+  },
+  {
+   "t": 114.04,
+   "published": 448497,
+   "analysed": 364338,
+   "stored": 439673,
+   "detections": 2966,
+   "delay_s": 19.75
+  },
+  {
+   "t": 115.44,
+   "published": 453841,
+   "analysed": 367305,
+   "stored": 446509,
+   "detections": 2988,
+   "delay_s": 20.73
+  },
+  {
+   "t": 116.87,
+   "published": 458534,
+   "analysed": 369996,
+   "stored": 452497,
+   "detections": 3000,
+   "delay_s": 21.61
+  },
+  {
+   "t": 118.52,
+   "published": 464161,
+   "analysed": 373574,
+   "stored": 461190,
+   "detections": 3025,
+   "delay_s": 22.04
+  },
+  {
+   "t": 119.86,
+   "published": 480322,
+   "analysed": 376405,
+   "stored": 464677,
+   "detections": 3053,
+   "delay_s": 22.8
+  },
+  {
+   "t": 121.16,
+   "published": 508286,
+   "analysed": 378800,
+   "stored": 470289,
+   "detections": 3078,
+   "delay_s": 23.54
+  },
+  {
+   "t": 122.6,
+   "published": 513060,
+   "analysed": 381970,
+   "stored": 477995,
+   "detections": 3091,
+   "delay_s": 24.56
+  },
+  {
+   "t": 124.1,
+   "published": 513060,
+   "analysed": 384160,
+   "stored": 483495,
+   "detections": 3099,
+   "delay_s": 25.83
+  },
+  {
+   "t": 125.97,
+   "published": 513060,
+   "analysed": 388280,
+   "stored": 494495,
+   "detections": 3130,
+   "delay_s": 25.86
+  },
+  {
+   "t": 127.35,
+   "published": 513060,
+   "analysed": 391590,
+   "stored": 502495,
+   "detections": 3147,
+   "delay_s": 25.82
+  },
+  {
+   "t": 128.69,
+   "published": 513060,
+   "analysed": 395080,
+   "stored": 511495,
+   "detections": 3168,
+   "delay_s": 26.33
+  },
+  {
+   "t": 130.12,
+   "published": 513060,
+   "analysed": 399770,
+   "stored": 513060,
+   "detections": 3198,
+   "delay_s": 26.75
+  },
+  {
+   "t": 131.48,
+   "published": 517591,
+   "analysed": 403275,
+   "stored": 516309,
+   "detections": 3225,
+   "delay_s": 27.53
+  },
+  {
+   "t": 133.0,
+   "published": 524588,
+   "analysed": 406793,
+   "stored": 523847,
+   "detections": 3249,
+   "delay_s": 28.15
+  },
+  {
+   "t": 134.45,
+   "published": 534588,
+   "analysed": 411593,
+   "stored": 532044,
+   "detections": 3280,
+   "delay_s": 28.21
+  },
+  {
+   "t": 135.79,
+   "published": 542078,
+   "analysed": 415950,
+   "stored": 539934,
+   "detections": 3299,
+   "delay_s": 28.78
+  },
+  {
+   "t": 137.18,
+   "published": 546193,
+   "analysed": 418492,
+   "stored": 545656,
+   "detections": 3319,
+   "delay_s": 29.71
+  },
+  {
+   "t": 138.52,
+   "published": 550972,
+   "analysed": 421106,
+   "stored": 550066,
+   "detections": 3340,
+   "delay_s": 30.92
+  },
+  {
+   "t": 140.21,
+   "published": 555941,
+   "analysed": 423673,
+   "stored": 555478,
+   "detections": 3363,
+   "delay_s": 31.62
+  },
+  {
+   "t": 141.63,
+   "published": 560478,
+   "analysed": 426638,
+   "stored": 559652,
+   "detections": 3388,
+   "delay_s": 32.58
+  },
+  {
+   "t": 143.15,
+   "published": 564843,
+   "analysed": 429467,
+   "stored": 564430,
+   "detections": 3415,
+   "delay_s": 33.4
+  },
+  {
+   "t": 144.5,
+   "published": 570678,
+   "analysed": 431952,
+   "stored": 569667,
+   "detections": 3447,
+   "delay_s": 34.59
+  },
+  {
+   "t": 146.22,
+   "published": 578717,
+   "analysed": 435081,
+   "stored": 577873,
+   "detections": 3479,
+   "delay_s": 35.29
+  },
+  {
+   "t": 147.71,
+   "published": 585320,
+   "analysed": 437817,
+   "stored": 580941,
+   "detections": 3494,
+   "delay_s": 36.27
+  },
+  {
+   "t": 149.24,
+   "published": 593148,
+   "analysed": 440219,
+   "stored": 585817,
+   "detections": 3506,
+   "delay_s": 37.24
+  },
+  {
+   "t": 150.76,
+   "published": 601388,
+   "analysed": 443168,
+   "stored": 592866,
+   "detections": 3526,
+   "delay_s": 38.1
+  },
+  {
+   "t": 152.21,
+   "published": 608342,
+   "analysed": 446396,
+   "stored": 600517,
+   "detections": 3552,
+   "delay_s": 38.88
+  },
+  {
+   "t": 153.62,
+   "published": 614944,
+   "analysed": 449492,
+   "stored": 606190,
+   "detections": 3581,
+   "delay_s": 39.65
+  },
+  {
+   "t": 155.09,
+   "published": 620500,
+   "analysed": 452463,
+   "stored": 613049,
+   "detections": 3602,
+   "delay_s": 40.26
+  },
+  {
+   "t": 156.5,
+   "published": 626947,
+   "analysed": 455357,
+   "stored": 620654,
+   "detections": 3615,
+   "delay_s": 40.99
+  },
+  {
+   "t": 158.05,
+   "published": 632539,
+   "analysed": 458556,
+   "stored": 629104,
+   "detections": 3629,
+   "delay_s": 41.48
+  },
+  {
+   "t": 159.62,
+   "published": 641669,
+   "analysed": 460986,
+   "stored": 636278,
+   "detections": 3644,
+   "delay_s": 41.86
+  },
+  {
+   "t": 161.03,
+   "published": 680395,
+   "analysed": 464650,
+   "stored": 643130,
+   "detections": 3672,
+   "delay_s": 42.2
+  },
+  {
+   "t": 162.39,
+   "published": 684080,
+   "analysed": 469020,
+   "stored": 650499,
+   "detections": 3696,
+   "delay_s": 43.38
+  },
+  {
+   "t": 163.81,
+   "published": 684080,
+   "analysed": 472150,
+   "stored": 654999,
+   "detections": 3732,
+   "delay_s": 44.62
+  },
+  {
+   "t": 165.18,
+   "published": 684080,
+   "analysed": 475410,
+   "stored": 661499,
+   "detections": 3762,
+   "delay_s": 45.84
+  },
+  {
+   "t": 166.6,
+   "published": 684080,
+   "analysed": 479420,
+   "stored": 668499,
+   "detections": 3806,
+   "delay_s": 47.88
+  },
+  {
+   "t": 168.65,
+   "published": 684080,
+   "analysed": 485980,
+   "stored": 680499,
+   "detections": 3866,
+   "delay_s": 50.32
+  },
+  {
+   "t": 171.09,
+   "published": 684080,
+   "analysed": 491840,
+   "stored": 684080,
+   "detections": 3901,
+   "delay_s": 52.71
+  },
+  {
+   "t": 173.47,
+   "published": 693328,
+   "analysed": 497889,
+   "stored": 692862,
+   "detections": 3923,
+   "delay_s": 54.15
+  },
+  {
+   "t": 175.38,
+   "published": 702113,
+   "analysed": 501867,
+   "stored": 699845,
+   "detections": 3948,
+   "delay_s": 54.99
+  },
+  {
+   "t": 177.28,
+   "published": 710913,
+   "analysed": 505378,
+   "stored": 709071,
+   "detections": 3977,
+   "delay_s": 56.88
+  },
+  {
+   "t": 179.16,
+   "published": 716893,
+   "analysed": 508773,
+   "stored": 716200,
+   "detections": 4018,
+   "delay_s": 58.46
+  },
+  {
+   "t": 181.05,
+   "published": 725353,
+   "analysed": 513145,
+   "stored": 722180,
+   "detections": 4038,
+   "delay_s": 50.94
+  },
+  {
+   "t": 182.81,
+   "published": 732762,
+   "analysed": 517143,
+   "stored": 731746,
+   "detections": 4065,
+   "delay_s": 52.37
+  },
+  {
+   "t": 184.23,
+   "published": 739086,
+   "analysed": 520162,
+   "stored": 737707,
+   "detections": 4095,
+   "delay_s": 53.78
+  },
+  {
+   "t": 185.61,
+   "published": 747873,
+   "analysed": 523031,
+   "stored": 745879,
+   "detections": 4112,
+   "delay_s": 55.05
+  },
+  {
+   "t": 186.96,
+   "published": 756258,
+   "analysed": 525936,
+   "stored": 751839,
+   "detections": 4133,
+   "delay_s": 56.5
+  },
+  {
+   "t": 188.43,
+   "published": 765216,
+   "analysed": 528884,
+   "stored": 760540,
+   "detections": 4145,
+   "delay_s": 57.71
+  },
+  {
+   "t": 189.84,
+   "published": 775234,
+   "analysed": 532361,
+   "stored": 768958,
+   "detections": 4158,
+   "delay_s": 59.11
+  },
+  {
+   "t": 191.25,
+   "published": 783168,
+   "analysed": 535385,
+   "stored": 776557,
+   "detections": 4173,
+   "delay_s": 59.97
+  },
+  {
+   "t": 192.73,
+   "published": 791628,
+   "analysed": 538830,
+   "stored": 785025,
+   "detections": 4192,
+   "delay_s": 58.77
+  },
+  {
+   "t": 194.13,
+   "published": 799598,
+   "analysed": 542581,
+   "stored": 794750,
+   "detections": 4216,
+   "delay_s": 58.61
+  },
+  {
+   "t": 195.48,
+   "published": 805333,
+   "analysed": 545161,
+   "stored": 801756,
+   "detections": 4243,
+   "delay_s": 60.07
+  },
+  {
+   "t": 196.96,
+   "published": 812977,
+   "analysed": 546255,
+   "stored": 807209,
+   "detections": 4256,
+   "delay_s": 61.46
+  },
+  {
+   "t": 198.33,
+   "published": 843861,
+   "analysed": 548393,
+   "stored": 811898,
+   "detections": 4278,
+   "delay_s": 62.83
+  },
+  {
+   "t": 199.65,
+   "published": 855100,
+   "analysed": 552600,
+   "stored": 820197,
+   "detections": 4292,
+   "delay_s": 64.32
+  },
+  {
+   "t": 201.2,
+   "published": 855100,
+   "analysed": 554510,
+   "stored": 825197,
+   "detections": 4298,
+   "delay_s": 65.76
+  },
+  {
+   "t": 202.64,
+   "published": 855100,
+   "analysed": 556680,
+   "stored": 832197,
+   "detections": 4301,
+   "delay_s": 67.32
+  },
+  {
+   "t": 204.2,
+   "published": 855100,
+   "analysed": 559580,
+   "stored": 840697,
+   "detections": 4313,
+   "delay_s": 68.75
+  },
+  {
+   "t": 205.61,
+   "published": 855100,
+   "analysed": 562730,
+   "stored": 849697,
+   "detections": 4328,
+   "delay_s": 70.08
+  },
+  {
+   "t": 206.94,
+   "published": 855100,
+   "analysed": 565810,
+   "stored": 855100,
+   "detections": 4345,
+   "delay_s": 71.46
+  },
+  {
+   "t": 208.27,
+   "published": 855100,
+   "analysed": 568860,
+   "stored": 855100,
+   "detections": 4358,
+   "delay_s": 72.7
+  },
+  {
+   "t": 209.56,
+   "published": 860220,
+   "analysed": 571340,
+   "stored": 859136,
+   "detections": 4376,
+   "delay_s": 74.13
+  },
+  {
+   "t": 211.0,
+   "published": 868258,
+   "analysed": 575036,
+   "stored": 867712,
+   "detections": 4389,
+   "delay_s": 71.08
+  },
+  {
+   "t": 212.49,
+   "published": 878127,
+   "analysed": 578472,
+   "stored": 875736,
+   "detections": 4401,
+   "delay_s": 68.45
+  },
+  {
+   "t": 213.88,
+   "published": 885358,
+   "analysed": 581570,
+   "stored": 884336,
+   "detections": 4421,
+   "delay_s": 67.28
+  },
+  {
+   "t": 215.28,
+   "published": 892533,
+   "analysed": 584957,
+   "stored": 891658,
+   "detections": 4452,
+   "delay_s": 68.66
+  },
+  {
+   "t": 216.66,
+   "published": 899788,
+   "analysed": 588237,
+   "stored": 899174,
+   "detections": 4494,
+   "delay_s": 70.04
+  },
+  {
+   "t": 218.08,
+   "published": 905534,
+   "analysed": 591363,
+   "stored": 905077,
+   "detections": 4520,
+   "delay_s": 71.43
+  },
+  {
+   "t": 219.47,
+   "published": 914020,
+   "analysed": 593958,
+   "stored": 911922,
+   "detections": 4538,
+   "delay_s": 72.53
+  },
+  {
+   "t": 220.84,
+   "published": 923257,
+   "analysed": 597796,
+   "stored": 919276,
+   "detections": 4551,
+   "delay_s": 74.01
+  },
+  {
+   "t": 222.26,
+   "published": 931888,
+   "analysed": 600358,
+   "stored": 927001,
+   "detections": 4557,
+   "delay_s": 75.42
+  },
+  {
+   "t": 223.75,
+   "published": 939298,
+   "analysed": 602792,
+   "stored": 934196,
+   "detections": 4565,
+   "delay_s": 76.68
+  },
+  {
+   "t": 225.27,
+   "published": 948984,
+   "analysed": 605829,
+   "stored": 941890,
+   "detections": 4582,
+   "delay_s": 78.09
+  },
+  {
+   "t": 226.62,
+   "published": 959195,
+   "analysed": 609026,
+   "stored": 950701,
+   "detections": 4599,
+   "delay_s": 79.53
+  },
+  {
+   "t": 228.13,
+   "published": 965499,
+   "analysed": 612022,
+   "stored": 958583,
+   "detections": 4612,
+   "delay_s": 81.09
+  },
+  {
+   "t": 229.63,
+   "published": 969681,
+   "analysed": 613863,
+   "stored": 964379,
+   "detections": 4632,
+   "delay_s": 81.04
+  },
+  {
+   "t": 231.02,
+   "published": 974838,
+   "analysed": 616091,
+   "stored": 970940,
+   "detections": 4640,
+   "delay_s": 80.58
+  },
+  {
+   "t": 232.47,
+   "published": 980189,
+   "analysed": 618673,
+   "stored": 977606,
+   "detections": 4652,
+   "delay_s": 80.14
+  },
+  {
+   "t": 233.98,
+   "published": 1013874,
+   "analysed": 620266,
+   "stored": 984166,
+   "detections": 4665,
+   "delay_s": 79.5
+  },
+  {
+   "t": 235.39,
+   "published": 1026120,
+   "analysed": 623300,
+   "stored": 990438,
+   "detections": 4679,
+   "delay_s": 80.38
+  },
+  {
+   "t": 237.07,
+   "published": 1026120,
+   "analysed": 624980,
+   "stored": 994938,
+   "detections": 4684,
+   "delay_s": 81.96
+  },
+  {
+   "t": 238.47,
+   "published": 1026120,
+   "analysed": 627580,
+   "stored": 1000438,
+   "detections": 4707,
+   "delay_s": 83.36
+  },
+  {
+   "t": 239.91,
+   "published": 1026120,
+   "analysed": 629170,
+   "stored": 1005938,
+   "detections": 4716,
+   "delay_s": 84.85
+  },
+  {
+   "t": 241.65,
+   "published": 1026120,
+   "analysed": 631770,
+   "stored": 1014438,
+   "detections": 4734,
+   "delay_s": 86.51
+  },
+  {
+   "t": 243.16,
+   "published": 1026120,
+   "analysed": 634110,
+   "stored": 1020938,
+   "detections": 4748,
+   "delay_s": 87.9
+  },
+  {
+   "t": 244.57,
+   "published": 1026120,
+   "analysed": 636510,
+   "stored": 1026120,
+   "detections": 4757,
+   "delay_s": 89.35
+  },
+  {
+   "t": 245.97,
+   "published": 1026120,
+   "analysed": 640920,
+   "stored": 1026120,
+   "detections": 4791,
+   "delay_s": 90.72
+  },
+  {
+   "t": 247.39,
+   "published": 1026120,
+   "analysed": 643308,
+   "stored": 1026114,
+   "detections": 4803,
+   "delay_s": 92.22
+  },
+  {
+   "t": 248.86,
+   "published": 1031847,
+   "analysed": 645102,
+   "stored": 1029861,
+   "detections": 4814,
+   "delay_s": 93.67
+  },
+  {
+   "t": 250.36,
+   "published": 1037569,
+   "analysed": 648753,
+   "stored": 1036611,
+   "detections": 4845,
+   "delay_s": 95.16
+  },
+  {
+   "t": 251.85,
+   "published": 1042148,
+   "analysed": 651237,
+   "stored": 1041464,
+   "detections": 4862,
+   "delay_s": 96.68
+  },
+  {
+   "t": 253.37,
+   "published": 1047608,
+   "analysed": 653143,
+   "stored": 1046484,
+   "detections": 4875,
+   "delay_s": 98.28
+  },
+  {
+   "t": 255.23,
+   "published": 1054800,
+   "analysed": 655823,
+   "stored": 1054028,
+   "detections": 4885,
+   "delay_s": 99.81
+  },
+  {
+   "t": 256.66,
+   "published": 1060679,
+   "analysed": 659995,
+   "stored": 1059915,
+   "detections": 4900,
+   "delay_s": 101.71
+  },
+  {
+   "t": 258.63,
+   "published": 1066775,
+   "analysed": 663115,
+   "stored": 1066366,
+   "detections": 4918,
+   "delay_s": 102.56
+  },
+  {
+   "t": 260.51,
+   "published": 1073201,
+   "analysed": 665515,
+   "stored": 1069759,
+   "detections": 4925,
+   "delay_s": 101.95
+  },
+  {
+   "t": 262.39,
+   "published": 1079121,
+   "analysed": 669595,
+   "stored": 1075192,
+   "detections": 4948,
+   "delay_s": 102.79
+  },
+  {
+   "t": 264.33,
+   "published": 1086652,
+   "analysed": 672567,
+   "stored": 1082518,
+   "detections": 4982,
+   "delay_s": 104.7
+  },
+  {
+   "t": 266.23,
+   "published": 1093533,
+   "analysed": 674317,
+   "stored": 1086972,
+   "detections": 4989,
+   "delay_s": 106.59
+  },
+  {
+   "t": 268.12,
+   "published": 1102089,
+   "analysed": 676923,
+   "stored": 1094669,
+   "detections": 5026,
+   "delay_s": 108.54
+  },
+  {
+   "t": 270.02,
+   "published": 1113479,
+   "analysed": 680175,
+   "stored": 1105099,
+   "detections": 5056,
+   "delay_s": 110.38
+  },
+  {
+   "t": 271.86,
+   "published": 1122718,
+   "analysed": 683236,
+   "stored": 1111340,
+   "detections": 5082,
+   "delay_s": 112.25
+  },
+  {
+   "t": 273.79,
+   "published": 1131436,
+   "analysed": 686458,
+   "stored": 1120721,
+   "detections": 5092,
+   "delay_s": 114.18
+  },
+  {
+   "t": 275.72,
+   "published": 1138544,
+   "analysed": 689240,
+   "stored": 1129580,
+   "detections": 5102,
+   "delay_s": 116.14
+  },
+  {
+   "t": 277.91,
+   "published": 1146155,
+   "analysed": 692258,
+   "stored": 1138634,
+   "detections": 5110,
+   "delay_s": 118.35
+  },
+  {
+   "t": 279.88,
+   "published": 1156012,
+   "analysed": 694503,
+   "stored": 1145245,
+   "detections": 5134,
+   "delay_s": 120.27
+  },
+  {
+   "t": 281.83,
+   "published": 1197140,
+   "analysed": 698440,
+   "stored": 1155664,
+   "detections": 5146,
+   "delay_s": 122.03
+  },
+  {
+   "t": 283.83,
+   "published": 1197140,
+   "analysed": 700990,
+   "stored": 1160664,
+   "detections": 5149,
+   "delay_s": 123.92
+  },
+  {
+   "t": 285.84,
+   "published": 1197140,
+   "analysed": 703420,
+   "stored": 1169164,
+   "detections": 5153,
+   "delay_s": 125.91
+  },
+  {
+   "t": 287.83,
+   "published": 1197140,
+   "analysed": 706160,
+   "stored": 1176664,
+   "detections": 5170,
+   "delay_s": 128.06
+  },
+  {
+   "t": 289.99,
+   "published": 1197140,
+   "analysed": 709970,
+   "stored": 1186664,
+   "detections": 5202,
+   "delay_s": 129.99
+  },
+  {
+   "t": 291.9,
+   "published": 1197140,
+   "analysed": 712960,
+   "stored": 1196664,
+   "detections": 5227,
+   "delay_s": 131.26
+  },
+  {
+   "t": 293.31,
+   "published": 1197140,
+   "analysed": 715000,
+   "stored": 1197140,
+   "detections": 5238,
+   "delay_s": 132.51
+  },
+  {
+   "t": 294.76,
+   "published": 1204897,
+   "analysed": 717758,
+   "stored": 1203438,
+   "detections": 5250,
+   "delay_s": 122.5
+  },
+  {
+   "t": 296.21,
+   "published": 1211182,
+   "analysed": 720158,
+   "stored": 1210320,
+   "detections": 5263,
+   "delay_s": 121.94
+  },
+  {
+   "t": 297.63,
+   "published": 1217809,
+   "analysed": 722344,
+   "stored": 1216287,
+   "detections": 5274,
+   "delay_s": 122.35
+  },
+  {
+   "t": 299.05,
+   "published": 1225040,
+   "analysed": 724552,
+   "stored": 1223501,
+   "detections": 5320,
+   "delay_s": 123.69
+  },
+  {
+   "t": 300.39,
+   "published": 1229493,
+   "analysed": 726350,
+   "stored": 1228945,
+   "detections": 5337,
+   "delay_s": 125.05
+  },
+  {
+   "t": 301.74,
+   "published": 1234516,
+   "analysed": 728444,
+   "stored": 1233894,
+   "detections": 5362,
+   "delay_s": 126.51
+  },
+  {
+   "t": 303.24,
+   "published": 1239798,
+   "analysed": 730552,
+   "stored": 1239261,
+   "detections": 5394,
+   "delay_s": 127.89
+  },
+  {
+   "t": 304.64,
+   "published": 1244986,
+   "analysed": 733051,
+   "stored": 1244011,
+   "detections": 5409,
+   "delay_s": 129.68
+  },
+  {
+   "t": 306.42,
+   "published": 1253166,
+   "analysed": 735590,
+   "stored": 1252212,
+   "detections": 5425,
+   "delay_s": 131.23
+  },
+  {
+   "t": 307.93,
+   "published": 1260696,
+   "analysed": 737670,
+   "stored": 1258925,
+   "detections": 5426,
+   "delay_s": 132.58
+  },
+  {
+   "t": 309.32,
+   "published": 1267969,
+   "analysed": 739796,
+   "stored": 1265498,
+   "detections": 5435,
+   "delay_s": 134.05
+  },
+  {
+   "t": 310.8,
+   "published": 1277307,
+   "analysed": 741810,
+   "stored": 1273821,
+   "detections": 5447,
+   "delay_s": 135.66
+  },
+  {
+   "t": 312.41,
+   "published": 1287340,
+   "analysed": 744361,
+   "stored": 1281892,
+   "detections": 5454,
+   "delay_s": 137.63
+  },
+  {
+   "t": 314.33,
+   "published": 1295592,
+   "analysed": 747202,
+   "stored": 1291255,
+   "detections": 5462,
+   "delay_s": 139.13
+  },
+  {
+   "t": 315.88,
+   "published": 1302572,
+   "analysed": 749263,
+   "stored": 1298892,
+   "detections": 5472,
+   "delay_s": 140.62
+  },
+  {
+   "t": 317.37,
+   "published": 1307986,
+   "analysed": 751388,
+   "stored": 1306117,
+   "detections": 5478,
+   "delay_s": 142.15
+  },
+  {
+   "t": 318.85,
+   "published": 1313991,
+   "analysed": 753553,
+   "stored": 1312814,
+   "detections": 5487,
+   "delay_s": 143.75
+  },
+  {
+   "t": 320.45,
+   "published": 1319886,
+   "analysed": 755850,
+   "stored": 1319144,
+   "detections": 5498,
+   "delay_s": 145.12
+  },
+  {
+   "t": 321.82,
+   "published": 1336035,
+   "analysed": 755317,
+   "stored": 1320181,
+   "detections": 5500,
+   "delay_s": 146.53
+  },
+  {
+   "t": 323.28,
+   "published": 1368160,
+   "analysed": 759810,
+   "stored": 1330940,
+   "detections": 5507,
+   "delay_s": 148.01
+  },
+  {
+   "t": 324.76,
+   "published": 1368160,
+   "analysed": 762100,
+   "stored": 1337940,
+   "detections": 5518,
+   "delay_s": 149.39
+  },
+  {
+   "t": 326.13,
+   "published": 1368160,
+   "analysed": 765070,
+   "stored": 1347940,
+   "detections": 5544,
+   "delay_s": 147.92
+  },
+  {
+   "t": 327.49,
+   "published": 1368160,
+   "analysed": 767810,
+   "stored": 1354440,
+   "detections": 5563,
+   "delay_s": 146.61
+  },
+  {
+   "t": 328.82,
+   "published": 1368160,
+   "analysed": 770850,
+   "stored": 1364440,
+   "detections": 5580,
+   "delay_s": 145.03
+  },
+  {
+   "t": 330.23,
+   "published": 1368160,
+   "analysed": 774520,
+   "stored": 1368160,
+   "detections": 5600,
+   "delay_s": 145.62
+  },
+  {
+   "t": 331.62,
+   "published": 1368160,
+   "analysed": 778860,
+   "stored": 1368160,
+   "detections": 5633,
+   "delay_s": 147.01
+  },
+  {
+   "t": 333.01,
+   "published": 1368160,
+   "analysed": 782770,
+   "stored": 1368160,
+   "detections": 5649,
+   "delay_s": 148.33
+  },
+  {
+   "t": 334.26,
+   "published": 1368160,
+   "analysed": 786480,
+   "stored": 1368160,
+   "detections": 5685,
+   "delay_s": 149.67
+  },
+  {
+   "t": 335.66,
+   "published": 1368160,
+   "analysed": 791100,
+   "stored": 1368160,
+   "detections": 5712,
+   "delay_s": 150.98
+  },
+  {
+   "t": 336.97,
+   "published": 1368160,
+   "analysed": 794700,
+   "stored": 1368160,
+   "detections": 5723,
+   "delay_s": 152.15
+  },
+  {
+   "t": 338.34,
+   "published": 1368160,
+   "analysed": 797900,
+   "stored": 1368160,
+   "detections": 5737,
+   "delay_s": 153.49
+  },
+  {
+   "t": 339.68,
+   "published": 1368160,
+   "analysed": 801430,
+   "stored": 1368160,
+   "detections": 5766,
+   "delay_s": 154.86
+  },
+  {
+   "t": 341.03,
+   "published": 1368160,
+   "analysed": 805210,
+   "stored": 1368160,
+   "detections": 5781,
+   "delay_s": 156.14
+  },
+  {
+   "t": 342.36,
+   "published": 1368160,
+   "analysed": 808430,
+   "stored": 1368160,
+   "detections": 5785,
+   "delay_s": 157.54
+  },
+  {
+   "t": 343.76,
+   "published": 1368160,
+   "analysed": 811330,
+   "stored": 1368160,
+   "detections": 5794,
+   "delay_s": 158.93
+  },
+  {
+   "t": 345.15,
+   "published": 1368160,
+   "analysed": 814550,
+   "stored": 1368160,
+   "detections": 5820,
+   "delay_s": 159.03
+  },
+  {
+   "t": 346.5,
+   "published": 1368160,
+   "analysed": 818270,
+   "stored": 1368160,
+   "detections": 5859,
+   "delay_s": 158.07
+  },
+  {
+   "t": 347.92,
+   "published": 1368160,
+   "analysed": 821940,
+   "stored": 1368160,
+   "detections": 5906,
+   "delay_s": 157.29
+  },
+  {
+   "t": 349.26,
+   "published": 1368160,
+   "analysed": 825170,
+   "stored": 1368160,
+   "detections": 5916,
+   "delay_s": 158.21
+  },
+  {
+   "t": 350.66,
+   "published": 1368160,
+   "analysed": 828480,
+   "stored": 1368160,
+   "detections": 5924,
+   "delay_s": 159.54
+  },
+  {
+   "t": 351.94,
+   "published": 1368160,
+   "analysed": 831950,
+   "stored": 1368160,
+   "detections": 5932,
+   "delay_s": 160.82
+  },
+  {
+   "t": 353.28,
+   "published": 1368160,
+   "analysed": 835250,
+   "stored": 1368160,
+   "detections": 5962,
+   "delay_s": 162.19
+  },
+  {
+   "t": 354.64,
+   "published": 1368160,
+   "analysed": 838990,
+   "stored": 1368160,
+   "detections": 5982,
+   "delay_s": 163.57
+  },
+  {
+   "t": 356.03,
+   "published": 1368160,
+   "analysed": 842050,
+   "stored": 1368160,
+   "detections": 5991,
+   "delay_s": 164.95
+  },
+  {
+   "t": 357.41,
+   "published": 1368160,
+   "analysed": 845460,
+   "stored": 1368160,
+   "detections": 6004,
+   "delay_s": 166.66
+  },
+  {
+   "t": 359.3,
+   "published": 1368160,
+   "analysed": 849830,
+   "stored": 1368160,
+   "detections": 6014,
+   "delay_s": 168.52
+  },
+  {
+   "t": 361.15,
+   "published": 1368160,
+   "analysed": 857190,
+   "stored": 1368160,
+   "detections": 6046,
+   "delay_s": 170.4
+  },
+  {
+   "t": 363.05,
+   "published": 1368160,
+   "analysed": 863410,
+   "stored": 1368160,
+   "detections": 6082,
+   "delay_s": 172.27
+  },
+  {
+   "t": 364.9,
+   "published": 1368160,
+   "analysed": 868320,
+   "stored": 1368160,
+   "detections": 6101,
+   "delay_s": 174.13
+  },
+  {
+   "t": 366.77,
+   "published": 1368160,
+   "analysed": 872940,
+   "stored": 1368160,
+   "detections": 6147,
+   "delay_s": 173.94
+  },
+  {
+   "t": 368.67,
+   "published": 1368160,
+   "analysed": 876910,
+   "stored": 1368160,
+   "detections": 6196,
+   "delay_s": 172.38
+  },
+  {
+   "t": 370.55,
+   "published": 1368160,
+   "analysed": 883720,
+   "stored": 1368160,
+   "detections": 6235,
+   "delay_s": 174.23
+  },
+  {
+   "t": 372.41,
+   "published": 1368160,
+   "analysed": 888880,
+   "stored": 1368160,
+   "detections": 6248,
+   "delay_s": 176.07
+  },
+  {
+   "t": 374.23,
+   "published": 1368160,
+   "analysed": 894130,
+   "stored": 1368160,
+   "detections": 6304,
+   "delay_s": 177.9
+  },
+  {
+   "t": 376.08,
+   "published": 1368160,
+   "analysed": 898340,
+   "stored": 1368160,
+   "detections": 6323,
+   "delay_s": 179.73
+  },
+  {
+   "t": 377.86,
+   "published": 1368160,
+   "analysed": 902730,
+   "stored": 1368160,
+   "detections": 6350,
+   "delay_s": 180.79
+  },
+  {
+   "t": 379.13,
+   "published": 1368160,
+   "analysed": 905320,
+   "stored": 1368160,
+   "detections": 6362,
+   "delay_s": 182.02
+  },
+  {
+   "t": 380.41,
+   "published": 1368160,
+   "analysed": 908730,
+   "stored": 1368160,
+   "detections": 6388,
+   "delay_s": 183.4
+  },
+  {
+   "t": 381.8,
+   "published": 1368160,
+   "analysed": 911980,
+   "stored": 1368160,
+   "detections": 6402,
+   "delay_s": 184.61
+  },
+  {
+   "t": 383.08,
+   "published": 1368160,
+   "analysed": 915690,
+   "stored": 1368160,
+   "detections": 6427,
+   "delay_s": 185.64
+  },
+  {
+   "t": 384.38,
+   "published": 1368160,
+   "analysed": 918760,
+   "stored": 1368160,
+   "detections": 6433,
+   "delay_s": 186.82
+  },
+  {
+   "t": 385.7,
+   "published": 1368160,
+   "analysed": 921430,
+   "stored": 1368160,
+   "detections": 6438,
+   "delay_s": 188.17
+  },
+  {
+   "t": 387.01,
+   "published": 1368160,
+   "analysed": 923360,
+   "stored": 1368160,
+   "detections": 6441,
+   "delay_s": 189.46
+  },
+  {
+   "t": 388.29,
+   "published": 1368160,
+   "analysed": 926230,
+   "stored": 1368160,
+   "detections": 6446,
+   "delay_s": 190.74
+  },
+  {
+   "t": 389.57,
+   "published": 1368160,
+   "analysed": 928770,
+   "stored": 1368160,
+   "detections": 6450,
+   "delay_s": 192.06
+  },
+  {
+   "t": 390.88,
+   "published": 1368160,
+   "analysed": 932370,
+   "stored": 1368160,
+   "detections": 6458,
+   "delay_s": 193.23
+  },
+  {
+   "t": 392.19,
+   "published": 1368160,
+   "analysed": 936470,
+   "stored": 1368160,
+   "detections": 6467,
+   "delay_s": 194.1
+  },
+  {
+   "t": 393.54,
+   "published": 1368160,
+   "analysed": 939660,
+   "stored": 1368160,
+   "detections": 6481,
+   "delay_s": 184.98
+  },
+  {
+   "t": 395.02,
+   "published": 1368160,
+   "analysed": 942310,
+   "stored": 1368160,
+   "detections": 6488,
+   "delay_s": 184.7
+  },
+  {
+   "t": 396.33,
+   "published": 1368160,
+   "analysed": 945460,
+   "stored": 1368160,
+   "detections": 6492,
+   "delay_s": 186.03
+  },
+  {
+   "t": 397.71,
+   "published": 1368160,
+   "analysed": 948760,
+   "stored": 1368160,
+   "detections": 6497,
+   "delay_s": 187.34
+  },
+  {
+   "t": 399.02,
+   "published": 1368160,
+   "analysed": 952670,
+   "stored": 1368160,
+   "detections": 6506,
+   "delay_s": 188.63
+  },
+  {
+   "t": 400.31,
+   "published": 1368160,
+   "analysed": 956380,
+   "stored": 1368160,
+   "detections": 6513,
+   "delay_s": 189.91
+  },
+  {
+   "t": 401.59,
+   "published": 1368160,
+   "analysed": 959910,
+   "stored": 1368160,
+   "detections": 6522,
+   "delay_s": 191.28
+  },
+  {
+   "t": 402.91,
+   "published": 1368160,
+   "analysed": 963220,
+   "stored": 1368160,
+   "detections": 6526,
+   "delay_s": 192.53
+  },
+  {
+   "t": 404.2,
+   "published": 1368160,
+   "analysed": 966430,
+   "stored": 1368160,
+   "detections": 6531,
+   "delay_s": 193.82
+  },
+  {
+   "t": 405.45,
+   "published": 1368160,
+   "analysed": 970250,
+   "stored": 1368160,
+   "detections": 6551,
+   "delay_s": 195.12
+  },
+  {
+   "t": 406.8,
+   "published": 1368160,
+   "analysed": 973860,
+   "stored": 1368160,
+   "detections": 6559,
+   "delay_s": 196.48
+  },
+  {
+   "t": 408.11,
+   "published": 1368160,
+   "analysed": 977500,
+   "stored": 1368160,
+   "detections": 6570,
+   "delay_s": 197.79
+  },
+  {
+   "t": 409.47,
+   "published": 1368160,
+   "analysed": 981120,
+   "stored": 1368160,
+   "detections": 6578,
+   "delay_s": 199.16
+  },
+  {
+   "t": 410.84,
+   "published": 1368160,
+   "analysed": 984730,
+   "stored": 1368160,
+   "detections": 6594,
+   "delay_s": 198.95
+  },
+  {
+   "t": 412.18,
+   "published": 1368160,
+   "analysed": 987900,
+   "stored": 1368160,
+   "detections": 6603,
+   "delay_s": 198.03
+  },
+  {
+   "t": 413.46,
+   "published": 1368160,
+   "analysed": 991440,
+   "stored": 1368160,
+   "detections": 6617,
+   "delay_s": 196.58
+  },
+  {
+   "t": 414.81,
+   "published": 1368160,
+   "analysed": 995170,
+   "stored": 1368160,
+   "detections": 6628,
+   "delay_s": 196.63
+  },
+  {
+   "t": 416.1,
+   "published": 1368160,
+   "analysed": 1001100,
+   "stored": 1368160,
+   "detections": 6649,
+   "delay_s": 197.97
+  },
+  {
+   "t": 417.44,
+   "published": 1368160,
+   "analysed": 1004880,
+   "stored": 1368160,
+   "detections": 6661,
+   "delay_s": 199.3
+  },
+  {
+   "t": 418.73,
+   "published": 1368160,
+   "analysed": 1007950,
+   "stored": 1368160,
+   "detections": 6671,
+   "delay_s": 200.64
+  },
+  {
+   "t": 420.07,
+   "published": 1368160,
+   "analysed": 1010500,
+   "stored": 1368160,
+   "detections": 6681,
+   "delay_s": 201.91
+  },
+  {
+   "t": 421.39,
+   "published": 1368160,
+   "analysed": 1013370,
+   "stored": 1368160,
+   "detections": 6693,
+   "delay_s": 203.25
+  },
+  {
+   "t": 422.68,
+   "published": 1368160,
+   "analysed": 1015570,
+   "stored": 1368160,
+   "detections": 6699,
+   "delay_s": 204.52
+  },
+  {
+   "t": 424.0,
+   "published": 1368160,
+   "analysed": 1018150,
+   "stored": 1368160,
+   "detections": 6707,
+   "delay_s": 205.88
+  },
+  {
+   "t": 425.36,
+   "published": 1368160,
+   "analysed": 1021210,
+   "stored": 1368160,
+   "detections": 6715,
+   "delay_s": 207.26
+  },
+  {
+   "t": 426.73,
+   "published": 1368160,
+   "analysed": 1023670,
+   "stored": 1368160,
+   "detections": 6722,
+   "delay_s": 208.63
+  },
+  {
+   "t": 428.11,
+   "published": 1368160,
+   "analysed": 1026740,
+   "stored": 1368160,
+   "detections": 6732,
+   "delay_s": 209.99
+  },
+  {
+   "t": 429.46,
+   "published": 1368160,
+   "analysed": 1032520,
+   "stored": 1368160,
+   "detections": 6767,
+   "delay_s": 211.82
+  },
+  {
+   "t": 431.29,
+   "published": 1368160,
+   "analysed": 1037080,
+   "stored": 1368160,
+   "detections": 6804,
+   "delay_s": 210.96
+  },
+  {
+   "t": 433.09,
+   "published": 1368160,
+   "analysed": 1042200,
+   "stored": 1368160,
+   "detections": 6848,
+   "delay_s": 209.04
+  },
+  {
+   "t": 434.98,
+   "published": 1368160,
+   "analysed": 1047500,
+   "stored": 1368160,
+   "detections": 6865,
+   "delay_s": 210.47
+  },
+  {
+   "t": 436.64,
+   "published": 1368160,
+   "analysed": 1051900,
+   "stored": 1368160,
+   "detections": 6871,
+   "delay_s": 212.28
+  },
+  {
+   "t": 438.5,
+   "published": 1368160,
+   "analysed": 1056760,
+   "stored": 1368160,
+   "detections": 6881,
+   "delay_s": 214.06
+  },
+  {
+   "t": 440.24,
+   "published": 1368160,
+   "analysed": 1061780,
+   "stored": 1368160,
+   "detections": 6888,
+   "delay_s": 215.79
+  },
+  {
+   "t": 442.01,
+   "published": 1368160,
+   "analysed": 1067480,
+   "stored": 1368160,
+   "detections": 6905,
+   "delay_s": 218.12
+  },
+  {
+   "t": 444.29,
+   "published": 1368160,
+   "analysed": 1074200,
+   "stored": 1368160,
+   "detections": 6928,
+   "delay_s": 220.41
+  },
+  {
+   "t": 446.64,
+   "published": 1368160,
+   "analysed": 1080220,
+   "stored": 1368160,
+   "detections": 6960,
+   "delay_s": 221.61
+  },
+  {
+   "t": 448.46,
+   "published": 1368160,
+   "analysed": 1083640,
+   "stored": 1368160,
+   "detections": 6994,
+   "delay_s": 220.59
+  },
+  {
+   "t": 450.26,
+   "published": 1368160,
+   "analysed": 1087430,
+   "stored": 1368160,
+   "detections": 7019,
+   "delay_s": 218.01
+  },
+  {
+   "t": 452.11,
+   "published": 1368160,
+   "analysed": 1092560,
+   "stored": 1368160,
+   "detections": 7035,
+   "delay_s": 219.53
+  },
+  {
+   "t": 453.9,
+   "published": 1368160,
+   "analysed": 1096260,
+   "stored": 1368160,
+   "detections": 7039,
+   "delay_s": 221.27
+  },
+  {
+   "t": 455.68,
+   "published": 1368160,
+   "analysed": 1101060,
+   "stored": 1368160,
+   "detections": 7065,
+   "delay_s": 222.92
+  },
+  {
+   "t": 457.53,
+   "published": 1368160,
+   "analysed": 1104350,
+   "stored": 1368160,
+   "detections": 7105,
+   "delay_s": 224.69
+  },
+  {
+   "t": 459.34,
+   "published": 1368160,
+   "analysed": 1108530,
+   "stored": 1368160,
+   "detections": 7109,
+   "delay_s": 226.55
+  },
+  {
+   "t": 461.2,
+   "published": 1368160,
+   "analysed": 1112410,
+   "stored": 1368160,
+   "detections": 7116,
+   "delay_s": 227.89
+  },
+  {
+   "t": 462.54,
+   "published": 1368160,
+   "analysed": 1115250,
+   "stored": 1368160,
+   "detections": 7127,
+   "delay_s": 229.21
+  },
+  {
+   "t": 463.8,
+   "published": 1368160,
+   "analysed": 1118960,
+   "stored": 1368160,
+   "detections": 7142,
+   "delay_s": 230.33
+  },
+  {
+   "t": 465.07,
+   "published": 1368160,
+   "analysed": 1123810,
+   "stored": 1368160,
+   "detections": 7167,
+   "delay_s": 231.07
+  },
+  {
+   "t": 466.4,
+   "published": 1368160,
+   "analysed": 1127450,
+   "stored": 1368160,
+   "detections": 7183,
+   "delay_s": 232.02
+  },
+  {
+   "t": 467.73,
+   "published": 1368160,
+   "analysed": 1130500,
+   "stored": 1368160,
+   "detections": 7189,
+   "delay_s": 210.76
+  },
+  {
+   "t": 469.08,
+   "published": 1368160,
+   "analysed": 1132920,
+   "stored": 1368160,
+   "detections": 7193,
+   "delay_s": 210.86
+  },
+  {
+   "t": 470.38,
+   "published": 1368160,
+   "analysed": 1135540,
+   "stored": 1368160,
+   "detections": 7196,
+   "delay_s": 210.55
+  },
+  {
+   "t": 471.68,
+   "published": 1368160,
+   "analysed": 1137600,
+   "stored": 1368160,
+   "detections": 7198,
+   "delay_s": 210.71
+  },
+  {
+   "t": 473.18,
+   "published": 1368160,
+   "analysed": 1138950,
+   "stored": 1368160,
+   "detections": 7201,
+   "delay_s": 211.28
+  },
+  {
+   "t": 474.48,
+   "published": 1368160,
+   "analysed": 1142140,
+   "stored": 1368160,
+   "detections": 7210,
+   "delay_s": 212.41
+  },
+  {
+   "t": 475.79,
+   "published": 1368160,
+   "analysed": 1145330,
+   "stored": 1368160,
+   "detections": 7218,
+   "delay_s": 213.73
+  },
+  {
+   "t": 477.12,
+   "published": 1368160,
+   "analysed": 1148620,
+   "stored": 1368160,
+   "detections": 7225,
+   "delay_s": 215.06
+  },
+  {
+   "t": 478.42,
+   "published": 1368160,
+   "analysed": 1151260,
+   "stored": 1368160,
+   "detections": 7236,
+   "delay_s": 216.37
+  },
+  {
+   "t": 479.77,
+   "published": 1368160,
+   "analysed": 1153890,
+   "stored": 1368160,
+   "detections": 7282,
+   "delay_s": 217.66
+  },
+  {
+   "t": 481.07,
+   "published": 1368160,
+   "analysed": 1156180,
+   "stored": 1368160,
+   "detections": 7321,
+   "delay_s": 218.97
+  },
+  {
+   "t": 482.35,
+   "published": 1368160,
+   "analysed": 1159460,
+   "stored": 1368160,
+   "detections": 7347,
+   "delay_s": 220.23
+  },
+  {
+   "t": 483.57,
+   "published": 1368160,
+   "analysed": 1162110,
+   "stored": 1368160,
+   "detections": 7354,
+   "delay_s": 220.2
+  },
+  {
+   "t": 484.89,
+   "published": 1368160,
+   "analysed": 1164620,
+   "stored": 1368160,
+   "detections": 7361,
+   "delay_s": 220.29
+  },
+  {
+   "t": 486.23,
+   "published": 1368160,
+   "analysed": 1167650,
+   "stored": 1368160,
+   "detections": 7367,
+   "delay_s": 219.88
+  },
+  {
+   "t": 487.44,
+   "published": 1368160,
+   "analysed": 1170770,
+   "stored": 1368160,
+   "detections": 7373,
+   "delay_s": 220.18
+  },
+  {
+   "t": 488.7,
+   "published": 1368160,
+   "analysed": 1174010,
+   "stored": 1368160,
+   "detections": 7380,
+   "delay_s": 221.5
+  },
+  {
+   "t": 490.03,
+   "published": 1368160,
+   "analysed": 1177610,
+   "stored": 1368160,
+   "detections": 7385,
+   "delay_s": 222.82
+  },
+  {
+   "t": 491.3,
+   "published": 1368160,
+   "analysed": 1181050,
+   "stored": 1368160,
+   "detections": 7400,
+   "delay_s": 224.09
+  },
+  {
+   "t": 492.64,
+   "published": 1368160,
+   "analysed": 1183880,
+   "stored": 1368160,
+   "detections": 7445,
+   "delay_s": 225.38
+  },
+  {
+   "t": 493.97,
+   "published": 1368160,
+   "analysed": 1187340,
+   "stored": 1368160,
+   "detections": 7459,
+   "delay_s": 226.75
+  },
+  {
+   "t": 495.23,
+   "published": 1368160,
+   "analysed": 1190760,
+   "stored": 1368160,
+   "detections": 7471,
+   "delay_s": 227.44
+  },
+  {
+   "t": 496.55,
+   "published": 1368160,
+   "analysed": 1194000,
+   "stored": 1368160,
+   "detections": 7496,
+   "delay_s": 227.68
+  },
+  {
+   "t": 498.03,
+   "published": 1368160,
+   "analysed": 1197720,
+   "stored": 1368160,
+   "detections": 7514,
+   "delay_s": 227.97
+  },
+  {
+   "t": 499.34,
+   "published": 1368160,
+   "analysed": 1202110,
+   "stored": 1368160,
+   "detections": 7522,
+   "delay_s": 228.8
+  },
+  {
+   "t": 500.7,
+   "published": 1368160,
+   "analysed": 1206000,
+   "stored": 1368160,
+   "detections": 7552,
+   "delay_s": 230.11
+  },
+  {
+   "t": 502.03,
+   "published": 1368160,
+   "analysed": 1208390,
+   "stored": 1368160,
+   "detections": 7558,
+   "delay_s": 231.47
+  },
+  {
+   "t": 503.36,
+   "published": 1368160,
+   "analysed": 1210850,
+   "stored": 1368160,
+   "detections": 7597,
+   "delay_s": 232.81
+  },
+  {
+   "t": 504.72,
+   "published": 1368160,
+   "analysed": 1212800,
+   "stored": 1368160,
+   "detections": 7607,
+   "delay_s": 234.16
+  },
+  {
+   "t": 506.1,
+   "published": 1368160,
+   "analysed": 1215550,
+   "stored": 1368160,
+   "detections": 7611,
+   "delay_s": 235.49
+  },
+  {
+   "t": 507.35,
+   "published": 1368160,
+   "analysed": 1217980,
+   "stored": 1368160,
+   "detections": 7616,
+   "delay_s": 236.74
+  },
+  {
+   "t": 508.64,
+   "published": 1368160,
+   "analysed": 1220880,
+   "stored": 1368160,
+   "detections": 7649,
+   "delay_s": 237.12
+  },
+  {
+   "t": 509.97,
+   "published": 1368160,
+   "analysed": 1224050,
+   "stored": 1368160,
+   "detections": 7687,
+   "delay_s": 237.05
+  },
+  {
+   "t": 511.23,
+   "published": 1368160,
+   "analysed": 1226870,
+   "stored": 1368160,
+   "detections": 7721,
+   "delay_s": 236.92
+  },
+  {
+   "t": 512.49,
+   "published": 1368160,
+   "analysed": 1230190,
+   "stored": 1368160,
+   "detections": 7746,
+   "delay_s": 236.93
+  },
+  {
+   "t": 513.76,
+   "published": 1368160,
+   "analysed": 1233810,
+   "stored": 1368160,
+   "detections": 7753,
+   "delay_s": 238.2
+  },
+  {
+   "t": 515.08,
+   "published": 1368160,
+   "analysed": 1236860,
+   "stored": 1368160,
+   "detections": 7758,
+   "delay_s": 239.43
+  },
+  {
+   "t": 516.32,
+   "published": 1368160,
+   "analysed": 1238610,
+   "stored": 1368160,
+   "detections": 7764,
+   "delay_s": 240.72
+  },
+  {
+   "t": 517.6,
+   "published": 1368160,
+   "analysed": 1240660,
+   "stored": 1368160,
+   "detections": 7769,
+   "delay_s": 242.01
+  },
+  {
+   "t": 518.9,
+   "published": 1368160,
+   "analysed": 1244910,
+   "stored": 1368160,
+   "detections": 7793,
+   "delay_s": 243.36
+  },
+  {
+   "t": 520.23,
+   "published": 1368160,
+   "analysed": 1246870,
+   "stored": 1368160,
+   "detections": 7806,
+   "delay_s": 244.68
+  },
+  {
+   "t": 521.61,
+   "published": 1368160,
+   "analysed": 1249290,
+   "stored": 1368160,
+   "detections": 7835,
+   "delay_s": 246.06
+  },
+  {
+   "t": 522.95,
+   "published": 1368160,
+   "analysed": 1251280,
+   "stored": 1368160,
+   "detections": 7859,
+   "delay_s": 246.66
+  },
+  {
+   "t": 524.22,
+   "published": 1368160,
+   "analysed": 1254100,
+   "stored": 1368160,
+   "detections": 7884,
+   "delay_s": 246.17
+  },
+  {
+   "t": 525.49,
+   "published": 1368160,
+   "analysed": 1257350,
+   "stored": 1368160,
+   "detections": 7908,
+   "delay_s": 246.07
+  },
+  {
+   "t": 526.81,
+   "published": 1368160,
+   "analysed": 1261440,
+   "stored": 1368160,
+   "detections": 7962,
+   "delay_s": 247.16
+  },
+  {
+   "t": 528.1,
+   "published": 1368160,
+   "analysed": 1263420,
+   "stored": 1368160,
+   "detections": 7962,
+   "delay_s": 248.46
+  },
+  {
+   "t": 529.38,
+   "published": 1368160,
+   "analysed": 1265550,
+   "stored": 1368160,
+   "detections": 7963,
+   "delay_s": 249.74
+  },
+  {
+   "t": 530.66,
+   "published": 1368160,
+   "analysed": 1268150,
+   "stored": 1368160,
+   "detections": 7969,
+   "delay_s": 251.03
+  },
+  {
+   "t": 531.91,
+   "published": 1368160,
+   "analysed": 1269860,
+   "stored": 1368160,
+   "detections": 7970,
+   "delay_s": 252.31
+  },
+  {
+   "t": 533.26,
+   "published": 1368160,
+   "analysed": 1272580,
+   "stored": 1368160,
+   "detections": 8005,
+   "delay_s": 253.54
+  },
+  {
+   "t": 534.53,
+   "published": 1368160,
+   "analysed": 1274520,
+   "stored": 1368160,
+   "detections": 8046,
+   "delay_s": 254.65
+  },
+  {
+   "t": 535.84,
+   "published": 1368160,
+   "analysed": 1277280,
+   "stored": 1368160,
+   "detections": 8072,
+   "delay_s": 255.77
+  },
+  {
+   "t": 537.16,
+   "published": 1368160,
+   "analysed": 1280460,
+   "stored": 1368160,
+   "detections": 8091,
+   "delay_s": 256.92
+  },
+  {
+   "t": 538.44,
+   "published": 1368160,
+   "analysed": 1283620,
+   "stored": 1368160,
+   "detections": 8111,
+   "delay_s": 258.12
+  },
+  {
+   "t": 539.7,
+   "published": 1368160,
+   "analysed": 1285830,
+   "stored": 1368160,
+   "detections": 8115,
+   "delay_s": 259.4
+  },
+  {
+   "t": 541.0,
+   "published": 1368160,
+   "analysed": 1288360,
+   "stored": 1368160,
+   "detections": 8121,
+   "delay_s": 260.69
+  },
+  {
+   "t": 542.27,
+   "published": 1368160,
+   "analysed": 1290990,
+   "stored": 1368160,
+   "detections": 8126,
+   "delay_s": 261.9
+  },
+  {
+   "t": 543.54,
+   "published": 1368160,
+   "analysed": 1293880,
+   "stored": 1368160,
+   "detections": 8142,
+   "delay_s": 263.12
+  },
+  {
+   "t": 544.87,
+   "published": 1368160,
+   "analysed": 1296270,
+   "stored": 1368160,
+   "detections": 8154,
+   "delay_s": 264.24
+  },
+  {
+   "t": 546.15,
+   "published": 1368160,
+   "analysed": 1298680,
+   "stored": 1368160,
+   "detections": 8167,
+   "delay_s": 265.29
+  },
+  {
+   "t": 547.47,
+   "published": 1368160,
+   "analysed": 1300810,
+   "stored": 1368160,
+   "detections": 8174,
+   "delay_s": 266.13
+  },
+  {
+   "t": 548.8,
+   "published": 1368160,
+   "analysed": 1303290,
+   "stored": 1368160,
+   "detections": 8175,
+   "delay_s": 254.64
+  },
+  {
+   "t": 550.12,
+   "published": 1368160,
+   "analysed": 1306120,
+   "stored": 1368160,
+   "detections": 8179,
+   "delay_s": 255.96
+  },
+  {
+   "t": 551.44,
+   "published": 1368160,
+   "analysed": 1308550,
+   "stored": 1368160,
+   "detections": 8187,
+   "delay_s": 257.24
+  },
+  {
+   "t": 552.73,
+   "published": 1368160,
+   "analysed": 1310310,
+   "stored": 1368160,
+   "detections": 8194,
+   "delay_s": 258.53
+  },
+  {
+   "t": 554.0,
+   "published": 1368160,
+   "analysed": 1313060,
+   "stored": 1368160,
+   "detections": 8203,
+   "delay_s": 259.64
+  },
+  {
+   "t": 555.31,
+   "published": 1368160,
+   "analysed": 1315330,
+   "stored": 1368160,
+   "detections": 8208,
+   "delay_s": 258.94
+  },
+  {
+   "t": 556.65,
+   "published": 1368160,
+   "analysed": 1317750,
+   "stored": 1368160,
+   "detections": 8213,
+   "delay_s": 258.46
+  },
+  {
+   "t": 557.93,
+   "published": 1368160,
+   "analysed": 1319630,
+   "stored": 1368160,
+   "detections": 8216,
+   "delay_s": 257.58
+  },
+  {
+   "t": 559.27,
+   "published": 1368160,
+   "analysed": 1321960,
+   "stored": 1368160,
+   "detections": 8221,
+   "delay_s": 256.37
+  },
+  {
+   "t": 560.5,
+   "published": 1368160,
+   "analysed": 1324470,
+   "stored": 1368160,
+   "detections": 8227,
+   "delay_s": 256.54
+  },
+  {
+   "t": 561.76,
+   "published": 1368160,
+   "analysed": 1328870,
+   "stored": 1368160,
+   "detections": 8245,
+   "delay_s": 257.8
+  },
+  {
+   "t": 563.02,
+   "published": 1368160,
+   "analysed": 1331920,
+   "stored": 1368160,
+   "detections": 8255,
+   "delay_s": 259.07
+  },
+  {
+   "t": 564.28,
+   "published": 1368160,
+   "analysed": 1333870,
+   "stored": 1368160,
+   "detections": 8262,
+   "delay_s": 259.49
+  },
+  {
+   "t": 565.55,
+   "published": 1368160,
+   "analysed": 1335980,
+   "stored": 1368160,
+   "detections": 8268,
+   "delay_s": 258.82
+  },
+  {
+   "t": 566.88,
+   "published": 1368160,
+   "analysed": 1337970,
+   "stored": 1368160,
+   "detections": 8275,
+   "delay_s": 258.71
+  },
+  {
+   "t": 568.16,
+   "published": 1368160,
+   "analysed": 1339850,
+   "stored": 1368160,
+   "detections": 8283,
+   "delay_s": 258.63
+  },
+  {
+   "t": 569.48,
+   "published": 1368160,
+   "analysed": 1342570,
+   "stored": 1368160,
+   "detections": 8298,
+   "delay_s": 258.22
+  },
+  {
+   "t": 570.73,
+   "published": 1368160,
+   "analysed": 1344580,
+   "stored": 1368160,
+   "detections": 8306,
+   "delay_s": 259.2
+  },
+  {
+   "t": 572.04,
+   "published": 1368160,
+   "analysed": 1346780,
+   "stored": 1368160,
+   "detections": 8312,
+   "delay_s": 260.46
+  },
+  {
+   "t": 573.31,
+   "published": 1368160,
+   "analysed": 1349050,
+   "stored": 1368160,
+   "detections": 8324,
+   "delay_s": 259.87
+  },
+  {
+   "t": 574.56,
+   "published": 1368160,
+   "analysed": 1351530,
+   "stored": 1368160,
+   "detections": 8328,
+   "delay_s": 258.99
+  },
+  {
+   "t": 575.82,
+   "published": 1368160,
+   "analysed": 1353930,
+   "stored": 1368160,
+   "detections": 8333,
+   "delay_s": 257.75
+  },
+  {
+   "t": 577.13,
+   "published": 1368160,
+   "analysed": 1356410,
+   "stored": 1368160,
+   "detections": 8340,
+   "delay_s": 256.35
+  },
+  {
+   "t": 578.43,
+   "published": 1368160,
+   "analysed": 1361370,
+   "stored": 1368160,
+   "detections": 8371,
+   "delay_s": 256.8
+  },
+  {
+   "t": 579.74,
+   "published": 1368160,
+   "analysed": 1363420,
+   "stored": 1368160,
+   "detections": 8378,
+   "delay_s": 257.89
+  },
+  {
+   "t": 581.04,
+   "published": 1368160,
+   "analysed": 1365540,
+   "stored": 1368160,
+   "detections": 8380,
+   "delay_s": 258.94
+  },
+  {
+   "t": 582.33,
+   "published": 1368160,
+   "analysed": 1368160,
+   "stored": 1368160,
+   "detections": 8383,
+   "delay_s": 0.0
+  },
+  {
+   "t": 583.57,
+   "published": 1368160,
+   "analysed": 1368160,
+   "stored": 1368160,
+   "detections": 8383,
+   "delay_s": 0.0
+  },
+  {
+   "t": 584.81,
+   "published": 1368160,
+   "analysed": 1368160,
+   "stored": 1368160,
+   "detections": 8383,
+   "delay_s": 0.0
+  }
+ ]
+}

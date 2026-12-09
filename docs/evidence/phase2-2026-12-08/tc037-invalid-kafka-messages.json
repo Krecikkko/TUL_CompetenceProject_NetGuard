@@ -1,0 +1,192 @@
+[
+ {
+  "case": "flow: JSON array instead of object",
+  "topic": "flows.normalized",
+  "invalid_stored": null,
+  "later_valid_message_stored": true,
+  "consumers": {
+   "analysis": {
+    "restarts": 3,
+    "running": true,
+    "lag_after_25s": 2,
+    "recovered_by_skipping_offsets": true
+   },
+   "backend-flow-consumer": {
+    "restarts": 0,
+    "running": true,
+    "lag_after_25s": 0
+   }
+  }
+ },
+ {
+  "case": "flow: required field missing (protocol)",
+  "topic": "flows.normalized",
+  "invalid_stored": false,
+  "later_valid_message_stored": false,
+  "consumers": {
+   "analysis": {
+    "restarts": 0,
+    "running": true,
+    "lag_after_25s": 0
+   },
+   "backend-flow-consumer": {
+    "restarts": 8,
+    "running": true,
+    "lag_after_25s": 2,
+    "recovered_by_skipping_offsets": true
+   }
+  }
+ },
+ {
+  "case": "flow: protocol outside the enum",
+  "topic": "flows.normalized",
+  "invalid_stored": true,
+  "later_valid_message_stored": true,
+  "consumers": {
+   "analysis": {
+    "restarts": 0,
+    "running": true,
+    "lag_after_25s": 0
+   },
+   "backend-flow-consumer": {
+    "restarts": 0,
+    "running": true,
+    "lag_after_25s": 0
+   }
+  }
+ },
+ {
+  "case": "flow: unknown additional property",
+  "topic": "flows.normalized",
+  "invalid_stored": true,
+  "later_valid_message_stored": true,
+  "consumers": {
+   "analysis": {
+    "restarts": 3,
+    "running": true,
+    "lag_after_25s": 2,
+    "recovered_by_skipping_offsets": true
+   },
+   "backend-flow-consumer": {
+    "restarts": 0,
+    "running": true,
+    "lag_after_25s": 0
+   }
+  }
+ },
+ {
+  "case": "flow: port outside 0..65535",
+  "topic": "flows.normalized",
+  "invalid_stored": true,
+  "later_valid_message_stored": true,
+  "consumers": {
+   "analysis": {
+    "restarts": 0,
+    "running": true,
+    "lag_after_25s": 0
+   },
+   "backend-flow-consumer": {
+    "restarts": 0,
+    "running": true,
+    "lag_after_25s": 0
+   }
+  }
+ },
+ {
+  "case": "flow: wrong type (packets as text)",
+  "topic": "flows.normalized",
+  "invalid_stored": false,
+  "later_valid_message_stored": false,
+  "consumers": {
+   "analysis": {
+    "restarts": 0,
+    "running": true,
+    "lag_after_25s": 0
+   },
+   "backend-flow-consumer": {
+    "restarts": 8,
+    "running": true,
+    "lag_after_25s": 2,
+    "recovered_by_skipping_offsets": true
+   }
+  }
+ },
+ {
+  "case": "flow: invalid IP address",
+  "topic": "flows.normalized",
+  "invalid_stored": null,
+  "later_valid_message_stored": false,
+  "consumers": {
+   "analysis": {
+    "restarts": 0,
+    "running": true,
+    "lag_after_25s": 0
+   },
+   "backend-flow-consumer": {
+    "restarts": 8,
+    "running": true,
+    "lag_after_25s": 2,
+    "recovered_by_skipping_offsets": true
+   }
+  }
+ },
+ {
+  "case": "flow: not JSON",
+  "topic": "flows.normalized",
+  "invalid_stored": null,
+  "later_valid_message_stored": false,
+  "consumers": {
+   "analysis": {
+    "restarts": 8,
+    "running": true,
+    "lag_after_25s": 2,
+    "recovered_by_skipping_offsets": true
+   },
+   "backend-flow-consumer": {
+    "restarts": 8,
+    "running": true,
+    "lag_after_25s": 2,
+    "recovered_by_skipping_offsets": true
+   }
+  }
+ },
+ {
+  "case": "detection: severity and confidence outside the contract",
+  "topic": "detections.created",
+  "invalid_stored": true,
+  "later_valid_message_stored": true,
+  "consumers": {
+   "backend-detection-consumer": {
+    "restarts": 0,
+    "running": true,
+    "lag_after_25s": 0
+   }
+  }
+ },
+ {
+  "case": "detection: type outside the enum",
+  "topic": "detections.created",
+  "invalid_stored": true,
+  "later_valid_message_stored": true,
+  "consumers": {
+   "backend-detection-consumer": {
+    "restarts": 0,
+    "running": true,
+    "lag_after_25s": 0
+   }
+  }
+ },
+ {
+  "case": "detection: required field missing (explanation)",
+  "topic": "detections.created",
+  "invalid_stored": false,
+  "later_valid_message_stored": true,
+  "consumers": {
+   "backend-detection-consumer": {
+    "restarts": 0,
+    "running": true,
+    "lag_after_25s": 0
+   }
+  }
+ }
+]

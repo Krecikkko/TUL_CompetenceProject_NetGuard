@@ -84,6 +84,18 @@ export const EvidencePanel: React.FC<EvidencePanelProps> = ({
         </p>
       </div>
 
+      {/* Provenance (F15): which import and which flow raised the detection */}
+      {(detection.dataset_id || detection.trigger_flow_id) && (
+        <div className="p-5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1 text-xs font-mono text-slate-300">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 font-sans">
+            Input Provenance
+          </h3>
+          <div>Dataset: {detection.dataset_id || '—'}</div>
+          <div>Ingestion: {detection.ingestion_id || '—'}</div>
+          <div>Triggering flow: {detection.trigger_flow_id || '—'}</div>
+        </div>
+      )}
+
       {/* Key Feature Values */}
       <JsonEvidenceViewer
         data={detection.key_feature_values}

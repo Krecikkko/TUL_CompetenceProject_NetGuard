@@ -1,0 +1,231 @@
+{
+ "name": "performance-diagnostic",
+ "started": "2026-12-08T20:17:38+00:00",
+ "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+ "capture": "data/nfr03/bigFlows.pcap",
+ "importers": 1,
+ "requested_duration_s": 0,
+ "load_seconds": 18.6,
+ "imports": [
+  {
+   "importer": 0,
+   "run": 0,
+   "exit_code": 0,
+   "start_s": 0.0,
+   "end_s": 23.8,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 21.6
+  }
+ ],
+ "published": {
+  "flows": 42755,
+  "seconds": 17.0,
+  "average_rate": 2521,
+  "best_10s_rate": 0,
+  "best_300s_rate": null
+ },
+ "analysed": {
+  "flows": 42755,
+  "seconds": 19.5,
+  "average_rate": 2195,
+  "best_10s_rate": 0,
+  "best_300s_rate": null
+ },
+ "stored": {
+  "flows": 42755,
+  "seconds": 18.2,
+  "average_rate": 2347,
+  "best_10s_rate": 0,
+  "best_300s_rate": null
+ },
+ "flows_in_database": 42755,
+ "detections": 149,
+ "delay_s": {
+  "p50": 0.0,
+  "p95": 0.0,
+  "max": 0.57,
+  "samples": 15
+ },
+ "drained": true,
+ "nfr01": "NOT VERIFIED: the run is shorter than 300 s",
+ "nfr02": "NOT VERIFIED: the required load was not offered",
+ "samples": [
+  {
+   "t": 0.07,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 1.37,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 2.67,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 3.91,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 5.21,
+   "published": 534,
+   "analysed": 528,
+   "stored": 314,
+   "detections": 8,
+   "delay_s": 0.0
+  },
+  {
+   "t": 6.5,
+   "published": 3634,
+   "analysed": 3544,
+   "stored": 3634,
+   "detections": 25,
+   "delay_s": 0.0
+  },
+  {
+   "t": 7.8,
+   "published": 6649,
+   "analysed": 6639,
+   "stored": 6649,
+   "detections": 46,
+   "delay_s": 0.0
+  },
+  {
+   "t": 9.1,
+   "published": 8631,
+   "analysed": 8616,
+   "stored": 8628,
+   "detections": 52,
+   "delay_s": 0.0
+  },
+  {
+   "t": 10.36,
+   "published": 10505,
+   "analysed": 10504,
+   "stored": 10501,
+   "detections": 56,
+   "delay_s": 0.0
+  },
+  {
+   "t": 11.65,
+   "published": 13163,
+   "analysed": 13162,
+   "stored": 13163,
+   "detections": 63,
+   "delay_s": 0.0
+  },
+  {
+   "t": 12.94,
+   "published": 16684,
+   "analysed": 16684,
+   "stored": 16684,
+   "detections": 68,
+   "delay_s": 0.0
+  },
+  {
+   "t": 14.24,
+   "published": 20413,
+   "analysed": 20405,
+   "stored": 20413,
+   "detections": 81,
+   "delay_s": 0.0
+  },
+  {
+   "t": 15.54,
+   "published": 23393,
+   "analysed": 23388,
+   "stored": 23306,
+   "detections": 83,
+   "delay_s": 0.0
+  },
+  {
+   "t": 16.86,
+   "published": 25276,
+   "analysed": 25272,
+   "stored": 25207,
+   "detections": 86,
+   "delay_s": 0.0
+  },
+  {
+   "t": 18.18,
+   "published": 27018,
+   "analysed": 27013,
+   "stored": 26881,
+   "detections": 92,
+   "delay_s": 0.0
+  },
+  {
+   "t": 19.5,
+   "published": 28647,
+   "analysed": 28642,
+   "stored": 28091,
+   "detections": 92,
+   "delay_s": 0.0
+  },
+  {
+   "t": 20.83,
+   "published": 30315,
+   "analysed": 30309,
+   "stored": 30231,
+   "detections": 92,
+   "delay_s": 0.0
+  },
+  {
+   "t": 22.17,
+   "published": 31718,
+   "analysed": 31710,
+   "stored": 31518,
+   "detections": 93,
+   "delay_s": 0.0
+  },
+  {
+   "t": 23.43,
+   "published": 42755,
+   "analysed": 38850,
+   "stored": 37992,
+   "detections": 146,
+   "delay_s": 0.57
+  },
+  {
+   "t": 24.69,
+   "published": 42755,
+   "analysed": 42750,
+   "stored": 42755,
+   "detections": 149,
+   "delay_s": 1.67
+  },
+  {
+   "t": 25.99,
+   "published": 42755,
+   "analysed": 42755,
+   "stored": 42755,
+   "detections": 149,
+   "delay_s": 0.0
+  },
+  {
+   "t": 27.23,
+   "published": 42755,
+   "analysed": 42755,
+   "stored": 42755,
+   "detections": 149,
+   "delay_s": 0.0
+  }
+ ]
+}

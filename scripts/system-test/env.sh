@@ -11,3 +11,6 @@ export FRONTEND_HOST_PORT="${FRONTEND_HOST_PORT:-23000}"
 export API_URL="http://127.0.0.1:${FRONTEND_HOST_PORT}/api"
 export FRONTEND_URL="http://127.0.0.1:${FRONTEND_HOST_PORT}"
 export KAFKA_BOOTSTRAP_SERVERS="127.0.0.1:${KAFKA_HOST_PORT}"
+# Monitored service of the isolated stack's analysis (Config.serviceIp). The labelled flow fixtures of fixtures.py and
+# the load of performance.py use 127.1.1.1; PCAP scenarios (scenario.py) set their own address per capture.
+export NETGUARD_SERVICE_IP="${NETGUARD_SERVICE_IP:-127.1.1.1}"

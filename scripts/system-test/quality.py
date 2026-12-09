@@ -37,7 +37,7 @@ def detections(name):
         if now != last or now[0]:
             last, since = now, time.time()
         time.sleep(0.5)
-    return [m["value"] for m in read_range(DETECTIONS, start, end_offsets(DETECTIONS))]
+    return lib.detection_values(read_range(DETECTIONS, start, end_offsets(DETECTIONS)))
 
 
 def metrics(tp, fp, tn, fn):

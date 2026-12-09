@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.contrib.auth import authenticate, login, logout
 from django.db.models import DateTimeField, ExpressionWrapper, F, Q
 from django.db.models.aggregates import Count, Sum
@@ -12,15 +14,41 @@ from rest_framework.decorators import (
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
-from .models import Detection, NetworkFlow, TimeWindow
+from .models import AnalysisConfiguration, Detection, NetworkFlow, TimeWindow
 from .serializers import (
+    AnalysisConfigurationSerializer,
     DetectionFilterSerializer,
     DetectionSerializer,
+    FlowFilterSerializer,
     LoginSerializer,
     NetworkFlowSerializer,
+    PageSerializer,
     TimeWindowSerializer,
 )
 from .throttles import LoginRateThrottle
+
+# Collections are bounded (F11, NFR06): ?limit= (default 500, at most 5000) and ?offset=, newest first. "count" is the
+# number of all matching rows, "results" the requested page.
+SYN = 2
+SYN_FLAG_VALUES = [v for v in range(256) if v & SYN]
+
+
+def _page(request, queryset, serializer_class):
+    page = PageSerializer(data={k: v for k, v in request.query_params.items() if k in ("limit", "offset")})
+    page.is_valid(raise_exception=True)
+    limit, offset = page.validated_data["limit"], page.validated_data["offset"]
+    rows = queryset[offset:offset + limit]
+    return JsonResponse({
+        "count": queryset.count(),
+        "results": serializer_class(rows, many=True).data,
+    })
+
+
+def _reject_unknown(request, serializer):
+    unknown = set(request.query_params) - set(serializer.fields) - {"limit", "offset"}
+    if unknown:
+        return Response({"detail": f"Unknown filter: {', '.join(sorted(unknown))}."}, status=400)
+    return None
 
 
 @api_view(["GET"])
@@ -91,14 +119,22 @@ def flows(request, pk=None):
 
         return JsonResponse(serializer.data)
 
-    # multiple
-    flows = NetworkFlow.objects.all()
-    serializer = NetworkFlowSerializer(flows, many=True)
-
-    return JsonResponse({
-        "count": flows.count(),
-        "results": serializer.data,
-    })
+    # multiple: bounded page, newest first, optional filters
+    filters = FlowFilterSerializer(data=request.query_params)
+    error = _reject_unknown(request, filters)
+    if error:
+        return error
+    filters.is_valid(raise_exception=True)
+    validated = filters.validated_data
+    flows = NetworkFlow.objects.order_by("-id")
+    if "start_timestamp_us" in validated:
+        flows = flows.filter(start_timestamp_us__gte=validated["start_timestamp_us"])
+    if "end_timestamp_us" in validated:
+        flows = flows.filter(start_timestamp_us__lte=validated["end_timestamp_us"])
+    for field in ("source_ip", "destination_ip", "protocol", "dataset_id"):
+        if field in validated:
+            flows = flows.filter(**{field: validated[field]})
+    return _page(request, flows, NetworkFlowSerializer)
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
@@ -113,9 +149,9 @@ def flow_windows(request, pk):
                 output_field=DateTimeField(),
             )
         )
-        .filter(
-            start_timestamp_us__lte=flow.start_timestamp_us,
-            window_end_timestamp_us__gte=flow_end,
+        .filter(  # windows in which the flow was active (same rule as _flows_for_window)
+            start_timestamp_us__lte=flow_end,
+            window_end_timestamp_us__gte=flow.start_timestamp_us,
         )
         .filter(
             Q(type=TimeWindow.WindowType.GLOBAL)
@@ -132,15 +168,17 @@ def flow_windows(request, pk):
                 detection__source_ip=flow.source_ip,
                 detection__destination_ip=flow.destination_ip,
             )
+            | Q(
+                type=TimeWindow.WindowType.SO1DE1,
+                detection__source_ip=flow.destination_ip,
+                detection__destination_ip=flow.source_ip,
+            )
         )
+        .filter(Q(detection__dataset_id__isnull=True) | Q(detection__dataset_id=flow.dataset_id))
         .distinct()
+        .order_by("-id")
     )
-    serializer = TimeWindowSerializer(windows, many=True)
-
-    return JsonResponse({
-        "count": windows.count(),
-        "results": serializer.data,
-    })
+    return _page(request, windows, TimeWindowSerializer)
 
 # WINDOWS
 
@@ -153,41 +191,34 @@ def windows(request, pk=None):
 
         return JsonResponse(serializer.data)
 
-    # multiple
-    windows = TimeWindow.objects.all()
-    serializer = TimeWindowSerializer(windows, many=True)
-
-    return JsonResponse({
-        "count": windows.count(),
-        "results": serializer.data,
-    })
+    # multiple: bounded page, newest first
+    return _page(request, TimeWindow.objects.order_by("-id"), TimeWindowSerializer)
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def window_flows(request, pk):
     window = get_object_or_404(TimeWindow, pk=pk)
-    flows = _flows_for_window(window)
-    serializer = NetworkFlowSerializer(flows, many=True)
+    return _page(request, _flows_for_window(window).order_by("start_timestamp_us", "id"), NetworkFlowSerializer)
 
-    return JsonResponse({
-        "count": flows.count(),
-        "results": serializer.data,
-    })
+
+# Longest flow the importer emits (its active timeout, 30 min): bounds the overlap query below to an index range.
+MAX_FLOW_DURATION = timedelta(minutes=30)
 
 
 def _flows_for_window(window: TimeWindow):
+    """Flows of this window: flows active in [start, start + duration], i.e. starting in it or started earlier and
+    still running (the importer emits a long flow when it ends, and the analysis counts it in the window open when it
+    arrives); of the detection's dataset; exchanged by the detection's hosts (both directions). Computed at query
+    time, so a detection stored before its flows still finds them."""
     window_end = window.start_timestamp_us + window.duration_us
-    flows = (
-        NetworkFlow.objects
-        .filter(start_timestamp_us__range=(window.start_timestamp_us, window_end))
-        .annotate(
-            end_timestamp_us=ExpressionWrapper(
-                F("start_timestamp_us") + F("duration_us"),
-                output_field=DateTimeField(),
-            )
-        )
-        .filter(end_timestamp_us__range=(window.start_timestamp_us, window_end))
-    )
+    flows = (NetworkFlow.objects
+             .filter(start_timestamp_us__range=(window.start_timestamp_us - MAX_FLOW_DURATION, window_end))
+             .alias(end_timestamp=ExpressionWrapper(F("start_timestamp_us") + F("duration_us"), output_field=DateTimeField()))
+             .filter(end_timestamp__gte=window.start_timestamp_us))
+
+    datasets = {d for d in window.detection.values_list("dataset_id", flat=True) if d}
+    if datasets:
+        flows = flows.filter(dataset_id__in=datasets)
 
     if window.type == TimeWindow.WindowType.GLOBAL:
         return flows
@@ -211,6 +242,9 @@ def _flows_for_window(window: TimeWindow):
             matching_addresses |= Q(
                 source_ip=source_ip,
                 destination_ip=destination_ip,
+            ) | Q(
+                source_ip=destination_ip,
+                destination_ip=source_ip,
             )
 
     if not matching_addresses:
@@ -225,10 +259,14 @@ def window_statistics(request, pk):
     window = get_object_or_404(TimeWindow, pk=pk)
 
     flows = _flows_for_window(window)
+    # F03 features of the window: a new connection is a TCP flow carrying SYN, or a UDP/ICMP/other flow
     stats = flows.aggregate(
         total_network_flows=Count("id"),
         total_packets=Sum("packet_count"),
         total_bytes=Sum("byte_count"),
+        unique_destination_ports=Count("destination_port", distinct=True),
+        unique_destination_addresses=Count("destination_ip", distinct=True),
+        new_connections=Count("id", filter=~Q(protocol="TCP") | Q(tcp_flags__in=SYN_FLAG_VALUES)),
     )
 
     duration_seconds = window.duration_us.total_seconds()
@@ -259,7 +297,12 @@ def window_statistics(request, pk):
         "total_network_flows": stats["total_network_flows"],
         "packets_per_second": packets_per_second,
         "bytes_per_second": bytes_per_second,
-        "active_connections": active_connections
+        "active_connections": active_connections,
+        "connections_per_window": stats["total_network_flows"],
+        "unique_destination_ports": stats["unique_destination_ports"],
+        "unique_destination_addresses": stats["unique_destination_addresses"],
+        "new_connections": stats["new_connections"],
+        "new_connection_rate": stats["new_connections"] / duration_seconds if duration_seconds > 0 else 0,
     })
 
 @api_view(["GET"])
@@ -284,11 +327,11 @@ def detections(request, pk=None):
 
         return JsonResponse(serializer.data)
 
-    # multiple
-    detections = Detection.objects.all()
+    # multiple: bounded page, newest first
+    detections = Detection.objects.order_by("-id")
 
     filters = DetectionFilterSerializer(data=request.query_params)
-    if set(request.query_params) - set(filters.fields):
+    if set(request.query_params) - set(filters.fields) - {"limit", "offset"}:
         return Response({"detail": "Unknown detection filter."}, status=400)
     filters.is_valid(raise_exception=True)
     validated = filters.validated_data
@@ -301,20 +344,11 @@ def detections(request, pk=None):
         detections = detections.filter(
             detected_at_us__lte=validated["end_timestamp_us"]
         )
-    for field in ("type", "severity", "source_ip", "destination_ip"):
+    for field in ("type", "severity", "source_ip", "destination_ip", "method", "dataset_id"):
         if field in validated:
             detections = detections.filter(**{field: validated[field]})
 
-    # serializer & return
-    serializer = DetectionSerializer(
-        detections,
-        many=True,
-    )
-
-    return JsonResponse({
-        "count": detections.count(),
-        "results": serializer.data,
-    })
+    return _page(request, detections, DetectionSerializer)
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
@@ -323,3 +357,57 @@ def detection_window(request, pk):
     serializer = TimeWindowSerializer(detection.window)
 
     return JsonResponse(serializer.data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def detection_flows(request, pk):
+    """Traceability (F15): the input behind a detection: its dataset and ingestion, the flow that raised it, and the
+    flows of its time window that the analysis counted."""
+    detection = get_object_or_404(Detection, pk=pk)
+    trigger = None
+    if detection.trigger_flow_id:
+        trigger = (NetworkFlow.objects.filter(flow_id=detection.trigger_flow_id)
+                   .filter(Q(ingestion_id=detection.ingestion_id) if detection.ingestion_id else Q())
+                   .order_by("id").first())
+    flows = _flows_for_window(detection.window).order_by("start_timestamp_us", "id")
+    page = PageSerializer(data={k: v for k, v in request.query_params.items() if k in ("limit", "offset")})
+    page.is_valid(raise_exception=True)
+    limit, offset = page.validated_data["limit"], page.validated_data["offset"]
+    return JsonResponse({
+        "detection": detection.id,
+        "dataset_id": detection.dataset_id,
+        "ingestion_id": detection.ingestion_id,
+        "trigger_flow_id": detection.trigger_flow_id,
+        "trigger_flow": NetworkFlowSerializer(trigger).data if trigger else None,
+        "window": TimeWindowSerializer(detection.window).data,
+        "count": flows.count(),
+        "results": NetworkFlowSerializer(flows[offset:offset + limit], many=True).data,
+    })
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def analysis_configuration(request):
+    """F10: the detector configuration in effect (newest start of the analysis) and the earlier ones."""
+    rows = AnalysisConfiguration.objects.order_by("-id")
+    current = rows.first()
+    return JsonResponse({
+        "current": AnalysisConfigurationSerializer(current).data if current else None,
+        "count": rows.count(),
+        "history": AnalysisConfigurationSerializer(rows[:20], many=True).data,
+    })
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def statistics(request):
+    """Totals for the dashboard (F11, F12): stored flows and detections by type, method and severity."""
+    by = lambda field: dict(Detection.objects.values_list(field).annotate(n=Count("id")).order_by())
+    return JsonResponse({
+        "flows": NetworkFlow.objects.count(),
+        "detections": Detection.objects.count(),
+        "detections_by_type": by("type"),
+        "detections_by_method": by("method"),
+        "detections_by_severity": by("severity"),
+    })

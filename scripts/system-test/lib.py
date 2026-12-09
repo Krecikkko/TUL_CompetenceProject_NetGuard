@@ -15,7 +15,8 @@ from pathlib import Path
 from confluent_kafka import Consumer, Producer, TopicPartition
 
 ROOT = Path(__file__).resolve().parents[2]
-if not os.environ.get("COMPOSE_PROJECT_NAME", "").startswith("netguard-systest"):
+MAIN_STACK = os.environ.get("NETGUARD_ALLOW_MAIN_STACK") == "1"  # explicit opt-in of scripts/run_demo.py --main-stack
+if not (os.environ.get("COMPOSE_PROJECT_NAME", "").startswith("netguard-systest") or MAIN_STACK):
     sys.exit("refusing to run: source scripts/system-test/env.sh first (isolated stack only)")
 API, FRONTEND, BOOTSTRAP = os.environ["API_URL"], os.environ["FRONTEND_URL"], os.environ["KAFKA_BOOTSTRAP_SERVERS"]
 FLOWS, DETECTIONS = "flows.normalized", "detections.created"
@@ -23,6 +24,9 @@ GROUPS = {"netguard-analysis": FLOWS, "netguard-flow-consumer": FLOWS, "netguard
 
 
 def run(*cmd, check=True, timeout=600, **kw):
+    # Child processes (docker compose exec/run) must not read the caller's stdin: the demo menu reads its choices there.
+    if "input" not in kw:
+        kw.setdefault("stdin", subprocess.DEVNULL)
     p = subprocess.run([str(c) for c in cmd], cwd=ROOT, capture_output=True, text=True, timeout=timeout, **kw)
     if check and p.returncode:
         raise RuntimeError(f"{' '.join(map(str, cmd))[:200]} -> {p.returncode}\n{p.stderr[-1500:]}")
@@ -67,7 +71,9 @@ def ensure_user(username, password):
             "python", "manage.py", "shell", "-c",
             "import os\nfrom django.contrib.auth import get_user_model\n"
             "u, _ = get_user_model().objects.get_or_create(username=os.environ['NG_USER'])\n"
-            "u.set_password(os.environ['NG_PASSWORD']); u.is_active = True; u.save()")
+            "if not (u.is_active and u.check_password(os.environ['NG_PASSWORD'])):\n"
+            "    u.set_password(os.environ['NG_PASSWORD']); u.is_active = True; u.save()")
+    # an unchanged password keeps the existing sessions (a new hash would log out open dashboards)
 
 
 def auth_headers():
@@ -92,9 +98,28 @@ def auth_headers():
     return dict(_session)
 
 
+def get_all(path):
+    """Every record of a paginated list endpoint (pages of 5,000)."""
+    sep = "&" if "?" in path else "?"
+    out, offset = [], 0
+    while True:
+        page = get(f"{path}{sep}limit=5000&offset={offset}")
+        out += page["results"]
+        offset += len(page["results"])
+        if not page["results"] or offset >= page["count"]:
+            return out
+
+
 def get(path):
     """Authenticated GET of an API path; raises unless 200."""
-    status, body, _ = http(path, headers=auth_headers())
+    for _ in range(10):  # the API throttles (NFR06): wait as told by Retry-After instead of failing the test
+        status, body, h = http(path, headers=auth_headers())
+        if status == 403 and _session:  # session invalidated (e.g. another test process reset the password): log in again
+            _session.clear()
+            continue
+        if status != 429:
+            break
+        time.sleep(min(float(h.get("Retry-After") or 5), 60))
     if status != 200:
         raise RuntimeError(f"GET {path} -> {status}")
     return json.loads(body)
@@ -150,12 +175,17 @@ def read_range(topic, start, end):
     return out
 
 
-def publish(events, dataset_id):
-    """Publish FlowEvents the way the importer does (key src_ip, dataset header)."""
+def publish(events, dataset_id, flow_ids=None):
+    """Publish FlowEvents the way the importer does (key src_ip; headers dataset id, one ingestion id per call and a
+    flow id per record). flow_ids: the flow id of each event, to publish a redelivery (same id twice)."""
+    import uuid
     p = Producer({"bootstrap.servers": BOOTSTRAP, "enable.idempotence": True, "linger.ms": 20})
-    for e in events:
+    ingestion = f"ing-test-{uuid.uuid4().hex}"
+    for n, e in enumerate(events):
+        fid = flow_ids[n] if flow_ids else f"flow-{uuid.uuid4()}"
         p.produce(FLOWS, key=e["src_ip"].encode(), value=json.dumps(e).encode(),
-                  headers=[("netguard-dataset-id", dataset_id.encode())])
+                  headers=[("netguard-dataset-id", dataset_id.encode()), ("netguard-ingestion-id", ingestion.encode()),
+                           ("netguard-flow-id", fid.encode()), ("netguard-sequence", str(n).encode())])
         p.poll(0)
     assert p.flush(30) == 0
 
@@ -183,6 +213,53 @@ def fresh_analysis():
             break
         time.sleep(0.5)
     compose("up", "-d", "--no-deps", "--no-recreate", "analysis")
+
+
+def running_service_ip():
+    p = compose("exec", "-T", "analysis", "python", "-c", "from Config import Config; print(Config.serviceIp)", check=False)
+    return p.stdout.strip().splitlines()[-1] if p.returncode == 0 and p.stdout.strip() else None
+
+
+def configure_analysis(service_ip, timeout=90, force=False):
+    """Make the analysis run with Config.serviceIp = service_ip (environment NETGUARD_SERVICE_IP). The container is
+    recreated only if it runs with another address (or force). Every import has its own dataset id and therefore its
+    own detection state in the analysis (issue #9), so no restart is needed between scenarios. Verifies the address of
+    the running process and the configuration the backend stored for it (F10, GET /api/config/).
+    Returns (address, restarted, id of the stored configuration)."""
+    os.environ["NETGUARD_SERVICE_IP"] = service_ip
+    restarted = force or running_service_ip() != service_ip
+    if restarted:
+        if not drain("netguard-analysis", timeout=300):
+            raise RuntimeError(f"analysis did not catch up before the restart: lag {lag('netguard-analysis')}")
+        compose("up", "-d", "--no-deps", "--force-recreate", "analysis")
+    deadline, active, stored = time.time() + timeout, None, None
+    while time.time() < deadline:
+        active = running_service_ip()
+        cfg = get("/config/").get("current") or {}
+        if active == service_ip and cfg.get("service_ip") == service_ip:
+            stored = cfg["id"]
+            break
+        time.sleep(1)
+    if active != service_ip:
+        raise RuntimeError(f"analysis runs with serviceIp {active!r}, not {service_ip!r}: rebuild its image "
+                           "(docker compose build analysis) so that it reads NETGUARD_SERVICE_IP")
+    if stored is None:
+        raise RuntimeError(f"the backend has not stored the analysis configuration with serviceIp {service_ip} (GET /api/config/)")
+    return active, restarted, stored
+
+
+def crash(service):
+    """SIGKILL the main process from outside, like an OOM kill. `docker kill` would count as a manual
+    stop, after which Docker ignores the restart policy. Only for containers of the isolated project."""
+    cid = container(service)
+    name, pid, image = run("docker", "inspect", "-f", "{{.Name}} {{.State.Pid}} {{.Image}}", cid).stdout.split()
+    assert name.startswith("/netguard-systest") and int(pid) > 1
+    run("docker", "run", "--rm", "--pid=host", "--user=0", "--entrypoint", "python", image, "-c", f"import os; os.kill({int(pid)}, 9)")
+
+
+def state(service):
+    r = run("docker", "inspect", "-f", "{{.State.Running}} {{.RestartCount}} {{.State.ExitCode}}", container(service)).stdout.split()
+    return {"running": r[0] == "true", "restarts": int(r[1]), "exit_code": int(r[2])}
 
 
 def analysis_crashes(since):
@@ -230,19 +307,44 @@ class Delta:
     def collect(self):
         settle()
         self.flows = read_range(FLOWS, self.flow0, end_offsets(FLOWS))
-        self.detections = [m["value"] for m in read_range(DETECTIONS, self.det0, end_offsets(DETECTIONS))]
+        self.detections = detection_values(read_range(DETECTIONS, self.det0, end_offsets(DETECTIONS)))
         self.db_flows = count("core_networkflow") - self.db_flow0
         self.db_dets = count("core_detection") - self.db_det0
         return self
+
+
+def config_list(name):
+    """A list constant of modules/analysis/Scripts/Config.py, e.g. PortConnectedTresh -> [20, 40, 80]. Test data that
+    must cross or stay below a rule threshold is sized from it, so it follows threshold changes."""
+    text = (ROOT / "modules/analysis/Scripts/Config.py").read_text()
+    return [int(x) for x in re.search(rf"{name}\s*=\s*\[([^\]]*)\]", text).group(1).split(",")]
+
+
+PORT_T = config_list("PortConnectedTresh")  # port scan: more than PORT_T[i] distinct ports in 1 / 10 / 60 s
+SCAN = PORT_T[0] + 2                        # ports of a probe that the 1 s port-scan rule must detect
 
 
 def parse_time(s):
     return datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
+def detection_values(messages):
+    """Detection payloads plus the provenance the analysis sends in headers (the DetectionEvent v1 payload allows no
+    extra fields): '_trigger_start' (event time of the flow that raised it), '_trigger_flow_id', '_dataset_id',
+    '_ingestion_id', '_detection_id' and '_trigger_late' ("1": the trigger had ended before the window began)."""
+    h = lambda m, k: m["headers"].get(f"netguard-{k}")
+    return [dict(m["value"], _trigger_start=h(m, "trigger-flow-start"), _trigger_flow_id=h(m, "trigger-flow-id"),
+                 _dataset_id=h(m, "dataset-id"), _ingestion_id=h(m, "ingestion-id"), _detection_id=h(m, "detection-id"),
+                 _trigger_late=h(m, "trigger-late"))
+            for m in messages]
+
+
 def trigger_time(d):
-    """Start time of the flow that triggered a detection (window_start + W, see AlertCrafter)."""
-    return parse_time(d["window_start"]) + timedelta(seconds=d["duration_seconds"])
+    """Event time of the flow that raised a detection (header netguard-trigger-flow-start). Without the header: the
+    start of the detection's window, which contains that flow."""
+    if d.get("_trigger_start"):
+        return parse_time(d["_trigger_start"])
+    return parse_time(d["window_start"])
 
 
 # --------------------------------------------------------------------- result recorder

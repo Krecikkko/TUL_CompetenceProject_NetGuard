@@ -1,5 +1,9 @@
 # NetGuard test report
 
+> **Update 9 December 2026 ([PHASE3_REPORT.md](PHASE3_REPORT.md)):** Stage 3 results: 22 of 24 mandatory requirements verified, F07 and NFR04 partial; F14 withdrawn.
+
+> **Update 8 December 2026 ([PHASE2_REPORT.md](PHASE2_REPORT.md)):** The PCAP scenarios, the new performance method and the Kafka validation test (TC-037) are reported there; this report is the campaign of 4 December 2026.
+
 **The system does not meet its requirements yet.** 14 of 25 requirements are verified, 10 are not met and 1 could not be verified.
 All results are from 4 December 2026, after the rollback of PR #14 and #15.
 

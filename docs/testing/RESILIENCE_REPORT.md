@@ -1,5 +1,9 @@
 # Resilience report
 
+> **Update 9 December 2026 ([PHASE3_REPORT.md](PHASE3_REPORT.md)):** malformed messages no longer stop the consumers (TC-031, TC-037 pass); redelivered flows and detections are deduplicated by id; re-imports reset the dataset's analysis state. TC-025 still fails on delayed events (no allowed lateness); NFR04 partial.
+
+> **Update 8 December 2026 ([PHASE2_REPORT.md](PHASE2_REPORT.md)):** Representative failure (analysis SIGKILL during a Slowloris import): restarted after about 2 s, all flows analysed and stored, DOS_LIKE still detected; in-memory state lost and some alerts duplicated. Malformed Kafka messages put consumers into crash loops that stop processing (TC-031, TC-037). NFR04 not met.
+
 Tested on 4 December 2026, after the rollback of PR #14 and #15.
 
 **One crashed instance does not stop the platform (TC-024 passes).** Duplicate, late and repeated messages change the alerts (TC-025 fails), and

@@ -1,0 +1,124 @@
+{
+ "scenario": "normal",
+ "title": "Normal Traffic",
+ "capture": "data/nfr03/smallFlows.pcap",
+ "service_ip": "184.0.48.150",
+ "expected": null,
+ "synthetic": false,
+ "known_failure": null,
+ "checks": [
+  {
+   "ok": true,
+   "text": "flows in Kafka 1321 = flows reported by the importer 1321"
+  },
+  {
+   "ok": true,
+   "text": "flows stored 1321 = flows in Kafka 1321"
+  },
+  {
+   "ok": true,
+   "text": "detections stored 8 = detections in Kafka 8"
+  }
+ ],
+ "observations": [
+  "frames rejected by the importer: {'NON_IP_PACKET': 18}",
+  "8 detections on a capture without labels (not counted as false positives): {('ABNORMAL_CONNECTION_PATTERN', 'STATISTICAL'): 4, ('DOS_LIKE', 'RULE'): 1, ('PORT_SCAN', 'RULE'): 3}"
+ ],
+ "status": "PASS",
+ "error": null,
+ "started": "2026-12-08T20:07:07+00:00",
+ "service_ip_active": "184.0.48.150",
+ "imports": [
+  {
+   "file": "smallFlows.pcap",
+   "exit_code": 0,
+   "started": 1796760429.551792,
+   "finished": 1796760431.6251826,
+   "output_tail": "",
+   "flows": {
+    "extracted": 1321,
+    "normalized": 1321,
+    "rejected": 0
+   },
+   "packets": {
+    "examined": 14261,
+    "attributed_to_flows": 14243,
+    "rejected": 18,
+    "snaplen_truncated": 0,
+    "out_of_order": 0
+   },
+   "rejected_frames": {
+    "NON_IP_PACKET": 18
+   }
+  }
+ ],
+ "detections_total": 8,
+ "detections": [
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "207.46.105.186",
+   "dst_ip": "10.0.2.15",
+   "count": 1
+  },
+  {
+   "type": "DOS_LIKE",
+   "rule_id": "DoS_Slowloris",
+   "method": "RULE",
+   "src_ip": "192.168.3.131",
+   "dst_ip": "65.54.95.75",
+   "count": 1
+  },
+  {
+   "type": "PORT_SCAN",
+   "rule_id": "PORT_SCAN",
+   "method": "RULE",
+   "src_ip": "72.14.213.103",
+   "dst_ip": "192.168.3.131",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "172.16.255.1",
+   "dst_ip": "207.47.250.146",
+   "count": 1
+  },
+  {
+   "type": "PORT_SCAN",
+   "rule_id": "PORT_SCAN",
+   "method": "RULE",
+   "src_ip": "172.16.255.1",
+   "dst_ip": "190.164.247.173",
+   "count": 1
+  },
+  {
+   "type": "PORT_SCAN",
+   "rule_id": "PORT_SCAN",
+   "method": "RULE",
+   "src_ip": "172.16.255.1",
+   "dst_ip": "95.86.252.198",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "172.16.255.1",
+   "dst_ip": "2.120.66.172",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "192.168.3.131",
+   "dst_ip": "208.82.236.129",
+   "count": 1
+  }
+ ],
+ "duration_s": 15.8,
+ "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1"
+}

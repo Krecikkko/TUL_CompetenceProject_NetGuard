@@ -20,6 +20,21 @@ class NetworkFlow(models.Model):
     # null for non-TCP flows, as in FlowEvent v1
     tcp_flags = models.PositiveSmallIntegerField(null=True, blank=True)
 
+    # Provenance from the importer's Kafka headers (netguard-flow-id, -ingestion-id, -dataset-id), F15. A flow is
+    # stored once per ingestion: a redelivered message of the same ingestion is ignored.
+    flow_id = models.CharField(max_length=64, null=True, blank=True)
+    ingestion_id = models.CharField(max_length=64, null=True, blank=True)
+    dataset_id = models.CharField(max_length=128, null=True, blank=True, db_index=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["ingestion_id", "flow_id"], name="unique_flow_per_ingestion"),
+        ]
+        indexes = [
+            models.Index(fields=["start_timestamp_us"], name="flow_start_idx"),
+            models.Index(fields=["source_ip", "start_timestamp_us"], name="flow_source_start_idx"),
+        ]
+
     def __str__(self):
         return (
             f"FL{self.id}[{self.start_timestamp_us.now().isoformat()}] "
@@ -96,5 +111,28 @@ class Detection(models.Model):
         related_name="detection",
     )
 
+    # Provenance from the analysis' Kafka headers (F15): deterministic detection id (a redelivered or reprocessed
+    # detection is stored once), the dataset and ingestion of the analysed flows and the flow that raised it.
+    event_id = models.CharField(max_length=64, null=True, blank=True, unique=True)
+    dataset_id = models.CharField(max_length=128, null=True, blank=True, db_index=True)
+    ingestion_id = models.CharField(max_length=64, null=True, blank=True)
+    trigger_flow_id = models.CharField(max_length=64, null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["detected_at_us"], name="detection_time_idx")]
+
     def __str__(self):
         return f"DE{self.id}[{self.type}: {self.severity}] -> TW{self.window_id}"
+
+
+class AnalysisConfiguration(models.Model):
+    """Detector configuration the analysis service ran with (F10). The analysis publishes it at every start (topic
+    analysis.config); every start is kept, the newest one is the configuration in effect."""
+    id = models.BigAutoField(primary_key=True)
+    published_at = models.DateTimeField()
+    received_at = models.DateTimeField(auto_now_add=True)
+    service_ip = models.GenericIPAddressField(null=True, blank=True)
+    parameters = models.JSONField()
+
+    def __str__(self):
+        return f"CFG{self.id}[{self.published_at.isoformat()}] serviceIp={self.service_ip}"

@@ -1,0 +1,919 @@
+[
+ {
+  "scenario": "synscan",
+  "title": "SynScan",
+  "capture": "data/pcap-input/synscan.pcapng",
+  "service_ip": "64.13.134.52",
+  "expected": {
+   "type": "PORT_SCAN",
+   "methods": [
+    "RULE"
+   ],
+   "hosts": [
+    "172.16.0.8",
+    "64.13.134.52"
+   ]
+  },
+  "synthetic": false,
+  "known_failure": null,
+  "checks": [
+   {
+    "ok": true,
+    "text": "flows in Kafka 2002 = flows reported by the importer 2002"
+   },
+   {
+    "ok": true,
+    "text": "flows stored 2002 = flows in Kafka 2002"
+   },
+   {
+    "ok": true,
+    "text": "detections stored 12 = detections in Kafka 12"
+   },
+   {
+    "ok": true,
+    "text": "PORT_SCAN by RULE involving ['172.16.0.8', '64.13.134.52']: 12 detections"
+   },
+   {
+    "ok": true,
+    "text": "detection field: type and rule"
+   },
+   {
+    "ok": true,
+    "text": "detection field: source and destination"
+   },
+   {
+    "ok": true,
+    "text": "detection field: severity in LOW/MEDIUM/HIGH/CRITICAL"
+   },
+   {
+    "ok": true,
+    "text": "detection field: confidence in [0, 1]"
+   },
+   {
+    "ok": true,
+    "text": "detection field: timestamp with time zone"
+   },
+   {
+    "ok": true,
+    "text": "detection field: window start and duration"
+   },
+   {
+    "ok": true,
+    "text": "detection field: explanation"
+   },
+   {
+    "ok": true,
+    "text": "detection field: feature evidence"
+   },
+   {
+    "ok": true,
+    "text": "detection retrievable through the API with its time window: {'found_in_api': True, 'detection_id': 12, 'window_id': 12, 'window_flows': 1994}"
+   }
+  ],
+  "observations": [
+   "PORT_SCAN involving the scenario: RULE 12, STATISTICAL 0"
+  ],
+  "status": "PASS",
+  "error": null,
+  "started": "2026-12-08T20:06:28+00:00",
+  "service_ip_active": "64.13.134.52",
+  "imports": [
+   {
+    "file": "synscan.pcapng",
+    "exit_code": 0,
+    "started": 1796760390.925851,
+    "finished": 1796760393.3505585,
+    "output_tail": "",
+    "flows": {
+     "extracted": 2002,
+     "normalized": 2002,
+     "rejected": 0
+    },
+    "packets": {
+     "examined": 2011,
+     "attributed_to_flows": 2011,
+     "rejected": 0,
+     "snaplen_truncated": 0,
+     "out_of_order": 0
+    },
+    "rejected_frames": {}
+   }
+  ],
+  "detections_total": 12,
+  "method_comparison": {
+   "RULE": 12,
+   "STATISTICAL": 0
+  },
+  "traceability": {
+   "found_in_api": true,
+   "detection_id": 12,
+   "window_id": 12,
+   "window_flows": 1994
+  },
+  "duration_s": 19.7,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1"
+ },
+ {
+  "scenario": "smoke",
+  "title": "Smoke test (dns.cap)",
+  "capture": "data/pcap-input/dns.cap",
+  "service_ip": "184.0.48.150",
+  "expected": null,
+  "synthetic": false,
+  "known_failure": null,
+  "checks": [
+   {
+    "ok": true,
+    "text": "flows in Kafka 19 = flows reported by the importer 19"
+   },
+   {
+    "ok": true,
+    "text": "flows stored 19 = flows in Kafka 19"
+   },
+   {
+    "ok": true,
+    "text": "detections stored 0 = detections in Kafka 0"
+   }
+  ],
+  "observations": [
+   "0 detections on a capture without labels (not counted as false positives): {}"
+  ],
+  "status": "PASS",
+  "error": null,
+  "started": "2026-12-08T20:06:48+00:00",
+  "service_ip_active": "184.0.48.150",
+  "imports": [
+   {
+    "file": "dns.cap",
+    "exit_code": 0,
+    "started": 1796760410.5106032,
+    "finished": 1796760412.32022,
+    "output_tail": "",
+    "flows": {
+     "extracted": 19,
+     "normalized": 19,
+     "rejected": 0
+    },
+    "packets": {
+     "examined": 38,
+     "attributed_to_flows": 38,
+     "rejected": 0,
+     "snaplen_truncated": 0,
+     "out_of_order": 0
+    },
+    "rejected_frames": {}
+   }
+  ],
+  "detections_total": 0,
+  "duration_s": 14.9,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1"
+ },
+ {
+  "scenario": "normal",
+  "title": "Normal Traffic",
+  "capture": "data/nfr03/smallFlows.pcap",
+  "service_ip": "184.0.48.150",
+  "expected": null,
+  "synthetic": false,
+  "known_failure": null,
+  "checks": [
+   {
+    "ok": true,
+    "text": "flows in Kafka 1321 = flows reported by the importer 1321"
+   },
+   {
+    "ok": true,
+    "text": "flows stored 1321 = flows in Kafka 1321"
+   },
+   {
+    "ok": true,
+    "text": "detections stored 8 = detections in Kafka 8"
+   }
+  ],
+  "observations": [
+   "frames rejected by the importer: {'NON_IP_PACKET': 18}",
+   "8 detections on a capture without labels (not counted as false positives): {('ABNORMAL_CONNECTION_PATTERN', 'STATISTICAL'): 4, ('DOS_LIKE', 'RULE'): 1, ('PORT_SCAN', 'RULE'): 3}"
+  ],
+  "status": "PASS",
+  "error": null,
+  "started": "2026-12-08T20:07:07+00:00",
+  "service_ip_active": "184.0.48.150",
+  "imports": [
+   {
+    "file": "smallFlows.pcap",
+    "exit_code": 0,
+    "started": 1796760429.551792,
+    "finished": 1796760431.6251826,
+    "output_tail": "",
+    "flows": {
+     "extracted": 1321,
+     "normalized": 1321,
+     "rejected": 0
+    },
+    "packets": {
+     "examined": 14261,
+     "attributed_to_flows": 14243,
+     "rejected": 18,
+     "snaplen_truncated": 0,
+     "out_of_order": 0
+    },
+    "rejected_frames": {
+     "NON_IP_PACKET": 18
+    }
+   }
+  ],
+  "detections_total": 8,
+  "duration_s": 15.8,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1"
+ },
+ {
+  "scenario": "slowloris",
+  "title": "DoS Slowloris",
+  "capture": "data/pcap-input/mutated_packets_mutated_packets_DoS_slowloris_16_06_2024.pcap",
+  "service_ip": "192.168.1.100",
+  "expected": {
+   "type": "DOS_LIKE",
+   "methods": [
+    "RULE"
+   ],
+   "hosts": [
+    "192.168.1.101",
+    "192.168.1.100"
+   ]
+  },
+  "synthetic": false,
+  "known_failure": null,
+  "checks": [
+   {
+    "ok": true,
+    "text": "flows in Kafka 30847 = flows reported by the importer 30847"
+   },
+   {
+    "ok": true,
+    "text": "flows stored 30847 = flows in Kafka 30847"
+   },
+   {
+    "ok": true,
+    "text": "detections stored 71 = detections in Kafka 71"
+   },
+   {
+    "ok": true,
+    "text": "DOS_LIKE by RULE involving ['192.168.1.101', '192.168.1.100']: 8 detections"
+   },
+   {
+    "ok": true,
+    "text": "detection field: type and rule"
+   },
+   {
+    "ok": true,
+    "text": "detection field: source and destination"
+   },
+   {
+    "ok": true,
+    "text": "detection field: severity in LOW/MEDIUM/HIGH/CRITICAL"
+   },
+   {
+    "ok": true,
+    "text": "detection field: confidence in [0, 1]"
+   },
+   {
+    "ok": true,
+    "text": "detection field: timestamp with time zone"
+   },
+   {
+    "ok": true,
+    "text": "detection field: window start and duration"
+   },
+   {
+    "ok": true,
+    "text": "detection field: explanation"
+   },
+   {
+    "ok": true,
+    "text": "detection field: feature evidence"
+   },
+   {
+    "ok": true,
+    "text": "detection retrievable through the API with its time window: {'found_in_api': True, 'detection_id': 89, 'window_id': 89, 'window_flows': 55}"
+   }
+  ],
+  "observations": [
+   "frames rejected by the importer: {'NON_IP_PACKET': 17515}",
+   "DOS_LIKE involving the scenario: RULE 8, STATISTICAL 0",
+   "additional detections of other types: {('BRUTE_FORCE_LIKE', 'RULE'): 12, ('ABNORMAL_CONNECTION_PATTERN', 'STATISTICAL'): 51}"
+  ],
+  "status": "PASS",
+  "error": null,
+  "started": "2026-12-08T20:07:22+00:00",
+  "service_ip_active": "192.168.1.100",
+  "imports": [
+   {
+    "file": "mutated_packets_mutated_packets_DoS_slowloris_16_06_2024.pcap",
+    "exit_code": 0,
+    "started": 1796760445.7638614,
+    "finished": 1796760452.806041,
+    "output_tail": "",
+    "flows": {
+     "extracted": 30847,
+     "normalized": 30847,
+     "rejected": 0
+    },
+    "packets": {
+     "examined": 103556,
+     "attributed_to_flows": 86041,
+     "rejected": 17515,
+     "snaplen_truncated": 0,
+     "out_of_order": 19
+    },
+    "rejected_frames": {
+     "NON_IP_PACKET": 17515
+    }
+   }
+  ],
+  "detections_total": 71,
+  "method_comparison": {
+   "RULE": 8,
+   "STATISTICAL": 0
+  },
+  "traceability": {
+   "found_in_api": true,
+   "detection_id": 89,
+   "window_id": 89,
+   "window_flows": 55
+  },
+  "duration_s": 23.9,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1"
+ },
+ {
+  "scenario": "brute-https",
+  "title": "Brute HTTPS",
+  "capture": "data/pcap-input/Sunday_2022-04-10_2335_BRUTEFORCE_HTTPS_150s.pcap",
+  "service_ip": "184.0.48.150",
+  "expected": {
+   "type": "BRUTE_FORCE_LIKE",
+   "methods": [
+    "RULE"
+   ],
+   "hosts": [
+    "203.178.143.112",
+    "184.0.48.150"
+   ]
+  },
+  "synthetic": false,
+  "known_failure": {
+   "cause": "unsuitable input data for the current detector configuration",
+   "detail": "The capture stays below the configured Brute Force thresholds (see the capture limitations). Thresholds and capture are left unchanged; rerun after detector or data changes."
+  },
+  "checks": [
+   {
+    "ok": true,
+    "text": "flows in Kafka 50550 = flows reported by the importer 50550"
+   },
+   {
+    "ok": true,
+    "text": "flows stored 50550 = flows in Kafka 50550"
+   },
+   {
+    "ok": true,
+    "text": "detections stored 85 = detections in Kafka 85"
+   },
+   {
+    "ok": false,
+    "text": "BRUTE_FORCE_LIKE by RULE involving ['203.178.143.112', '184.0.48.150']: 0 detections"
+   }
+  ],
+  "observations": [
+   "frames rejected by the importer: {'UNSUPPORTED_IP_PROTOCOL': 3}",
+   "BRUTE_FORCE_LIKE involving the scenario: RULE 0, STATISTICAL 0",
+   "additional detections of other types: {('ABNORMAL_CONNECTION_PATTERN', 'STATISTICAL'): 85}"
+  ],
+  "status": "FAIL",
+  "error": null,
+  "started": "2026-12-08T20:07:46+00:00",
+  "service_ip_active": "184.0.48.150",
+  "imports": [
+   {
+    "file": "Sunday_2022-04-10_2335_BRUTEFORCE_HTTPS_150s.pcap",
+    "exit_code": 0,
+    "started": 1796760468.8977146,
+    "finished": 1796760481.2164452,
+    "output_tail": "",
+    "flows": {
+     "extracted": 50550,
+     "normalized": 50550,
+     "rejected": 0
+    },
+    "packets": {
+     "examined": 327043,
+     "attributed_to_flows": 327040,
+     "rejected": 3,
+     "snaplen_truncated": 0,
+     "out_of_order": 5
+    },
+    "rejected_frames": {
+     "UNSUPPORTED_IP_PROTOCOL": 3
+    }
+   }
+  ],
+  "detections_total": 85,
+  "method_comparison": {
+   "RULE": 0,
+   "STATISTICAL": 0
+  },
+  "duration_s": 25.7,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1"
+ },
+ {
+  "scenario": "abnormal",
+  "title": "Abnormal Connection Pattern (rule-based)",
+  "capture": "data/pcap-input/synthetic/abnormal-surge.pcap",
+  "service_ip": "198.18.0.10",
+  "expected": {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "methods": [
+    "RULE"
+   ],
+   "hosts": [
+    "198.18.0.10"
+   ],
+   "match": "any",
+   "event_interval": [
+    "2026-01-10T12:05:00Z",
+    "2026-01-10T12:05:10Z"
+   ]
+  },
+  "synthetic": true,
+  "known_failure": {
+   "cause": "implementation",
+   "detail": "The rule-based Abnormal Connection Pattern checks in FlowHandler.ClassifyFlow run only if flowData.shouldSendPatternAlerts is True, and nothing ever sets it."
+  },
+  "checks": [
+   {
+    "ok": true,
+    "text": "flows in Kafka 3684 = flows reported by the importer 3684"
+   },
+   {
+    "ok": true,
+    "text": "flows stored 3684 = flows in Kafka 3684"
+   },
+   {
+    "ok": true,
+    "text": "detections stored 24 = detections in Kafka 24"
+   },
+   {
+    "ok": false,
+    "text": "ABNORMAL_CONNECTION_PATTERN by RULE involving ['198.18.0.10'] in 2026-01-10T12:05:00Z .. 2026-01-10T12:05:10Z: 0 detections"
+   }
+  ],
+  "observations": [
+   "3 ABNORMAL_CONNECTION_PATTERN detections outside the scenario hosts/interval (not accepted): [{'type': 'ABNORMAL_CONNECTION_PATTERN', 'rule_id': 'Abnormal_Connection_Big_Payloads', 'method': 'STATISTICAL', 'src_ip': '198.18.0.10', 'dst_ip': '198.18.1.8', 'count': 2}, {'type': 'ABNORMAL_CONNECTION_PATTERN', 'rule_id': 'Abnormal_Connection_Heavy_Traffic', 'method': 'STATISTICAL', 'src_ip': '198.18.0.10', 'dst_ip': '198.18.1.8', 'count': 1}]",
+   "ABNORMAL_CONNECTION_PATTERN involving the scenario: RULE 0, STATISTICAL 21"
+  ],
+  "status": "FAIL",
+  "error": null,
+  "started": "2026-12-08T20:08:12+00:00",
+  "service_ip_active": "198.18.0.10",
+  "imports": [
+   {
+    "file": "abnormal-surge.pcap",
+    "exit_code": 0,
+    "started": 1796760495.03408,
+    "finished": 1796760497.1653752,
+    "output_tail": "",
+    "flows": {
+     "extracted": 3684,
+     "normalized": 3684,
+     "rejected": 0
+    },
+    "packets": {
+     "examined": 20766,
+     "attributed_to_flows": 20766,
+     "rejected": 0,
+     "snaplen_truncated": 0,
+     "out_of_order": 0
+    },
+    "rejected_frames": {}
+   }
+  ],
+  "detections_total": 24,
+  "method_comparison": {
+   "RULE": 0,
+   "STATISTICAL": 21
+  },
+  "duration_s": 15.6,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1"
+ },
+ {
+  "scenario": "statistical",
+  "title": "Statistical Detection (Abnormal Connection Pattern)",
+  "capture": "data/pcap-input/synthetic/abnormal-surge.pcap",
+  "service_ip": "198.18.0.10",
+  "expected": {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "methods": [
+    "STATISTICAL"
+   ],
+   "hosts": [
+    "198.18.0.10"
+   ],
+   "match": "any",
+   "event_interval": [
+    "2026-01-10T12:05:00Z",
+    "2026-01-10T12:05:10Z"
+   ]
+  },
+  "synthetic": true,
+  "known_failure": null,
+  "checks": [
+   {
+    "ok": true,
+    "text": "flows in Kafka 3684 = flows reported by the importer 3684"
+   },
+   {
+    "ok": true,
+    "text": "flows stored 3684 = flows in Kafka 3684"
+   },
+   {
+    "ok": true,
+    "text": "detections stored 24 = detections in Kafka 24"
+   },
+   {
+    "ok": true,
+    "text": "ABNORMAL_CONNECTION_PATTERN by STATISTICAL involving ['198.18.0.10'] in 2026-01-10T12:05:00Z .. 2026-01-10T12:05:10Z: 21 detections"
+   },
+   {
+    "ok": true,
+    "text": "detection field: type and rule"
+   },
+   {
+    "ok": true,
+    "text": "detection field: source and destination"
+   },
+   {
+    "ok": true,
+    "text": "detection field: severity in LOW/MEDIUM/HIGH/CRITICAL"
+   },
+   {
+    "ok": true,
+    "text": "detection field: confidence in [0, 1]"
+   },
+   {
+    "ok": true,
+    "text": "detection field: timestamp with time zone"
+   },
+   {
+    "ok": true,
+    "text": "detection field: window start and duration"
+   },
+   {
+    "ok": true,
+    "text": "detection field: explanation"
+   },
+   {
+    "ok": true,
+    "text": "detection field: feature evidence"
+   },
+   {
+    "ok": true,
+    "text": "detection retrievable through the API with its time window: {'found_in_api': True, 'detection_id': 208, 'window_id': 208, 'window_flows': 4}"
+   }
+  ],
+  "observations": [
+   "3 ABNORMAL_CONNECTION_PATTERN detections outside the scenario hosts/interval (not accepted): [{'type': 'ABNORMAL_CONNECTION_PATTERN', 'rule_id': 'Abnormal_Connection_Big_Payloads', 'method': 'STATISTICAL', 'src_ip': '198.18.0.10', 'dst_ip': '198.18.1.8', 'count': 2}, {'type': 'ABNORMAL_CONNECTION_PATTERN', 'rule_id': 'Abnormal_Connection_Heavy_Traffic', 'method': 'STATISTICAL', 'src_ip': '198.18.0.10', 'dst_ip': '198.18.1.8', 'count': 1}]",
+   "ABNORMAL_CONNECTION_PATTERN involving the scenario: RULE 0, STATISTICAL 21"
+  ],
+  "status": "PASS",
+  "error": null,
+  "started": "2026-12-08T20:08:28+00:00",
+  "service_ip_active": "198.18.0.10",
+  "imports": [
+   {
+    "file": "abnormal-surge.pcap",
+    "exit_code": 0,
+    "started": 1796760510.3529975,
+    "finished": 1796760512.4726517,
+    "output_tail": "",
+    "flows": {
+     "extracted": 3684,
+     "normalized": 3684,
+     "rejected": 0
+    },
+    "packets": {
+     "examined": 20766,
+     "attributed_to_flows": 20766,
+     "rejected": 0,
+     "snaplen_truncated": 0,
+     "out_of_order": 0
+    },
+    "rejected_frames": {}
+   }
+  ],
+  "detections_total": 24,
+  "method_comparison": {
+   "RULE": 0,
+   "STATISTICAL": 21
+  },
+  "traceability": {
+   "found_in_api": true,
+   "detection_id": 208,
+   "window_id": 208,
+   "window_flows": 4
+  },
+  "duration_s": 15.5,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1"
+ },
+ {
+  "scenario": "multi-importer",
+  "title": "Multiple Importers (Slowloris split in 2)",
+  "capture": "data/pcap-input/mutated_packets_mutated_packets_DoS_slowloris_16_06_2024.pcap",
+  "service_ip": "192.168.1.100",
+  "expected": {
+   "type": "DOS_LIKE",
+   "methods": [
+    "RULE"
+   ],
+   "hosts": [
+    "192.168.1.101",
+    "192.168.1.100"
+   ]
+  },
+  "synthetic": false,
+  "known_failure": null,
+  "checks": [
+   {
+    "ok": true,
+    "text": "flows in Kafka 30847 = flows reported by the importer 30847"
+   },
+   {
+    "ok": true,
+    "text": "flows stored 30847 = flows in Kafka 30847"
+   },
+   {
+    "ok": true,
+    "text": "detections stored 58 = detections in Kafka 58"
+   },
+   {
+    "ok": true,
+    "text": "every importer delivered flows: [15632, 15215]"
+   },
+   {
+    "ok": true,
+    "text": "importers ran at the same time (overlap 4.7 s)"
+   },
+   {
+    "ok": true,
+    "text": "flows of all parts = flows of one importer on the whole capture (30847 vs 30847, identical: True)"
+   },
+   {
+    "ok": true,
+    "text": "DOS_LIKE by RULE involving ['192.168.1.101', '192.168.1.100']: 8 detections"
+   },
+   {
+    "ok": true,
+    "text": "detection field: type and rule"
+   },
+   {
+    "ok": true,
+    "text": "detection field: source and destination"
+   },
+   {
+    "ok": true,
+    "text": "detection field: severity in LOW/MEDIUM/HIGH/CRITICAL"
+   },
+   {
+    "ok": true,
+    "text": "detection field: confidence in [0, 1]"
+   },
+   {
+    "ok": true,
+    "text": "detection field: timestamp with time zone"
+   },
+   {
+    "ok": true,
+    "text": "detection field: window start and duration"
+   },
+   {
+    "ok": true,
+    "text": "detection field: explanation"
+   },
+   {
+    "ok": true,
+    "text": "detection field: feature evidence"
+   },
+   {
+    "ok": true,
+    "text": "detection retrievable through the API with its time window: {'found_in_api': True, 'detection_id': 331, 'window_id': 331, 'window_flows': 0}"
+   }
+  ],
+  "observations": [
+   "frames rejected by the importer: {'NON_IP_PACKET': 17515}",
+   "the detection's window lists no flows (detections can be stored before their flows, issue #25)",
+   "DOS_LIKE involving the scenario: RULE 8, STATISTICAL 0",
+   "additional detections of other types: {('ABNORMAL_CONNECTION_PATTERN', 'STATISTICAL'): 38, ('BRUTE_FORCE_LIKE', 'RULE'): 12}"
+  ],
+  "status": "PASS",
+  "error": null,
+  "started": "2026-12-08T20:10:42+00:00",
+  "service_ip_active": "192.168.1.100",
+  "imports": [
+   {
+    "file": "mutated_packets_mutated_packets_DoS_slowloris_16_06_2024.part1of2.pcap",
+    "exit_code": 0,
+    "started": 1796760646.95176,
+    "finished": 1796760651.7546701,
+    "output_tail": "",
+    "flows": {
+     "extracted": 15632,
+     "normalized": 15632,
+     "rejected": 0
+    },
+    "packets": {
+     "examined": 52404,
+     "attributed_to_flows": 43646,
+     "rejected": 8758,
+     "snaplen_truncated": 0,
+     "out_of_order": 2
+    },
+    "rejected_frames": {
+     "NON_IP_PACKET": 8758
+    }
+   },
+   {
+    "file": "mutated_packets_mutated_packets_DoS_slowloris_16_06_2024.part2of2.pcap",
+    "exit_code": 0,
+    "started": 1796760646.9523528,
+    "finished": 1796760651.6642659,
+    "output_tail": "",
+    "flows": {
+     "extracted": 15215,
+     "normalized": 15215,
+     "rejected": 0
+    },
+    "packets": {
+     "examined": 51152,
+     "attributed_to_flows": 42395,
+     "rejected": 8757,
+     "snaplen_truncated": 0,
+     "out_of_order": 7
+    },
+    "rejected_frames": {
+     "NON_IP_PACKET": 8757
+    }
+   }
+  ],
+  "detections_total": 58,
+  "method_comparison": {
+   "RULE": 8,
+   "STATISTICAL": 0
+  },
+  "traceability": {
+   "found_in_api": true,
+   "detection_id": 331,
+   "window_id": 331,
+   "window_flows": 0
+  },
+  "duration_s": 27.3,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1"
+ },
+ {
+  "scenario": "resilience",
+  "title": "Resilience: analysis killed during a Slowloris import",
+  "capture": "data/pcap-input/mutated_packets_mutated_packets_DoS_slowloris_16_06_2024.pcap",
+  "service_ip": "192.168.1.100",
+  "expected": {
+   "type": "DOS_LIKE",
+   "methods": [
+    "RULE"
+   ],
+   "hosts": [
+    "192.168.1.101",
+    "192.168.1.100"
+   ]
+  },
+  "synthetic": false,
+  "known_failure": null,
+  "checks": [
+   {
+    "ok": true,
+    "text": "fault injected: analysis killed after 18349 published flows"
+   },
+   {
+    "ok": true,
+    "text": "analysis restarted by its restart policy: {'running': True, 'restarts': 1, 'exit_code': 0}, about 2.1 s after the kill"
+   },
+   {
+    "ok": true,
+    "text": "flows in Kafka 30847 = flows reported by the importer 30847"
+   },
+   {
+    "ok": true,
+    "text": "flows stored 30847 = flows in Kafka 30847"
+   },
+   {
+    "ok": true,
+    "text": "detections stored 78 = detections in Kafka 78"
+   },
+   {
+    "ok": true,
+    "text": "DOS_LIKE by RULE involving ['192.168.1.101', '192.168.1.100']: 10 detections"
+   },
+   {
+    "ok": true,
+    "text": "detection field: type and rule"
+   },
+   {
+    "ok": true,
+    "text": "detection field: source and destination"
+   },
+   {
+    "ok": true,
+    "text": "detection field: severity in LOW/MEDIUM/HIGH/CRITICAL"
+   },
+   {
+    "ok": true,
+    "text": "detection field: confidence in [0, 1]"
+   },
+   {
+    "ok": true,
+    "text": "detection field: timestamp with time zone"
+   },
+   {
+    "ok": true,
+    "text": "detection field: window start and duration"
+   },
+   {
+    "ok": true,
+    "text": "detection field: explanation"
+   },
+   {
+    "ok": true,
+    "text": "detection field: feature evidence"
+   },
+   {
+    "ok": true,
+    "text": "detection retrievable through the API with its time window: {'found_in_api': True, 'detection_id': 414, 'window_id': 414, 'window_flows': 0}"
+   }
+  ],
+  "observations": [
+   "processing by analysis was interrupted while it restarted; its time windows and statistics were lost (in memory only)",
+   "frames rejected by the importer: {'NON_IP_PACKET': 17515}",
+   "the detection's window lists no flows (detections can be stored before their flows, issue #25)",
+   "DOS_LIKE involving the scenario: RULE 10, STATISTICAL 0",
+   "additional detections of other types: {('ABNORMAL_CONNECTION_PATTERN', 'STATISTICAL'): 44, ('BRUTE_FORCE_LIKE', 'RULE'): 24}"
+  ],
+  "status": "PASS",
+  "error": null,
+  "started": "2026-12-08T20:11:43+00:00",
+  "service_ip_active": "192.168.1.100",
+  "fault": {
+   "service": "analysis",
+   "after_flows": 10000,
+   "restarts_before": 0,
+   "injected_at": 1796760712.35916,
+   "flows_published_at_injection": 18349,
+   "state_after": {
+    "running": true,
+    "restarts": 1,
+    "exit_code": 0
+   },
+   "seconds_until_running_again": 2.1
+  },
+  "imports": [
+   {
+    "file": "mutated_packets_mutated_packets_DoS_slowloris_16_06_2024.pcap",
+    "exit_code": 0,
+    "started": 1796760706.90537,
+    "finished": 1796760713.4720323,
+    "output_tail": "",
+    "flows": {
+     "extracted": 30847,
+     "normalized": 30847,
+     "rejected": 0
+    },
+    "packets": {
+     "examined": 103556,
+     "attributed_to_flows": 86041,
+     "rejected": 17515,
+     "snaplen_truncated": 0,
+     "out_of_order": 19
+    },
+    "rejected_frames": {
+     "NON_IP_PACKET": 17515
+    }
+   }
+  ],
+  "detections_total": 78,
+  "method_comparison": {
+   "RULE": 10,
+   "STATISTICAL": 0
+  },
+  "traceability": {
+   "found_in_api": true,
+   "detection_id": 414,
+   "window_id": 414,
+   "window_flows": 0
+  },
+  "duration_s": 67.8,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1"
+ }
+]

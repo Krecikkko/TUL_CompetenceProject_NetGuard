@@ -17,4 +17,8 @@ class TimeUtils:
 
     @staticmethod
     def to_string(time: datetime) -> str:
-        return time.astimezone(timezone.utc).isoformat(timespec="seconds" if time.microsecond == 0 else "milliseconds").replace("+00:00", "Z")
+        # keep the full precision of the event time (the importer's flows carry microseconds): a window that starts at
+        # a flow's start must not be shifted by rounding
+        us = time.microsecond
+        spec = "seconds" if us == 0 else "milliseconds" if us % 1000 == 0 else "microseconds"
+        return time.astimezone(timezone.utc).isoformat(timespec=spec).replace("+00:00", "Z")

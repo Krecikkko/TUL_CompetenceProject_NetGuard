@@ -1,0 +1,347 @@
+[
+ {
+  "id": "TC-004",
+  "requirements": [
+   "F03"
+  ],
+  "title": "Feature formulas",
+  "expected": "Packets/s, bytes/s, connections/window, unique ports/hosts and new-connection rate match references",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": true,
+    "text": "unique destination ports: reported [{'name': 'Ports Scanned', 'value': 21}], reference 21"
+   },
+   {
+    "ok": true,
+    "text": "total_network_flows: API 21, reference 21"
+   },
+   {
+    "ok": true,
+    "text": "packets_per_second: API 42.0, reference 42.0"
+   },
+   {
+    "ok": true,
+    "text": "bytes_per_second: API 4200.0, reference 4200.0"
+   },
+   {
+    "ok": true,
+    "text": "active_connections: API 21, reference 21"
+   },
+   {
+    "ok": false,
+    "text": "unique destination addresses calculated and exposed"
+   },
+   {
+    "ok": false,
+    "text": "new-connection rate calculated and exposed"
+   }
+  ],
+  "notes": [
+   "statistics are read with the detection consumer held back until all flows were stored (formula test without the race, see TC-020)",
+   "source search for both missing features: no implementation found"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:51:26+00:00",
+  "duration_s": 23.4
+ },
+ {
+  "id": "TC-005",
+  "requirements": [
+   "F04"
+  ],
+  "title": "Streaming integration",
+  "expected": "Events reach processing through the broker and are consumed continuously",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "detections published during the stream ([1, 5, 9, 13, 17] at seconds 1,5,9,...)"
+   },
+   {
+    "ok": true,
+    "text": "consumer lag stays bounded while streaming (max 0)"
+   },
+   {
+    "ok": true,
+    "text": "flows Kafka 440 = database 440 = 440 sent; detections Kafka 20 = database 20"
+   }
+  ],
+  "notes": [],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:51:49+00:00",
+  "duration_s": 40.4
+ },
+ {
+  "id": "TC-006",
+  "requirements": [
+   "F05"
+  ],
+  "title": "Window boundaries",
+  "expected": "Independent 1 s, 10 s and 60 s aggregation including boundary timestamps",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": true,
+    "text": "21 ports in exactly 1 s: windows [1], expected [1]"
+   },
+   {
+    "ok": false,
+    "text": "21 ports in 1.001 s: windows [1], expected []"
+   },
+   {
+    "ok": true,
+    "text": "41 ports in exactly 10 s: windows [10], expected [10]"
+   },
+   {
+    "ok": false,
+    "text": "41 ports in 10.01 s: windows [10], expected []"
+   },
+   {
+    "ok": true,
+    "text": "81 ports in exactly 60 s: windows [60], expected [60]"
+   },
+   {
+    "ok": false,
+    "text": "81 ports in 60.06 s: windows [60], expected []"
+   },
+   {
+    "ok": true,
+    "text": "20 ports in 0.5 s (threshold not exceeded): windows [], expected []"
+   },
+   {
+    "ok": true,
+    "text": "81 ports in 0.9 s: windows [1, 10, 60], expected [1, 10, 60]"
+   }
+  ],
+  "notes": [
+   "ANALYSIS-005 reproduced: 30 s long flows end (and are windowed) at 00:00:30-00:00:31, the detection reports a window ending 00:00:01"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:52:29+00:00",
+  "duration_s": 47.6
+ },
+ {
+  "id": "TC-007",
+  "requirements": [
+   "F06",
+   "F14"
+  ],
+  "title": "Port Scan",
+  "expected": "Labelled scan yields a PORT_SCAN detection; benign control does not",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "port-scan (monitored service 127.1.1.1): 12 matching PORT_SCAN detections {'RULE': 12}"
+   },
+   {
+    "ok": true,
+    "text": "normal control, PORT_SCAN: 0 detections {}"
+   }
+  ],
+  "notes": [
+   "detected by rule: port-scan (monitored service 10.20.0.5): 12 matching PORT_SCAN detections {'RULE': 12}",
+   "normal control with the service at another address: 9 PORT_SCAN detections"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:53:17+00:00",
+  "duration_s": 52.4
+ },
+ {
+  "id": "TC-008",
+  "requirements": [
+   "F06",
+   "F14"
+  ],
+  "title": "DoS-like/flood",
+  "expected": "High-volume directed traffic yields a DOS_LIKE detection; benign control does not",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "dos-http-flood (monitored service 127.1.1.1): 11 matching DOS_LIKE detections {'RULE': 11}"
+   },
+   {
+    "ok": true,
+    "text": "dos-held-open (monitored service 127.1.1.1): 11 matching DOS_LIKE detections {'RULE': 11}"
+   },
+   {
+    "ok": true,
+    "text": "normal control, DOS_LIKE: 0 detections {}"
+   }
+  ],
+  "notes": [
+   "detected by rule: dos-http-flood (monitored service 10.20.0.5): 42 matching DOS_LIKE detections {'RULE': 42}",
+   "detected by rule: dos-held-open (monitored service 10.20.0.5): 16 matching DOS_LIKE detections {'RULE': 16}",
+   "NOT detected by rule: dos-syn-flood (monitored service 127.1.1.1): 0 matching DOS_LIKE detections {}",
+   "NOT detected by rule: dos-syn-flood (monitored service 10.20.0.5): 0 matching DOS_LIKE detections {}",
+   "NOT detected by rule: dos-distributed (monitored service 127.1.1.1): 0 matching DOS_LIKE detections {}",
+   "detected by rule: dos-distributed (monitored service 10.20.0.5): 20 matching DOS_LIKE detections {'RULE': 20}",
+   "normal control with the service at another address: 4 DOS_LIKE detections"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:54:09+00:00",
+  "duration_s": 120.2
+ },
+ {
+  "id": "TC-009",
+  "requirements": [
+   "F06",
+   "F14"
+  ],
+  "title": "Brute Force-like",
+  "expected": "Repeated same-service attempts yield an appropriate classified alert; benign retries evaluated",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "brute-force (monitored service 127.1.1.1): 9 matching BRUTE_FORCE_LIKE detections {'RULE': 9}"
+   }
+  ],
+  "notes": [
+   "NOT detected by rule: brute-force (monitored service 10.20.0.5): 0 matching BRUTE_FORCE_LIKE detections {}",
+   "FALSE POSITIVES, normal control, BRUTE_FORCE_LIKE: 3 detections {('BRUTE_FORCE_LIKE', 'RULE'): 3}",
+   "normal control with the service at another address: 0 BRUTE_FORCE_LIKE detections"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:56:10+00:00",
+  "duration_s": 26.5
+ },
+ {
+  "id": "TC-010",
+  "requirements": [
+   "F06",
+   "F14"
+  ],
+  "title": "Abnormal pattern",
+  "expected": "Baseline shift yields an appropriate abnormal connection detection",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "abnormal-surge: 12 matching detections {('Abnormal_Connection_Heavy_Traffic', 'STATISTICAL'): 7, ('Abnormal_Connection_Big_Payloads', 'STATISTICAL'): 5}"
+   },
+   {
+    "ok": true,
+    "text": "abnormal-transfer: 5 matching detections {('Abnormal_Connection_Big_Payloads', 'STATISTICAL'): 5}"
+   }
+  ],
+  "notes": [
+   "abnormal-fan-out: 0 matching detections {}",
+   "of these, 0 come from the rule-based detector (default rules: > 2,500 flows/s or > 1 GB per 10 s)",
+   "clean, normal control, ABNORMAL_CONNECTION_PATTERN: 0 detections {}"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:56:36+00:00",
+  "duration_s": 36.3
+ },
+ {
+  "id": "TC-013",
+  "requirements": [
+   "F08"
+  ],
+  "title": "Detection schema",
+  "expected": "ID, timestamp, type, severity, confidence in [0,1], source, destination and window stored",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "441 stored detections, all of id, detected_at_us, type, severity, confidence, source_ip, destination_ip, window, method, rule_id present (0 incomplete)"
+   },
+   {
+    "ok": true,
+    "text": "detection IDs unique"
+   },
+   {
+    "ok": true,
+    "text": "types ['ABNORMAL_CONNECTION_PATTERN', 'BRUTE_FORCE_LIKE', 'DOS_LIKE', 'PORT_SCAN']"
+   },
+   {
+    "ok": true,
+    "text": "confidence within [0,1]"
+   }
+  ],
+  "notes": [
+   "the ID is assigned by the database; the Kafka DetectionEvent has none"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:57:12+00:00",
+  "duration_s": 2.2
+ },
+ {
+  "id": "TC-014",
+  "requirements": [
+   "F09"
+  ],
+  "title": "Explainable alert",
+  "expected": "Textual rationale and key measured feature values",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "441 detections carry an explanation and feature values"
+   },
+   {
+    "ok": true,
+    "text": "value is the measured feature behind the rule (> 20 ports/1 s): {'name': 'Ports Scanned', 'value': 21}"
+   }
+  ],
+  "notes": [
+   "example: 'Multiple ports were checked by a single user, potentially in an attempt to find vurnabilities'; threshold and z-score are not part of the evidence, one feature per detection"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:57:15+00:00",
+  "duration_s": 2.1
+ },
+ {
+  "id": "TC-035",
+  "requirements": [
+   "F06",
+   "F09"
+  ],
+  "title": "Configurable thresholds",
+  "expected": "Changing documented thresholds changes the decision, with correct evidence",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "default threshold 20: 16 ports no detection, 25 ports detection"
+   },
+   {
+    "ok": true,
+    "text": "threshold changed to 10: 16 ports detected, first alert at [11] ports (expected 11)"
+   },
+   {
+    "ok": true,
+    "text": "default restored: 16 ports no detection"
+   }
+  ],
+  "notes": [
+   "thresholds are Python constants (modules/analysis/Scripts/Config.py): changing them needs a rebuilt image or a mounted file plus a restart"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:57:17+00:00",
+  "duration_s": 37.2
+ }
+]

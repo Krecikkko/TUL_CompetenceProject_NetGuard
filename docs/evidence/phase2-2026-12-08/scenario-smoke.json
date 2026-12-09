@@ -1,0 +1,56 @@
+{
+ "scenario": "smoke",
+ "title": "Smoke test (dns.cap)",
+ "capture": "data/pcap-input/dns.cap",
+ "service_ip": "184.0.48.150",
+ "expected": null,
+ "synthetic": false,
+ "known_failure": null,
+ "checks": [
+  {
+   "ok": true,
+   "text": "flows in Kafka 19 = flows reported by the importer 19"
+  },
+  {
+   "ok": true,
+   "text": "flows stored 19 = flows in Kafka 19"
+  },
+  {
+   "ok": true,
+   "text": "detections stored 0 = detections in Kafka 0"
+  }
+ ],
+ "observations": [
+  "0 detections on a capture without labels (not counted as false positives): {}"
+ ],
+ "status": "PASS",
+ "error": null,
+ "started": "2026-12-08T20:06:48+00:00",
+ "service_ip_active": "184.0.48.150",
+ "imports": [
+  {
+   "file": "dns.cap",
+   "exit_code": 0,
+   "started": 1796760410.5106032,
+   "finished": 1796760412.32022,
+   "output_tail": "",
+   "flows": {
+    "extracted": 19,
+    "normalized": 19,
+    "rejected": 0
+   },
+   "packets": {
+    "examined": 38,
+    "attributed_to_flows": 38,
+    "rejected": 0,
+    "snaplen_truncated": 0,
+    "out_of_order": 0
+   },
+   "rejected_frames": {}
+  }
+ ],
+ "detections_total": 0,
+ "detections": [],
+ "duration_s": 14.9,
+ "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1"
+}

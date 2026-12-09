@@ -32,6 +32,7 @@ class TestAlertGeneration(TestCase):
             "MinimumDataForStatistical",
             "MaximumDataForStatistical",
             "LowDataSampleStatModifier",
+            "PerHostStatistical",
         )
         self.original_config = {name: getattr(Config, name) for name in config_fields}
         self.addCleanup(self._restore_config)
@@ -47,6 +48,7 @@ class TestAlertGeneration(TestCase):
         Config.MinimumDataForStatistical = 10
         Config.MaximumDataForStatistical = 2000
         Config.LowDataSampleStatModifier = 1.2
+        Config.PerHostStatistical = False
         self._new_harness()
 
     def _restore_config(self):
@@ -78,36 +80,41 @@ class TestAlertGeneration(TestCase):
         )
 
     def _assert_alert(self, alert, flow, window, method, rule_id, alert_type,
-                      feature_name, feature_value, severity, confidence):
+                      feature_name, feature_value, severity, confidence,
+                      window_start=None, src=None, dst=None):
+        """src / dst default to the flow's addresses; window_start defaults to the flow's start time (the flow
+        opened the window)."""
         self.assertEqual(alert.method, method.upper())
         self.assertEqual(alert.rule_id, rule_id)
         self.assertEqual(alert.type, alert_type)
         self.assertEqual(alert.severity, severity)
         self.assertAlmostEqual(alert.confidence, confidence)
-        self.assertEqual(alert.src_ip, flow.src_ip)
-        self.assertEqual(alert.dst_ip, flow.dst_ip)
+        self.assertEqual(alert.src_ip, src or flow.src_ip)
+        self.assertEqual(alert.dst_ip, dst or flow.dst_ip)
         self.assertEqual(alert.duration_seconds, window)
-        expected_start = TimeUtils.parse(flow.start_time)
+        expected_start = window_start or TimeUtils.parse(flow.start_time)
         self.assertEqual(alert.window_start, TimeUtils.to_string(expected_start))
         self.assertTrue(alert.timestamp)
-        self.assertEqual(len(alert.features), 1)
+        # the primary feature first, then further measured evidence (F03, F09): all numeric
         self.assertEqual(alert.features[0].name, feature_name)
         self.assertEqual(alert.features[0].value, feature_value)
+        for feature in alert.features:
+            self.assertIsInstance(feature.value, (int, float))
         self.assertTrue(alert.explanation)
 
-    def _assert_rule_alerts(self, flow, rule_id, alert_type, feature_name, feature_value):
+    def _assert_rule_alerts(self, flow, rule_id, alert_type, feature_name, feature_value, src=None, dst=None):
         alerts = self.alert_crafter.alertQueue
         self.assertEqual(len(alerts), len(Config.TimeWindows))
         for alert, window in zip(alerts, Config.TimeWindows):
             with self.subTest(window=window):
                 self._assert_alert(
                     alert, flow, window, "RULE", rule_id, alert_type,
-                    feature_name, feature_value, "HIGH", 1.0,
+                    feature_name, feature_value, "HIGH", 1.0, src=src, dst=dst,
                 )
 
     def _assert_statistical_alert(self, flow, window, rule_id, alert_type,
                                   feature_name, feature_value, baseline, window_index,
-                                  score_floor=2.5):
+                                  score_floor=2.5, window_start=None, src=None, dst=None):
         alerts = self.alert_crafter.alertQueue
         self.assertEqual(len(alerts), 1)
         mean = sum(baseline) / len(baseline)
@@ -131,6 +138,7 @@ class TestAlertGeneration(TestCase):
         self._assert_alert(
             alerts[0], flow, window, "STATISTICAL", rule_id, alert_type,
             feature_name, feature_value, severity, confidence,
+            window_start=window_start, src=src, dst=dst,
         )
 
     def _seed_behavior(self, behavior, values):
@@ -223,8 +231,10 @@ class TestAlertGeneration(TestCase):
         self.flow_processor.ClassifyFlow(flow)
         self.flow_processor.ClassifyFlow(flow)
 
+        # the service sent the closing flow; the detected host is the client, the target the service
         self._assert_rule_alerts(
             flow, "BRUTE_FORCE_LIKE", "BRUTE_FORCE_LIKE", "Failed connections amount", 2,
+            src=self.client_ip, dst=Config.serviceIp,
         )
 
     def test_rule_heavy_traffic_each_window(self):
@@ -254,6 +264,7 @@ class TestAlertGeneration(TestCase):
         )
 
     def test_zscore_port_scan_each_window(self):
+        Config.PerHostStatistical = True   # the optional per-host z-score method
         Config.PortConnectedTresh = [1000] * 3
 
         for window_index, window in enumerate(Config.TimeWindows):
@@ -280,6 +291,7 @@ class TestAlertGeneration(TestCase):
                 )
 
     def test_zscore_slowloris_each_window(self):
+        Config.PerHostStatistical = True   # the optional per-host z-score method
         Config.UnclosedConnectionsTresh = [1000] * 3
 
         for window_index, window in enumerate(Config.TimeWindows):
@@ -309,6 +321,7 @@ class TestAlertGeneration(TestCase):
                 )
 
     def test_zscore_hulk_each_window(self):
+        Config.PerHostStatistical = True   # the optional per-host z-score method
         Config.PSHRequestsSent = [1000] * 3
 
         for window_index, window in enumerate(Config.TimeWindows):
@@ -334,6 +347,7 @@ class TestAlertGeneration(TestCase):
                 )
 
     def test_zscore_brute_force_each_window(self):
+        Config.PerHostStatistical = True   # the optional per-host z-score method
         Config.BruteConnectionsTresh = [1000] * 3
 
         for window_index, window in enumerate(Config.TimeWindows):
@@ -357,6 +371,7 @@ class TestAlertGeneration(TestCase):
                 self._assert_statistical_alert(
                     flow, window, "BRUTE_FORCE_LIKE", "BRUTE_FORCE_LIKE",
                     "Failed connections amount", 11, [1] * 20 + [10], window_index,
+                    src=self.client_ip, dst=Config.serviceIp,
                 )
 
     def test_zscore_packet_amount_each_window(self):
@@ -374,14 +389,17 @@ class TestAlertGeneration(TestCase):
                 self.flow_processor.flowData.patternWindowEnd[window_index] = (
                     TimeUtils.parse(flow.start_time) - timedelta(seconds=1)
                 )
+                # content of the closed window (its last flow); the new flow lies outside it
+                self.flow_processor.lastFlow[window_index] = flow
 
                 self.flow_processor.ClassifyFlow(flow)
 
                 self._assert_statistical_alert(
                     flow, window, "Abnormal_Connection_Heavy_Traffic",
                     "ABNORMAL_CONNECTION_PATTERN", "Average traffic amount",
-                    Config.MinimumDataForStatistical + 2, [1] * 20 + [2],
+                    Config.MinimumDataForStatistical + 1, [1] * 20 + [2],
                     window_index, score_floor=3,
+                    window_start=TimeUtils.parse(flow.start_time) - timedelta(seconds=1 + window),
                 )
 
     def test_zscore_packet_size_each_window(self):
@@ -399,13 +417,16 @@ class TestAlertGeneration(TestCase):
                 self.flow_processor.flowData.patternWindowEnd[window_index] = (
                     TimeUtils.parse(flow.start_time) - timedelta(seconds=1)
                 )
+                # content of the closed window (its last flow); the new flow lies outside it
+                self.flow_processor.lastFlow[window_index] = flow
 
                 self.flow_processor.ClassifyFlow(flow)
 
                 self._assert_statistical_alert(
                     flow, window, "Abnormal_Connection_Big_Payloads",
-                    "ABNORMAL_CONNECTION_PATTERN", "Average payload size", 1200,
+                    "ABNORMAL_CONNECTION_PATTERN", "Average payload size", 1100,
                     [100] * 20 + [200], window_index, score_floor=3,
+                    window_start=TimeUtils.parse(flow.start_time) - timedelta(seconds=1 + window),
                 )
 
     def test_pattern_statistics_below_three_sigma_do_not_alert(self):
