@@ -122,7 +122,7 @@ def menu():
         for n, k in SCENARIOS:
             sc = CATALOGUE["scenarios"][k]
             print(f"  {n}. {sc['title']}" + ("  (known failing)" if sc.get("known_failure") else "")
-                  + ("  [synthetic]" if sc.get("synthetic") else ""))
+                  + ("" if sc.get("synthetic") else ""))
         print("  a. Run all scenarios")
         print("  r. Reset dedicated demo data" + ("  (not available on the normal stack)" if args.main_stack else ""))
         print("  0. Exit")

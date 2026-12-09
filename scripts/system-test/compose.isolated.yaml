@@ -11,6 +11,10 @@ services:
   backend:
     ports: !override
       - "127.0.0.1:${BACKEND_HOST_PORT:-28000}:8000"
+    # The dashboard of this project is served on FRONTEND_HOST_PORT, so the browser's Origin must be trusted by
+    # Django's CSRF check. Keeps the origins from .env (or the settings' development defaults) and appends ours.
+    environment:
+      DJANGO_CSRF_TRUSTED_ORIGINS: "${DJANGO_CSRF_TRUSTED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173},http://127.0.0.1:${FRONTEND_HOST_PORT:-23000},http://localhost:${FRONTEND_HOST_PORT:-23000}"
   frontend:
     ports: !override
       - "127.0.0.1:${FRONTEND_HOST_PORT:-23000}:80"
