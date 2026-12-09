@@ -129,7 +129,6 @@ class FlowEventContract:
         return True
 
     def errors(self, event: dict[str, Any]) -> list[str]:
-        """Return human-readable violations (empty when valid)."""
         if self.fast_path and self._conforms(event):
             return []
         messages = []

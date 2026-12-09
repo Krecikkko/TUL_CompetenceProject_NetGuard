@@ -39,6 +39,6 @@ def dataset_flow_id(sha256: str, record_number: int) -> str:
 
 
 def default_dataset_id(path: Path, sha256: str) -> str:
-    """``<file-stem>-<sha256[:12]>`` restricted to contract-safe characters."""
+    """``<file-stem>-<sha256[:12]>`` restricted to contract safe characters."""
     stem = _SAFE.sub("_", path.stem).strip("_") or "input"
     return f"{stem[:100]}-{sha256[:12]}"
