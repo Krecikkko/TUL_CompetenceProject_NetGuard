@@ -64,6 +64,39 @@ export const WindowStatisticsCard: React.FC<WindowStatisticsCardProps> = ({
         icon={<ArrowRightLeft className="w-4 h-4 text-emerald-400" />}
         loading={loading}
       />
+
+      {statistics?.unique_destination_addresses !== undefined && (
+        <>
+          <StatCard
+            title="Unique Destination Ports"
+            value={(statistics.unique_destination_ports ?? 0).toLocaleString('en-US')}
+            subtitle="Distinct destination ports"
+            icon={<Database className="w-4 h-4 text-cyan-400" />}
+            loading={loading}
+          />
+          <StatCard
+            title="Unique Destination Addresses"
+            value={statistics.unique_destination_addresses.toLocaleString('en-US')}
+            subtitle="Distinct destination hosts"
+            icon={<ArrowRightLeft className="w-4 h-4 text-emerald-400" />}
+            loading={loading}
+          />
+          <StatCard
+            title="New-Connection Rate"
+            value={`${(statistics.new_connection_rate ?? 0).toFixed(2)} conn/s`}
+            subtitle={`${statistics.new_connections ?? 0} new connections in window`}
+            icon={<Zap className="w-4 h-4 text-amber-400" />}
+            loading={loading}
+          />
+          <StatCard
+            title="Connections Per Window"
+            value={(statistics.connections_per_window ?? 0).toLocaleString('en-US')}
+            subtitle="Flows starting in the window"
+            icon={<Activity className="w-4 h-4 text-blue-400" />}
+            loading={loading}
+          />
+        </>
+      )}
     </div>
   )
 }

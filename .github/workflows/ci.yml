@@ -44,6 +44,8 @@ jobs:
           - analysis:AlertTests
           - analysis:BasicTests
           - analysis:DetectionTests
+          - analysis:KafkaBatchTests
+          - analysis:ProfileRegressionTests
           - analysis:StressTests
     steps:
       - uses: actions/checkout@v4
@@ -58,8 +60,8 @@ jobs:
         with: { name: "results-${{ steps.name.outputs.name }}", path: test-results }
 
   known-defects:
-    # Reproductions of open defects, not a regular suite. Red until #9 and #10 are fixed.
-    name: "Known defects (#9, #10)"
+    # Reproduction of an open defect, not a regular suite. Red until #9 is fixed.
+    name: "Known defect (#9)"
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

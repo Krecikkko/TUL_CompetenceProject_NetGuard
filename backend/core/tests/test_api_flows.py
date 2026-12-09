@@ -49,8 +49,10 @@ def test_network_flow_details_from_list(
 
     assert set(data) == {"count", "results"}
     assert data["count"] == 2
+    # newest first
+    assert [r["id"] for r in data["results"]] == [network_flow_icmp.id, network_flow_tcp.id]
 
-    result = data["results"][0]
+    result = next(r for r in data["results"] if r["id"] == network_flow_tcp.id)
     correct_flags = {
         "CWR": False,
         "ECE": False,

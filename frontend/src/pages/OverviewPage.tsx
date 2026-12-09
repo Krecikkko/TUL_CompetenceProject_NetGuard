@@ -4,6 +4,7 @@ import { useDetections } from '@/api/detections'
 import { useFlows } from '@/api/flows'
 import { useWindows } from '@/api/windows'
 import { useHealth } from '@/api/health'
+import { useStatistics } from '@/api/statistics'
 import { StatCard } from '@/components/common/StatCard'
 import { SeverityBadge } from '@/components/common/SeverityBadge'
 import { ConfidenceIndicator } from '@/components/common/ConfidenceIndicator'
@@ -63,6 +64,8 @@ export const OverviewPage: React.FC = () => {
   } = useWindows()
 
   const { data: healthData, isLoading: healthLoading } = useHealth()
+  // Totals over the whole database; the list endpoints return the newest page only.
+  const { data: stats } = useStatistics()
 
   const detections = useMemo(() => detectionsData?.results || [], [detectionsData])
   const flows = useMemo(() => flowsData?.results || [], [flowsData])
@@ -76,9 +79,13 @@ export const OverviewPage: React.FC = () => {
       HIGH: 0,
       CRITICAL: 0,
     }
-    for (const d of detections) {
-      if (counts[d.severity] !== undefined) {
-        counts[d.severity] += 1
+    if (stats) {
+      for (const sev of Object.keys(counts) as Severity[]) counts[sev] = stats.detections_by_severity[sev] ?? 0
+    } else {
+      for (const d of detections) {
+        if (counts[d.severity] !== undefined) {
+          counts[d.severity] += 1
+        }
       }
     }
     return (Object.keys(counts) as Severity[]).map((sev) => ({
@@ -86,19 +93,21 @@ export const OverviewPage: React.FC = () => {
       value: counts[sev],
       color: SEVERITY_COLORS[sev],
     }))
-  }, [detections])
+  }, [detections, stats])
 
   // Compute anomaly type distribution
   const typeDistribution = useMemo(() => {
-    const map = new Map<string, number>()
-    for (const d of detections) {
-      map.set(d.type, (map.get(d.type) || 0) + 1)
+    const map = new Map<string, number>(stats ? Object.entries(stats.detections_by_type) : [])
+    if (!stats) {
+      for (const d of detections) {
+        map.set(d.type, (map.get(d.type) || 0) + 1)
+      }
     }
     return Array.from(map.entries())
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count)
       .slice(0, 6)
-  }, [detections])
+  }, [detections, stats])
 
   // Recent detections (sorted newest first)
   const recentDetections = useMemo(() => {
@@ -109,10 +118,11 @@ export const OverviewPage: React.FC = () => {
 
   // Critical detections count
   const criticalCount = useMemo(() => {
+    if (stats) return (stats.detections_by_severity.CRITICAL ?? 0) + (stats.detections_by_severity.HIGH ?? 0)
     return detections.filter(
       (d) => d.severity === 'CRITICAL' || d.severity === 'HIGH'
     ).length
-  }, [detections])
+  }, [detections, stats])
 
   const hasErrors = Boolean(detectionsError || flowsError || windowsError)
 
@@ -163,7 +173,7 @@ export const OverviewPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Detections"
-          value={detectionsLoading ? '—' : detections.length}
+          value={detectionsLoading ? '—' : (detectionsData?.count ?? detections.length)}
           subtitle="Anomalies identified by rules"
           icon={<ShieldAlert className="w-4 h-4 text-cyan-400" />}
           loading={detectionsLoading}
@@ -180,7 +190,7 @@ export const OverviewPage: React.FC = () => {
 
         <StatCard
           title="Recorded Network Flows"
-          value={flowsLoading ? '—' : flows.length}
+          value={flowsLoading ? '—' : (flowsData?.count ?? flows.length)}
           subtitle="Normalized flow sessions"
           icon={<Network className="w-4 h-4 text-indigo-400" />}
           loading={flowsLoading}
@@ -188,7 +198,7 @@ export const OverviewPage: React.FC = () => {
 
         <StatCard
           title="Recorded Time Windows"
-          value={windowsLoading ? '—' : windows.length}
+          value={windowsLoading ? '—' : (windowsData?.count ?? windows.length)}
           subtitle="Aggregation windows in DB"
           icon={<Clock className="w-4 h-4 text-amber-400" />}
           loading={windowsLoading}

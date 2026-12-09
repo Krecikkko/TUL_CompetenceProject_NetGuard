@@ -3,7 +3,8 @@
 #   scripts/test-modules.sh                  all suites
 #   scripts/test-modules.sh importer ...     importer | analysis | contracts | kafka | backend | frontend
 # analysis also accepts one test module: analysis:AlertTests
-# known-defects reproduces issues #9 and #10. It is no regular suite: it fails as long as the defects exist.
+# known-defects reproduces issue #9 (state shared by independent datasets). It is no regular suite: it fails as long as
+# the defect exists. (The #10 reproductions now pass and run as analysis:ProfileRegressionTests.)
 # Results (console logs, JUnit where available) go to ${RESULTS_DIR:-test-results}. The exit code is 1 if any
 # suite failed; nothing is skipped or retried. Needs Python 3.12+, Node 22+ and, for kafka/backend, Docker.
 set -uo pipefail

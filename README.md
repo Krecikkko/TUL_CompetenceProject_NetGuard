@@ -241,6 +241,26 @@ Measured results are in [PERFORMANCE_REPORT.md](docs/testing/PERFORMANCE_REPORT.
 - Test plan thresholds are **5,000 normalized flows/s for 300 seconds** and **p95 acceptance-to-detection creation ≤ 3 s** at the same rate. The measured results are in [PERFORMANCE_REPORT.md](docs/testing/PERFORMANCE_REPORT.md).
 - Controlled synthetic traffic and prepared PCAP/flow datasets only. No production traffic or actual network attacks.
 
+## Analysis configuration
+
+The analysis reads its configuration once, at start (`modules/analysis/Scripts/Config.py`, environment variables in
+`compose.yaml`). **A change takes effect only after the analysis container is recreated**
+(`docker compose up -d analysis`). At start, the analysis publishes the parameters in effect to the Kafka topic
+`analysis.config`. The backend stores every version (`AnalysisConfiguration`), and `GET /api/config/` returns the
+current one and the history.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `NETGUARD_SERVICE_IP` | `184.0.48.150` | address of the monitored service (Brute Force and DoS rules, attribution of detections) |
+| `NETGUARD_ANALYSIS_BATCH` | `2000` | flows per Kafka poll and offset commit |
+| `NETGUARD_DATASET_IDLE_SECONDS` | `900` | an idle dataset's in-memory state is dropped after this time |
+| `NETGUARD_PER_HOST_STATISTICAL` | `0` | `1` enables the per-host statistical checks in addition to the per-window ones |
+| `ANALYSIS_REPLICAS` | `1` | number of analysis instances. Flows are keyed by dataset id and the state is per dataset, so each import is processed by one instance. The NFR02 benchmark used 2. |
+
+Thresholds (`PortConnectedTresh`, `BruteConnectionsTresh`, `AbnormalBaselineRatio`, `AbnormalMinFlows`, …) are
+constants in `Config.py`. Windows are tumbling event-time windows of 1, 10 and 60 s, and the analysis state is kept
+separately per dataset id (`netguard-dataset-id` header).
+
 ## Runbook checks
 
 ```bash

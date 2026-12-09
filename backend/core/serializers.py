@@ -1,5 +1,19 @@
 from rest_framework import serializers
-from .models import TimeWindow, NetworkFlow, Detection
+from .models import AnalysisConfiguration, TimeWindow, NetworkFlow, Detection
+
+
+class PageSerializer(serializers.Serializer):
+    limit = serializers.IntegerField(min_value=1, max_value=5000, default=500)
+    offset = serializers.IntegerField(min_value=0, max_value=10_000_000, default=0)
+
+
+class FlowFilterSerializer(serializers.Serializer):
+    start_timestamp_us = serializers.DateTimeField(required=False)
+    end_timestamp_us = serializers.DateTimeField(required=False)
+    source_ip = serializers.IPAddressField(required=False)
+    destination_ip = serializers.IPAddressField(required=False)
+    protocol = serializers.ChoiceField(choices=["TCP", "UDP", "ICMP", "ICMPV6", "OTHER"], required=False)
+    dataset_id = serializers.CharField(max_length=128, required=False)
 
 
 class LoginSerializer(serializers.Serializer):
@@ -17,6 +31,8 @@ class DetectionFilterSerializer(serializers.Serializer):
     )
     source_ip = serializers.IPAddressField(required=False)
     destination_ip = serializers.IPAddressField(required=False)
+    method = serializers.ChoiceField(choices=["RULE", "STATISTICAL", "ML"], required=False)
+    dataset_id = serializers.CharField(max_length=128, required=False)
 
     def validate(self, attrs):
         start = attrs.get("start_timestamp_us")
@@ -73,3 +89,9 @@ class DetectionSerializer(serializers.ModelSerializer):
         model = Detection
         fields = "__all__"
 
+
+
+class AnalysisConfigurationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = AnalysisConfiguration
+        fields = "__all__"

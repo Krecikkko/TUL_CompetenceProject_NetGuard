@@ -1,5 +1,9 @@
 # Detection quality
 
+> **Update 9 December 2026 ([PHASE3_REPORT.md](PHASE3_REPORT.md) §5):** rule-based Abnormal Connection Pattern added; Brute Force and Big Payload thresholds recalibrated on the calibration set. Evaluation set: rule-based all types F1 0.50 (FPR 0.118), statistical Abnormal F1 0.174. TC-011 still fails on its criterion "episodes found only by the statistical method"; both methods still raise alerts on normal traffic.
+
+> **Update 8 December 2026 ([PHASE2_REPORT.md](PHASE2_REPORT.md)):** Rule-based vs statistical on the labelled fixtures re-measured (serviceIp 127.1.1.1 via NETGUARD_SERVICE_IP); PCAP scenarios compared both methods on the same captures. The synthetic Abnormal capture is no quality benchmark.
+
 Measured on 4 December 2026, after the rollback of PR #14 and #15.
 
 **The detectors find most anomalies, but they also raise alerts for normal traffic all the time.** In the evaluation data, every

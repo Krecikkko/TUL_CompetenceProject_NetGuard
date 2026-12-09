@@ -1,0 +1,331 @@
+{
+ "name": "performance-diagnostic-3importers",
+ "started": "2026-12-08T20:18:25+00:00",
+ "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+ "capture": "data/nfr03/bigFlows.pcap",
+ "importers": 3,
+ "requested_duration_s": 0,
+ "load_seconds": 27.2,
+ "imports": [
+  {
+   "importer": 0,
+   "run": 0,
+   "exit_code": 0,
+   "start_s": 0.0,
+   "end_s": 34.8,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 31.2
+  },
+  {
+   "importer": 2,
+   "run": 0,
+   "exit_code": 0,
+   "start_s": 0.0,
+   "end_s": 35.0,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 31.4
+  },
+  {
+   "importer": 1,
+   "run": 0,
+   "exit_code": 0,
+   "start_s": 0.0,
+   "end_s": 35.0,
+   "flows": 42755,
+   "kafka_delivered": 42755,
+   "importer_processing_s": 31.7
+  }
+ ],
+ "published": {
+  "flows": 128265,
+  "seconds": 25.9,
+  "average_rate": 4950,
+  "best_10s_rate": 6606,
+  "best_300s_rate": null
+ },
+ "analysed": {
+  "flows": 128265,
+  "seconds": 29.6,
+  "average_rate": 4339,
+  "best_10s_rate": 4793,
+  "best_300s_rate": null
+ },
+ "stored": {
+  "flows": 128265,
+  "seconds": 29.6,
+  "average_rate": 4339,
+  "best_10s_rate": 4526,
+  "best_300s_rate": null
+ },
+ "flows_in_database": 128265,
+ "detections": 419,
+ "delay_s": {
+  "p50": 0.0,
+  "p95": 0.41,
+  "max": 1.9,
+  "samples": 21
+ },
+ "drained": true,
+ "nfr01": "NOT VERIFIED: the run is shorter than 300 s",
+ "nfr02": "NOT VERIFIED: the required load was not offered",
+ "samples": [
+  {
+   "t": 0.06,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 1.37,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 2.66,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 3.92,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 5.23,
+   "published": 0,
+   "analysed": 0,
+   "stored": 0,
+   "detections": 0,
+   "delay_s": 0.0
+  },
+  {
+   "t": 6.54,
+   "published": 0,
+   "analysed": -6,
+   "stored": 0,
+   "detections": 2,
+   "delay_s": 0.0
+  },
+  {
+   "t": 7.85,
+   "published": 6683,
+   "analysed": 6471,
+   "stored": 6436,
+   "detections": 32,
+   "delay_s": 0.0
+  },
+  {
+   "t": 9.17,
+   "published": 11036,
+   "analysed": 11034,
+   "stored": 10986,
+   "detections": 47,
+   "delay_s": 0.0
+  },
+  {
+   "t": 10.5,
+   "published": 16055,
+   "analysed": 16007,
+   "stored": 15843,
+   "detections": 82,
+   "delay_s": 0.0
+  },
+  {
+   "t": 11.82,
+   "published": 20777,
+   "analysed": 20774,
+   "stored": 20704,
+   "detections": 91,
+   "delay_s": 0.0
+  },
+  {
+   "t": 13.16,
+   "published": 23156,
+   "analysed": 23149,
+   "stored": 23017,
+   "detections": 97,
+   "delay_s": 0.0
+  },
+  {
+   "t": 14.43,
+   "published": 26820,
+   "analysed": 26804,
+   "stored": 26732,
+   "detections": 106,
+   "delay_s": 0.0
+  },
+  {
+   "t": 15.76,
+   "published": 30825,
+   "analysed": 30712,
+   "stored": 30734,
+   "detections": 116,
+   "delay_s": 0.0
+  },
+  {
+   "t": 16.98,
+   "published": 34830,
+   "analysed": 34789,
+   "stored": 34587,
+   "detections": 124,
+   "delay_s": 0.0
+  },
+  {
+   "t": 18.25,
+   "published": 39259,
+   "analysed": 39045,
+   "stored": 37765,
+   "detections": 132,
+   "delay_s": 0.0
+  },
+  {
+   "t": 19.51,
+   "published": 44508,
+   "analysed": 44402,
+   "stored": 44047,
+   "detections": 149,
+   "delay_s": 0.0
+  },
+  {
+   "t": 20.74,
+   "published": 49099,
+   "analysed": 49013,
+   "stored": 49096,
+   "detections": 154,
+   "delay_s": 0.0
+  },
+  {
+   "t": 22.07,
+   "published": 53412,
+   "analysed": 53365,
+   "stored": 53084,
+   "detections": 163,
+   "delay_s": 0.0
+  },
+  {
+   "t": 23.39,
+   "published": 58553,
+   "analysed": 57941,
+   "stored": 57196,
+   "detections": 168,
+   "delay_s": 0.0
+  },
+  {
+   "t": 24.66,
+   "published": 64428,
+   "analysed": 64152,
+   "stored": 63543,
+   "detections": 176,
+   "delay_s": 0.0
+  },
+  {
+   "t": 25.93,
+   "published": 70657,
+   "analysed": 70611,
+   "stored": 70366,
+   "detections": 179,
+   "delay_s": 0.0
+  },
+  {
+   "t": 27.24,
+   "published": 77236,
+   "analysed": 77031,
+   "stored": 76592,
+   "detections": 194,
+   "delay_s": 0.0
+  },
+  {
+   "t": 28.5,
+   "published": 82571,
+   "analysed": 82451,
+   "stored": 82059,
+   "detections": 196,
+   "delay_s": 0.0
+  },
+  {
+   "t": 29.76,
+   "published": 87766,
+   "analysed": 87665,
+   "stored": 87427,
+   "detections": 197,
+   "delay_s": 0.0
+  },
+  {
+   "t": 31.07,
+   "published": 91794,
+   "analysed": 91790,
+   "stored": 91271,
+   "detections": 200,
+   "delay_s": 0.0
+  },
+  {
+   "t": 32.4,
+   "published": 99157,
+   "analysed": 95817,
+   "stored": 94313,
+   "detections": 203,
+   "delay_s": 0.41
+  },
+  {
+   "t": 33.76,
+   "published": 127057,
+   "analysed": 102339,
+   "stored": 100862,
+   "detections": 306,
+   "delay_s": 1.9
+  },
+  {
+   "t": 35.64,
+   "published": 128265,
+   "analysed": 111510,
+   "stored": 108875,
+   "detections": 316,
+   "delay_s": 3.37
+  },
+  {
+   "t": 37.41,
+   "published": 128265,
+   "analysed": 125780,
+   "stored": 121375,
+   "detections": 356,
+   "delay_s": 3.85
+  },
+  {
+   "t": 38.71,
+   "published": 128265,
+   "analysed": 128265,
+   "stored": 128265,
+   "detections": 419,
+   "delay_s": 0.0
+  },
+  {
+   "t": 39.99,
+   "published": 128265,
+   "analysed": 128265,
+   "stored": 128265,
+   "detections": 419,
+   "delay_s": 0.0
+  },
+  {
+   "t": 41.28,
+   "published": 128265,
+   "analysed": 128265,
+   "stored": 128265,
+   "detections": 419,
+   "delay_s": 0.0
+  }
+ ]
+}

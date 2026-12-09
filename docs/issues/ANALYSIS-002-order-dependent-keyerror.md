@@ -7,7 +7,7 @@
 | Found by | NFR03 integration test, offline replay of real Kafka data, 2026-12-02 ([docs/NFR03.md](../NFR03.md)) |
 | Type | robustness defect in internal state handling. It **does not depend on concurrent importers**: it reproduces with a single dataset. |
 | Severity | High if triggered live: an unhandled exception ends the service's main loop, and the service has no restart policy |
-| Status | **Open.** The fix from PR #14 was reverted on 2026-12-04, because the analysis module belongs to another area. GitHub issue #10. The current code behaves as described up to *Evidence*. Reproduction without Docker: `modules/analysis/Tests/known_defects/ProfileLifecycleTests.py` |
+| Status | **Open.** The fix from PR #14 was reverted on 2026-12-04, because the analysis module belongs to another area. GitHub issue #10. The current code behaves as described up to *Evidence*. Reproduction without Docker: `modules/analysis/Tests/known_defects/ProfileLifecycleTests.py` (removed in Phase 2: at `46dbbec` the recorded input no longer raises; it is kept as the regression test `modules/analysis/Tests/ProfileRegressionTests.py`, and the tests of the old sliding-window design no longer apply) |
 
 ## Summary
 

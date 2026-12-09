@@ -1,0 +1,15 @@
+Module suites, 2026-12-08, base 46dbbec plus the Phase 2 working-tree changes (scripts/test-modules.sh)
+
+importer                      190 passed
+analysis                      28 passed (AlertTests 16, BasicTests 2, DetectionTests 3, KafkaBatchTests 3,
+                              ProfileRegressionTests 3 [new], StressTests 1)
+contracts                     validate.py ok, 11 passed
+kafka (isolated stack)        2 passed
+backend (isolated stack)      20 passed, makemigrations --check clean
+frontend                      lint ok, 44 passed (10 files), build ok
+known-defects                 FAILED as intended: DatasetIsolationTests 3 tests / 6 failures (subtests),
+                              each "detections differ" between isolated and interleaved datasets (issue #9)
+
+Baseline before any change (same day, base 46dbbec): importer 190 passed, analysis 25 passed, contracts 11 passed,
+known-defects: DatasetIsolationTests 2 failures caused by test data sized for the old 10-port threshold,
+ProfileLifecycleTests 7 errors (AttributeError: removed attribute AccesedPortsAmount).

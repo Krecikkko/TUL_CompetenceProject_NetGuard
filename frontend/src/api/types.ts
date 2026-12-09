@@ -48,6 +48,11 @@ export interface Detection {
   key_feature_values: unknown
   explanation: string
   window: number
+  /** provenance (F15) */
+  dataset_id?: string | null
+  ingestion_id?: string | null
+  trigger_flow_id?: string | null
+  event_id?: string | null
 }
 
 export interface WindowStatistics {
@@ -55,6 +60,12 @@ export interface WindowStatistics {
   packets_per_second: number
   bytes_per_second: number
   active_connections: number
+  /** F03 features (absent from older backends) */
+  connections_per_window?: number
+  unique_destination_ports?: number
+  unique_destination_addresses?: number
+  new_connections?: number
+  new_connection_rate?: number
 }
 
 export interface ApiCollection<T> {
@@ -74,4 +85,13 @@ export interface DetectionFilterParams {
   severity?: Severity | ''
   source_ip?: string
   destination_ip?: string
+}
+
+/** GET /api/statistics/: totals over the whole database. */
+export interface Statistics {
+  flows: number
+  detections: number
+  detections_by_type: Record<string, number>
+  detections_by_method: Record<string, number>
+  detections_by_severity: Partial<Record<Severity, number>>
 }
