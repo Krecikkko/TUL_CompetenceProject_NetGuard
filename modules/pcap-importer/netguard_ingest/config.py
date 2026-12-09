@@ -1,6 +1,6 @@
 """Centralised ingestion configuration.
 
-Precedence: explicit argument (CLI) > environment variable > default.
+Precedence explicit argument (CLI) > environment variable > default.
 All defaults are documented in docs/DESIGN.md (section "Configuration").
 """
 from __future__ import annotations
