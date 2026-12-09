@@ -1,0 +1,502 @@
+{
+ "scenario": "multi-importer",
+ "title": "Multiple Importers (Slowloris split in 2)",
+ "capture": "data/pcap-input/mutated_packets_mutated_packets_DoS_slowloris_16_06_2024.pcap",
+ "service_ip": "192.168.1.100",
+ "expected": {
+  "type": "DOS_LIKE",
+  "methods": [
+   "RULE"
+  ],
+  "hosts": [
+   "192.168.1.101",
+   "192.168.1.100"
+  ]
+ },
+ "synthetic": false,
+ "known_failure": null,
+ "checks": [
+  {
+   "ok": true,
+   "text": "flows in Kafka 30847 = flows reported by the importer 30847"
+  },
+  {
+   "ok": true,
+   "text": "flows stored 30847 = flows in Kafka 30847"
+  },
+  {
+   "ok": true,
+   "text": "detections stored 58 = detections in Kafka 58"
+  },
+  {
+   "ok": true,
+   "text": "every importer delivered flows: [15632, 15215]"
+  },
+  {
+   "ok": true,
+   "text": "importers ran at the same time (overlap 4.7 s)"
+  },
+  {
+   "ok": true,
+   "text": "flows of all parts = flows of one importer on the whole capture (30847 vs 30847, identical: True)"
+  },
+  {
+   "ok": true,
+   "text": "DOS_LIKE by RULE involving ['192.168.1.101', '192.168.1.100']: 8 detections"
+  },
+  {
+   "ok": true,
+   "text": "detection field: type and rule"
+  },
+  {
+   "ok": true,
+   "text": "detection field: source and destination"
+  },
+  {
+   "ok": true,
+   "text": "detection field: severity in LOW/MEDIUM/HIGH/CRITICAL"
+  },
+  {
+   "ok": true,
+   "text": "detection field: confidence in [0, 1]"
+  },
+  {
+   "ok": true,
+   "text": "detection field: timestamp with time zone"
+  },
+  {
+   "ok": true,
+   "text": "detection field: window start and duration"
+  },
+  {
+   "ok": true,
+   "text": "detection field: explanation"
+  },
+  {
+   "ok": true,
+   "text": "detection field: feature evidence"
+  },
+  {
+   "ok": true,
+   "text": "detection retrievable through the API with its time window: {'found_in_api': True, 'detection_id': 331, 'window_id': 331, 'window_flows': 0}"
+  }
+ ],
+ "observations": [
+  "frames rejected by the importer: {'NON_IP_PACKET': 17515}",
+  "the detection's window lists no flows (detections can be stored before their flows, issue #25)",
+  "DOS_LIKE involving the scenario: RULE 8, STATISTICAL 0",
+  "additional detections of other types: {('ABNORMAL_CONNECTION_PATTERN', 'STATISTICAL'): 38, ('BRUTE_FORCE_LIKE', 'RULE'): 12}"
+ ],
+ "status": "PASS",
+ "error": null,
+ "started": "2026-12-08T20:10:42+00:00",
+ "service_ip_active": "192.168.1.100",
+ "imports": [
+  {
+   "file": "mutated_packets_mutated_packets_DoS_slowloris_16_06_2024.part1of2.pcap",
+   "exit_code": 0,
+   "started": 1796760646.95176,
+   "finished": 1796760651.7546701,
+   "output_tail": "",
+   "flows": {
+    "extracted": 15632,
+    "normalized": 15632,
+    "rejected": 0
+   },
+   "packets": {
+    "examined": 52404,
+    "attributed_to_flows": 43646,
+    "rejected": 8758,
+    "snaplen_truncated": 0,
+    "out_of_order": 2
+   },
+   "rejected_frames": {
+    "NON_IP_PACKET": 8758
+   }
+  },
+  {
+   "file": "mutated_packets_mutated_packets_DoS_slowloris_16_06_2024.part2of2.pcap",
+   "exit_code": 0,
+   "started": 1796760646.9523528,
+   "finished": 1796760651.6642659,
+   "output_tail": "",
+   "flows": {
+    "extracted": 15215,
+    "normalized": 15215,
+    "rejected": 0
+   },
+   "packets": {
+    "examined": 51152,
+    "attributed_to_flows": 42395,
+    "rejected": 8757,
+    "snaplen_truncated": 0,
+    "out_of_order": 7
+   },
+   "rejected_frames": {
+    "NON_IP_PACKET": 8757
+   }
+  }
+ ],
+ "detections_total": 58,
+ "detections": [
+  {
+   "type": "BRUTE_FORCE_LIKE",
+   "rule_id": "BRUTE_FORCE_LIKE",
+   "method": "RULE",
+   "src_ip": "192.168.1.100",
+   "dst_ip": "192.168.1.101",
+   "count": 12
+  },
+  {
+   "type": "DOS_LIKE",
+   "rule_id": "DoS_Slowloris",
+   "method": "RULE",
+   "src_ip": "192.168.1.101",
+   "dst_ip": "192.168.1.100",
+   "count": 5
+  },
+  {
+   "type": "DOS_LIKE",
+   "rule_id": "DoS_Hulk",
+   "method": "RULE",
+   "src_ip": "192.168.1.101",
+   "dst_ip": "192.168.1.100",
+   "count": 3
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "211.239.6.190",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "211.239.6.190",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "142.250.106.242",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "142.250.106.242",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "169.220.230.240",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "144.219.55.87",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "103.58.211.178",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "143.224.144.203",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "107.158.19.213",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "107.158.19.213",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "206.244.113.102",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "137.131.244.243",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "194.4.136.92",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "194.4.136.92",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "192.168.1.100",
+   "dst_ip": "170.88.188.194",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "192.168.1.100",
+   "dst_ip": "170.88.188.194",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "192.221.88.49",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "108.30.232.142",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "108.30.232.142",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "22.61.86.153",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "241.186.229.15",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "41.179.241.75",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "41.179.241.75",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "138.246.199.172",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "138.246.199.172",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "25.70.107.132",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "25.70.107.132",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "192.168.1.101",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "210.219.72.72",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "15.181.34.245",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "15.181.34.245",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "209.111.238.63",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "209.111.238.63",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "124.119.192.31",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "124.119.192.31",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "200.236.130.236",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Heavy_Traffic",
+   "method": "STATISTICAL",
+   "src_ip": "66.249.247.174",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  },
+  {
+   "type": "ABNORMAL_CONNECTION_PATTERN",
+   "rule_id": "Abnormal_Connection_Big_Payloads",
+   "method": "STATISTICAL",
+   "src_ip": "66.249.247.174",
+   "dst_ip": "192.168.1.100",
+   "count": 1
+  }
+ ],
+ "method_comparison": {
+  "RULE": 8,
+  "STATISTICAL": 0
+ },
+ "example_detection": {
+  "type": "DOS_LIKE",
+  "method": "RULE",
+  "rule_id": "DoS_Hulk",
+  "severity": "LOW",
+  "confidence": 0.010000000000000009,
+  "src_ip": "192.168.1.101",
+  "dst_ip": "192.168.1.100",
+  "timestamp": "2026-12-08T20:10:52.708Z",
+  "window_start": "2024-06-15T17:57:33.434Z",
+  "duration_seconds": 1,
+  "features": [
+   {
+    "name": "PSH requests amount",
+    "value": 101
+   }
+  ],
+  "explanation": "Single user send too many requests potentially overloading server"
+ },
+ "traceability": {
+  "found_in_api": true,
+  "detection_id": 331,
+  "window_id": 331,
+  "window_flows": 0
+ },
+ "duration_s": 27.3,
+ "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1"
+}

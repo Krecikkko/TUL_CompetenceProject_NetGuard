@@ -55,12 +55,13 @@ def test_window_flows_are_matched_on_request(
 
     assert data["count"] == 2
 
-    result_tcp = data["results"][0]
+    # in event-time order
+    result_tcp = data["results"][1]
 
     assert result_tcp["start_timestamp_us"] == "2026-11-23T09:00:01Z"
     assert result_tcp["protocol"] == "TCP"
 
-    result_icmp = data["results"][1]
+    result_icmp = data["results"][0]
 
     assert result_icmp["start_timestamp_us"] == "2026-11-23T09:00:00Z"
     assert result_icmp["protocol"] == "ICMP"
@@ -114,6 +115,12 @@ def test_window_stats(
     assert pytest.approx(data["packets_per_second"], abs=0.00001) == 1.68333
     assert pytest.approx(data["bytes_per_second"], abs=0.00001) == 250.83333
     assert data["active_connections"] == 2
+    # F03 features: both flows go to 10.0.0.5; the TCP flow carries PSH|ACK (no SYN), the ICMP flow is connectionless
+    assert data["connections_per_window"] == 2
+    assert data["unique_destination_addresses"] == 1
+    assert data["unique_destination_ports"] == 1   # port 22; ICMP has none
+    assert data["new_connections"] == 1
+    assert pytest.approx(data["new_connection_rate"]) == 1 / 60
 
 @pytest.mark.django_db
 def test_flow_2windows(
@@ -133,13 +140,14 @@ def test_flow_2windows(
 
     assert data["count"] == 2
 
-    result_tcp_window = data["results"][0]
+    # newest first
+    result_tcp_window = data["results"][1]
 
     assert result_tcp_window["start_timestamp_us"] == "2026-11-23T09:00:00Z"
     assert result_tcp_window["duration_us"] == "00:01:00"
     assert result_tcp_window["type"] == "SO1DE1"
 
-    result_tcp_window2 = data["results"][1]
+    result_tcp_window2 = data["results"][0]
 
     assert result_tcp_window2["start_timestamp_us"] == "2026-11-23T08:59:30Z"
     assert result_tcp_window2["duration_us"] == "00:01:00"

@@ -14,25 +14,14 @@ from datetime import datetime, timedelta, timezone
 
 import lib
 from functional import probe
-from lib import DETECTIONS, FLOWS, Delta, case, compose, container, count, end_offsets, http, import_file, parse_time, publish, run, settle, sql, trigger_time
+from lib import DETECTIONS, FLOWS, SCAN, Delta, case, compose, container, count, end_offsets, http, import_file, parse_time, publish, run, settle, sql, trigger_time
 from performance import generate
 
 FX = lib.Path(sys.argv[1]).resolve()
 RUN = uuid.uuid4().hex[:6]
 
 
-def crash(service):
-    """SIGKILL the main process from outside, like an OOM kill. `docker kill` would count as a manual
-    stop, after which Docker ignores the restart policy. Only for containers of the isolated project."""
-    cid = container(service)
-    name, pid, image = run("docker", "inspect", "-f", "{{.Name}} {{.State.Pid}} {{.Image}}", cid).stdout.split()
-    assert name.startswith("/netguard-systest") and int(pid) > 1
-    run("docker", "run", "--rm", "--pid=host", "--user=0", "--entrypoint", "python", image, "-c", f"import os; os.kill({int(pid)}, 9)")
-
-
-def state(service):
-    r = run("docker", "inspect", "-f", "{{.State.Running}} {{.RestartCount}} {{.State.ExitCode}}", container(service)).stdout.split()
-    return {"running": r[0] == "true", "restarts": int(r[1]), "exit_code": int(r[2])}
+from lib import crash, state  # noqa: E402  (moved to lib.py, shared with scenario.py)
 
 
 def under_load(c, name, action, at=20, seconds=70, rate=1000):
@@ -128,7 +117,7 @@ def reset():
     consumer = lib._client("netguard-detection-consumer")
     consumer.commit(offsets=[lib.TopicPartition(DETECTIONS, p, o) for p, o in end.items()], asynchronous=False)
     consumer.close()
-    sql("truncate core_detection, core_windowflow, core_timewindow, core_networkflow restart identity")
+    sql("truncate core_detection, core_timewindow, core_networkflow restart identity")
     compose("start", "backend-detection-consumer")
     settle()
 
@@ -146,17 +135,18 @@ def tc025(c):
     once = [x for x in d.collect().detections if x["method"] == "RULE"]
     lib.fresh_analysis()
     d = Delta()
-    publish([f for f in logins for _ in (0, 1)], f"tc025-twice-{RUN}")
+    ids = [f"flow-tc025-{RUN}-{i}" for i in range(len(logins))]  # a redelivery carries the same flow id
+    publish([f for f in logins for _ in (0, 1)], f"tc025-twice-{RUN}", flow_ids=[x for x in ids for _ in (0, 1)])
     d.collect()
     twice = [x for x in d.detections if x["method"] == "RULE"]
     c.check(len(once) == len(twice) == 0, f"duplicated messages do not change the alerts: 4 events -> {len(once)} alerts, the same 4 events delivered twice -> {len(twice)} alerts "
             f"{[x['features'][0] for x in twice][:1]}")
     c.check(d.db_flows == 4, f"duplicated messages are stored once: {d.db_flows} rows for 4 distinct events")
-    # one scan of 15 ports in 0.9 s, delivered in order and with the second half 30 s late
-    flows = probe(at, 15, 0.9, "10.77.25.2")
+    # one scan of SCAN + 3 ports in 0.9 s, delivered in order and with the second half 30 s late
+    flows = probe(at, SCAN + 3, 0.9, "10.77.25.2")
     other = probe(at + timedelta(seconds=30), 5, 0.1, "10.77.25.3")
     res = {}
-    for name, parts in (("in order", (flows, other)), ("second half delayed", (flows[:7], other, flows[7:]))):
+    for name, parts in (("in order", (flows, other)), ("second half delayed", (flows[:len(flows) // 2], other, flows[len(flows) // 2:]))):
         lib.fresh_analysis()
         d = Delta()
         for part in parts:  # the sources are on different partitions: wait, so that the parts really arrive in this order
@@ -195,7 +185,7 @@ def exp01(c):
     c.check(after["restarts"] == before["restarts"], f"the analysis process survives the flow (restarts {before['restarts']} -> {after['restarts']})")
     c.check("OverflowError" not in compose("logs", "--no-color", "--tail", "200", "analysis").stdout, "no OverflowError in the analysis log")
     d0 = end_offsets(DETECTIONS)
-    publish(probe(datetime.now(timezone.utc), 12, 0.5, "10.77.41.1"), ds)
+    publish(probe(datetime.now(timezone.utc), SCAN, 0.5, "10.77.41.1"), ds)
     time.sleep(20)
     found = [m for m in lib.read_range(DETECTIONS, d0, end_offsets(DETECTIONS)) if m["value"]["src_ip"] == "10.77.41.1"]
     c.check(found, f"a port scan published afterwards on the same partition is detected ({len(found)} detections); analysis running: {state('analysis')['running']}")
@@ -209,7 +199,7 @@ def exp02(c):
     p = lib.Producer({"bootstrap.servers": lib.BOOTSTRAP})
     p.produce(FLOWS, key=b"10.77.42.1", value=b"not json", headers=[("netguard-dataset-id", ds.encode())])
     p.flush(30)
-    publish(probe(datetime.now(timezone.utc), 12, 0.5, "10.77.42.1"), ds)
+    publish(probe(datetime.now(timezone.utc), SCAN, 0.5, "10.77.42.1"), ds)
     time.sleep(60)
     for s, g in zip(services, ("netguard-analysis", "netguard-flow-consumer")):
         a, n = state(s), lib.lag(g)

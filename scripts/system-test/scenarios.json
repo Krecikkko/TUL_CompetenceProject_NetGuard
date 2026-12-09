@@ -1,0 +1,268 @@
+{
+ "_comment": "Shared PCAP scenario catalogue for scenario.py (system tests) and scripts/run_demo.py (demonstration). To replace a capture, change its 'pcap' and checksum here. Captures are not in Git: see docs/testing/TEST_DATA_MANIFEST.md. Acceptance per scenario: at least one detection of 'expect.type' by one of 'expect.methods' that involves the scenario hosts (and, if given, falls into 'expect.event_interval'). Counts, exact confidence and explanation text are never compared. 'forbid.methods': no detection by these methods may occur (benign control).",
+ "captures": {
+  "dns": {
+   "path": "data/pcap-input/dns.cap",
+   "size": 4338,
+   "sha256": "041eeb6f98bb398f1ee8b09651b5b5a84f6a62639f95bf226f9e7b77355d9f28",
+   "provenance": "Wireshark sample capture dns.cap (DNS queries in a lab network, 2005).",
+   "limitations": "19 flows only; a smoke test of the pipeline, no anomaly content."
+  },
+  "smallflows": {
+   "path": "data/nfr03/smallFlows.pcap",
+   "size": 9444731,
+   "sha256": "77d06d3f33f1a95fb9f2610f20ead8ce978449077d6ba22d4945b85bd48f75d1",
+   "provenance": "Tcpreplay sample capture smallFlows.pcap (AppNeta/tcpreplay project): a mix of application traffic, 2011.",
+   "limitations": "Unlabelled. Mostly ordinary application traffic, but not certified benign: detections on it are reported as observations, not as false positives. No single monitored service (the default serviceIp does not occur in it)."
+  },
+  "slowloris": {
+   "path": "data/pcap-input/mutated_packets_mutated_packets_DoS_slowloris_16_06_2024.pcap",
+   "size": 11605556,
+   "sha256": "46491c205fbbb96fae4fecb1844abd0d0fcc522dc098f71abcb9452ce45345ad",
+   "provenance": "Slowloris DoS capture of 16 June 2024 ('mutated packets' variant), supplied by the team. Attacker 192.168.1.101, web server 192.168.1.100:80. Original source not documented.",
+   "limitations": "17,515 frames are not IP and are rejected by the importer (NON_IP_PACKET). Contains UDP noise from spoofed addresses. Used unchanged."
+  },
+  "brute-https": {
+   "path": "data/pcap-input/Sunday_2022-04-10_2335_BRUTEFORCE_HTTPS_150s.pcap",
+   "size": 275188455,
+   "sha256": "efeee340ff4b150fac3f0d538839192bf2de27c5c6c87207b20666e3280e82a2",
+   "provenance": "HTTPS brute-force capture of 10 April 2022, supplied by the team. Attacker 203.178.143.112 (2,048 flows to 184.0.48.150:443). Original source not documented.",
+   "limitations": "Historical / supplementary dataset, not used for the mandatory Brute Force check. The attempts are spread over about 5 hours of event time: at most 3 / 4 / 15 server-side closures per client in 1 / 10 / 60 s (offline replay of the importer output), far below a short-window brute-force rule (> 12 / > 25 / > 60). Event time spans 5 hours despite the file name. 3 frames rejected (UNSUPPORTED_IP_PROTOCOL). Timestamps are not modified."
+  },
+  "synscan": {
+   "path": "data/pcap-input/synscan.pcapng",
+   "size": 185072,
+   "sha256": "3ef7a9011bcc2901080d3800d52fd5bb5cbcc1aeb8b5943bed3810868400aa58",
+   "provenance": "Wireshark sample capture synscan.pcapng: nmap SYN scan from 172.16.0.8 against 64.13.134.52 (scanme.nmap.org), 2010.",
+   "limitations": "Only the scan; no background traffic."
+  },
+  "abnormal-synthetic": {
+   "path": "data/pcap-input/synthetic/abnormal-surge.pcap",
+   "size": 12150579,
+   "sha256": "bd5c4766f38ca2bd588104687136ae9ba9dcc9661f45cf3a1c4cf7a31ff16fba",
+   "generator": "scripts/system-test/make_abnormal_pcap.py",
+   "provenance": "SYNTHETIC TEST DATA, generated offline and deterministically by make_abnormal_pcap.py. Temporary until the team provides a prepared capture.",
+   "limitations": "Synthetic: proves that the pipeline and the statistical detector react to a traffic surge, not how well they detect real anomalies. Not a detection-quality benchmark.",
+   "synthetic": true
+  },
+  "normal-synthetic": {
+   "path": "data/pcap-input/synthetic/normal-baseline.pcap",
+   "size": 7332604,
+   "sha256": "02ee3d0ab58ab17ca5a5ca13caf064637a5c554f030d0235a386489461c78200",
+   "generator": "scripts/system-test/make_abnormal_pcap.py --kind normal",
+   "synthetic": true,
+   "provenance": "SYNTHETIC TEST DATA, generated offline and deterministically by make_abnormal_pcap.py --kind normal. Benign control: 360 s of complete HTTPS connections, about 8 per second from 40 clients (198.18.1.1-40) to 198.18.0.10:443. Ground truth: no anomaly.",
+   "limitations": "Synthetic and regular; a benign control for the rule-based detectors, not real-world normal traffic. Poisson arrivals: the window-level statistical method (z-score > 3) still flags a few 1 s windows (its false-positive rate)."
+  },
+  "brute-lab": {
+   "path": "data/pcap-input/synthetic/brute-force-lab.pcap",
+   "size": 2657192,
+   "sha256": "37f280ce6a78dd582109e3df2f56ae8769eda0218532a6481cbdbf27460072fb",
+   "generator": "scripts/system-test/make_abnormal_pcap.py --kind brute",
+   "synthetic": true,
+   "provenance": "SYNTHETIC TEST DATA, generated offline and deterministically by make_abnormal_pcap.py --kind brute. Laboratory scenario: benign HTTPS baseline 0-120 s; from 60 s to 90 s the client 198.19.66.6 makes 10 login attempts per second to 198.18.0.10:22, each a short TCP connection (about 40 ms) with a small request and a small rejection, closed by the service (300 attempts). No real authentication is performed: the payload is filler bytes.",
+   "limitations": "Synthetic demonstration fixture built for the documented laboratory behaviour (repeated short rejected connections to one service port). Its rate exceeds the configured thresholds by design; it is not an independent validation of the detector on real traffic."
+  },
+  "bigflows": {
+   "path": "data/nfr03/bigFlows.pcap",
+   "size": 368083648,
+   "sha256": "2b630291cc848c79949e12a54edebe07d20f644747db28899ac4d568c42dc141",
+   "provenance": "Tcpreplay sample capture bigFlows.pcap (AppNeta/tcpreplay project), 791,615 packets of real network traffic, 2013.",
+   "limitations": "Unlabelled. Used for load and scalability only."
+  }
+ },
+ "scenarios": {
+  "normal": {
+   "menu": 1,
+   "title": "Normal Traffic (benign control)",
+   "capture": "normal-synthetic",
+   "service_ip": "198.18.0.10",
+   "synthetic": true,
+   "expect": null,
+   "forbid": {
+    "methods": [
+     "RULE"
+    ]
+   },
+   "notes": "Benign control with known ground truth: no rule-based detection may occur. Statistical detections are reported as false positives of the statistical method."
+  },
+  "normal-real": {
+   "title": "Normal Traffic (real capture smallFlows, unlabelled)",
+   "capture": "smallflows",
+   "service_ip": "184.0.48.150",
+   "expect": null,
+   "notes": "Real but unlabelled traffic: the run checks that the capture passes the whole pipeline; detections are observations, not counted as false positives."
+  },
+  "smoke": {
+   "title": "Smoke test (dns.cap)",
+   "capture": "dns",
+   "service_ip": "184.0.48.150",
+   "expect": null,
+   "notes": "Small control capture: import, storage and API."
+  },
+  "synscan": {
+   "menu": 2,
+   "title": "Port Scan (SynScan)",
+   "capture": "synscan",
+   "service_ip": "64.13.134.52",
+   "expect": {
+    "type": "PORT_SCAN",
+    "methods": [
+     "RULE"
+    ],
+    "hosts": [
+     "172.16.0.8",
+     "64.13.134.52"
+    ]
+   }
+  },
+  "slowloris": {
+   "menu": 3,
+   "title": "DoS-like (Slowloris)",
+   "capture": "slowloris",
+   "service_ip": "192.168.1.100",
+   "expect": {
+    "type": "DOS_LIKE",
+    "methods": [
+     "RULE"
+    ],
+    "hosts": [
+     "192.168.1.101",
+     "192.168.1.100"
+    ]
+   }
+  },
+  "brute-force": {
+   "menu": 4,
+   "title": "Brute Force-like (laboratory fixture)",
+   "capture": "brute-lab",
+   "service_ip": "198.18.0.10",
+   "synthetic": true,
+   "expect": {
+    "type": "BRUTE_FORCE_LIKE",
+    "methods": [
+     "RULE"
+    ],
+    "hosts": [
+     "198.19.66.6",
+     "198.18.0.10"
+    ],
+    "event_interval": [
+     "2026-01-10T12:01:00Z",
+     "2026-01-10T12:01:30Z"
+    ]
+   },
+   "notes": "The historical Brute HTTPS capture (scenario brute-https) is too slow for short windows; this laboratory fixture is used for the mandatory check."
+  },
+  "brute-https": {
+   "title": "Brute HTTPS (historical capture, supplementary)",
+   "capture": "brute-https",
+   "service_ip": "184.0.48.150",
+   "expect": null,
+   "notes": "Supplementary: about 2,000 attempts spread over 5 hours of event time never reach a short-window threshold, so no BRUTE_FORCE_LIKE detection is expected (see the capture limitations). Not a mandatory scenario."
+  },
+  "abnormal": {
+   "menu": 5,
+   "title": "Abnormal Connection Pattern (rule-based)",
+   "capture": "abnormal-synthetic",
+   "service_ip": "198.18.0.10",
+   "synthetic": true,
+   "expect": {
+    "type": "ABNORMAL_CONNECTION_PATTERN",
+    "methods": [
+     "RULE"
+    ],
+    "hosts": [
+     "198.18.0.10"
+    ],
+    "match": "any",
+    "event_interval": [
+     "2026-01-10T12:05:00Z",
+     "2026-01-10T12:05:10Z"
+    ]
+   },
+   "notes": "Rule: flows per window above AbnormalBaselineRatio x the mean of the earlier windows (Config.py). Statistical detections do not count for this scenario."
+  },
+  "statistical": {
+   "menu": 6,
+   "title": "Statistical Anomaly Detection (z-score)",
+   "capture": "abnormal-synthetic",
+   "service_ip": "198.18.0.10",
+   "synthetic": true,
+   "expect": {
+    "type": "ABNORMAL_CONNECTION_PATTERN",
+    "methods": [
+     "STATISTICAL"
+    ],
+    "hosts": [
+     "198.18.0.10"
+    ],
+    "match": "any",
+    "event_interval": [
+     "2026-01-10T12:05:00Z",
+     "2026-01-10T12:05:10Z"
+    ]
+   },
+   "notes": "A statistical detection here is no evidence for the rule-based detector (F06)."
+  },
+  "multi-importer": {
+   "menu": 7,
+   "title": "Multiple Importers (Slowloris split in 2)",
+   "capture": "slowloris",
+   "service_ip": "192.168.1.100",
+   "importers": 2,
+   "expect": {
+    "type": "DOS_LIKE",
+    "methods": [
+     "RULE"
+    ],
+    "hosts": [
+     "192.168.1.101",
+     "192.168.1.100"
+    ]
+   },
+   "notes": "split_pcap.py divides the capture by connection; both importers run at the same time with one dataset id."
+  },
+  "resilience": {
+   "title": "Resilience: analysis killed during a Slowloris import",
+   "capture": "slowloris",
+   "service_ip": "192.168.1.100",
+   "fault": {
+    "service": "analysis",
+    "after_flows": 10000
+   },
+   "expect": {
+    "type": "DOS_LIKE",
+    "methods": [
+     "RULE"
+    ],
+    "hosts": [
+     "192.168.1.101",
+     "192.168.1.100"
+    ]
+   },
+   "notes": "SIGKILL of the analysis process once 10,000 flows are published; Docker restarts it (restart: unless-stopped). Checks recovery and completeness; the in-memory windows are lost by design.",
+   "menu": 8
+  },
+  "resilience-consumer": {
+   "title": "Resilience: backend flow consumer killed during a Slowloris import",
+   "capture": "slowloris",
+   "service_ip": "192.168.1.100",
+   "fault": {
+    "service": "backend-flow-consumer",
+    "after_flows": 10000
+   },
+   "expect": {
+    "type": "DOS_LIKE",
+    "methods": [
+     "RULE"
+    ],
+    "hosts": [
+     "192.168.1.101",
+     "192.168.1.100"
+    ]
+   },
+   "notes": "SIGKILL of the flow consumer once 10,000 flows are published; Docker restarts it. The uncommitted batch is delivered again: every flow must be stored exactly once (unique ingestion/flow id), and the analysis is not affected."
+  }
+ }
+}

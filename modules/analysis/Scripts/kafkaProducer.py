@@ -1,8 +1,11 @@
 import json
+import logging
 from confluent_kafka import Producer, KafkaException
 from dataclasses import asdict
 from typing import Any, cast
 import AlertData
+
+log = logging.getLogger("netguard.analysis")
 
 
 class AlertProducer:
@@ -20,17 +23,22 @@ class AlertProducer:
     @staticmethod
     def delivery_report(err, msg):
         if err is not None:
-            print(f"Alert delivery failed: {err}")
+            log.error("Alert delivery failed: %s", err)
 
-    def produceAlert(self, alert: AlertData.AlertData):
-
-        data = json.dumps(asdict(cast(Any, alert)))
+    def produceAlert(self, alert: AlertData.AlertData, headers: dict[str, str] | None = None, topic: str | None = None,
+                     key: str | None = None):
+        """Publish one DetectionEvent v1 (payload = the contract fields only; provenance travels in headers)."""
+        data = json.dumps(asdict(cast(Any, alert))) if not isinstance(alert, (dict, str)) else \
+            (alert if isinstance(alert, str) else json.dumps(alert))
+        hdrs = [(k, v.encode("utf-8")) for k, v in (headers or {}).items() if v is not None]
 
         while True:
             try:
                 self.producer.produce(
-                    topic=self.topic,
+                    topic=topic or self.topic,
                     value=data.encode("utf-8"),
+                    key=key.encode("utf-8") if key else None,
+                    headers=hdrs,
                     callback=self.delivery_report
                 )
 
@@ -48,4 +56,4 @@ class AlertProducer:
         remaining = self.producer.flush(timeout=10)
 
         if remaining > 0:
-            print(f"Warning: {remaining} alerts were not delivered.")
+            log.warning("%d alerts were not delivered.", remaining)

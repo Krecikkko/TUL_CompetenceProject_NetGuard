@@ -17,6 +17,9 @@ from Config import Config
 
 ACK, SYN, FIN, PSH = 16, 2, 1, 8
 SCANNER = "192.0.2.66"
+# The test data is sized from the configured 1 s port-scan threshold ("more than T ports"), so the tests keep
+# reproducing the defect when the threshold changes.
+T = Config.PortConnectedTresh[0]
 
 
 class Message:
@@ -29,6 +32,7 @@ class Message:
     def offset(self): return self._offset
     def key(self): return self._flow["src_ip"].encode()
     def value(self): return json.dumps(self._flow).encode()
+    def timestamp(self): return (1, 1_700_000_000_000 + self._offset)
 
     def headers(self):
         return [("netguard-flow-id", f"{self._dataset}-{self._offset}".encode()),
@@ -64,6 +68,8 @@ def detections(tagged):
         def flush(self, timeout=None): return 0
 
         def produce(self, topic, value, **kwargs):
+            if topic != "detections.created":
+                return  # the configuration the service publishes at start (analysis.config)
             d = json.loads(value)
             d.pop("timestamp")
             out[json.dumps(d, sort_keys=True)] += 1
@@ -92,8 +98,9 @@ def generated_dataset(seed, n=1500, span=60.0):
                           flags=flags or 0, protocol="UDP" if flags is None else "TCP",
                           nbytes=rnd.randint(40, 1500)))
     for burst in range(int(span) // 5):
-        for k in range(rnd.randint(8, 16)):
-            flows.append(flow(burst * 5 + k * 0.02, rnd.choice(ips[:3]), 1000 + k))
+        # spread over 3 sources: per source some bursts above the threshold, some below
+        for k in range(rnd.randint(T * 2, T * 4)):
+            flows.append(flow(burst * 5 + k * 0.02, rnd.choice(ips[:3]), 1000 + k))  # k ports in < 1 s
     return sorted(flows, key=lambda f: f["start_time"])
 
 
@@ -110,14 +117,15 @@ def interleave(a, b, seed):
 
 class DatasetIsolationTests(TestCase):
     def test_same_scan_in_two_datasets_is_reported_for_both(self):
-        scan = [flow(k * 0.01, SCANNER, 2000 + k) for k in range(12)]   # > 10 ports in 1 s
+        scan = [flow(k * 0.01, SCANNER, 2000 + k) for k in range(T + 2)]   # > T ports in 1 s
         alone = detections([("A", f) for f in scan])
         self.assertTrue(any('"PORT_SCAN"' in d for d in alone))
         self.assertEqual(detections(interleave(scan, scan, seed=3)), alone + alone)
 
     def test_identical_ips_in_different_datasets_do_not_interfere(self):
-        a = [flow(k * 0.05, SCANNER, 3000 + k) for k in range(8)]   # 8 ports each, below the
-        b = [flow(k * 0.05, SCANNER, 4000 + k) for k in range(8)]   # 1 s threshold of 10
+        n = T * 4 // 5   # each dataset below the 1 s threshold, both together above it
+        a = [flow(k * 0.9 / n, SCANNER, 3000 + k) for k in range(n)]
+        b = [flow(k * 0.9 / n, SCANNER, 4000 + k) for k in range(n)]
         self.assertEqual(detections(interleave(a, b, seed=4)), Counter())
 
     def test_isolated_and_combined_results_are_identical(self):

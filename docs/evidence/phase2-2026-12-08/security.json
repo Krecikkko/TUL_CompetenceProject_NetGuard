@@ -1,0 +1,297 @@
+[
+ {
+  "id": "TC-027",
+  "requirements": [
+   "NFR06"
+  ],
+  "title": "Authentication",
+  "expected": "Unauthenticated or invalidly authenticated protected API calls are rejected",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "no credentials: {'/flows/': 403, '/windows/': 403, '/detections/': 403} (expected 401/403)"
+   },
+   {
+    "ok": true,
+    "text": "invalid bearer token: {'/flows/': 403, '/windows/': 403, '/detections/': 403} (expected 401/403)"
+   },
+   {
+    "ok": true,
+    "text": "invalid basic credentials: {'/flows/': 403, '/windows/': 403, '/detections/': 403} (expected 401/403)"
+   },
+   {
+    "ok": true,
+    "text": "logged-in session (systest-api): {'/flows/': 200, '/windows/': 200, '/detections/': 200} (expected 200)"
+   }
+  ],
+  "notes": [],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:30:20+00:00",
+  "duration_s": 3.4
+ },
+ {
+  "id": "TC-028",
+  "requirements": [
+   "NFR06"
+  ],
+  "title": "Authorization",
+  "expected": "A non-admin token cannot perform administrative operations",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "administrative API operations with role-based authorization exist (15 permission checks in the backend)"
+   }
+  ],
+  "notes": [
+   "the API is read-only: {'POST': 405, 'PUT': 405, 'DELETE': 405}; it offers no administrative operation (configuration, import, deletion)",
+   "Django admin (port 8000, not proxied by the frontend): a non-staff account is refused; anonymous users are redirected to the login page"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:30:24+00:00",
+  "duration_s": 4.1
+ },
+ {
+  "id": "TC-029",
+  "requirements": [
+   "NFR06"
+  ],
+  "title": "Validation / API abuse",
+  "expected": "Malformed and oversized requests validated; rate/abuse protections tested",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "invalid timestamp: 400 (expected 400/404 without internals)"
+   },
+   {
+    "ok": true,
+    "text": "invalid source address: 400 (expected 400/404 without internals)"
+   },
+   {
+    "ok": true,
+    "text": "unknown severity: 400 (expected 400/404 without internals)"
+   },
+   {
+    "ok": true,
+    "text": "NUL character: 400 (expected 400/404 without internals)"
+   },
+   {
+    "ok": true,
+    "text": "id out of range: 404 (expected 400/404 without internals)"
+   },
+   {
+    "ok": true,
+    "text": "non-numeric id: 404 (expected 400/404 without internals)"
+   },
+   {
+    "ok": true,
+    "text": "3 MB request body: 413"
+   },
+   {
+    "ok": true,
+    "text": "20 kB query string: 414"
+   },
+   {
+    "ok": true,
+    "text": "300 requests in 0.7 s: status codes [200, 429] (expected throttling, 429)"
+   },
+   {
+    "ok": true,
+    "text": "no .env file tracked, and the configured secrets appear neither in the repository nor in container logs"
+   },
+   {
+    "ok": true,
+    "text": "published ports are bound to localhost only: ['127.0.0.1:28000', '127.0.0.1:23000', '127.0.0.1:29094']; PostgreSQL is not published"
+   }
+  ],
+  "notes": [
+   "one authenticated GET /flows/ returns the complete table (0 rows, 0.0 MB): an amplification risk without pagination"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:30:28+00:00",
+  "duration_s": 2.7
+ },
+ {
+  "id": "TC-031",
+  "requirements": [
+   "NFR08"
+  ],
+  "title": "Operational logs",
+  "expected": "Trace and errors correlated across modules; relevant admin/error events logged",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": true,
+    "text": "importer logs start, finish and ingestion id"
+   },
+   {
+    "ok": true,
+    "text": "importer reports every rejected record with a reason code (8)"
+   },
+   {
+    "ok": true,
+    "text": "flow consumer logs persisted batches"
+   },
+   {
+    "ok": false,
+    "text": "analysis logs the dataset it works on"
+   },
+   {
+    "ok": true,
+    "text": "detection consumer logs each stored detection"
+   },
+   {
+    "ok": false,
+    "text": "analysis logs the creation of a detection"
+   },
+   {
+    "ok": false,
+    "text": "backend consumer logs carry the dataset or ingestion id, so a flow can be followed across modules"
+   },
+   {
+    "ok": true,
+    "text": "flow consumer reports an invalid message with topic, partition and offset"
+   },
+   {
+    "ok": false,
+    "text": "the analysis gets past the schema-invalid flow (lag 3 after 30 s, restarts 8); recovered for the following checks by moving its offsets past the message"
+   },
+   {
+    "ok": true,
+    "text": "a database outage is logged by the flow consumer"
+   },
+   {
+    "ok": true,
+    "text": "flows received during the outage are stored afterwards: 9 of 9"
+   },
+   {
+    "ok": true,
+    "text": "start-up events are logged"
+   }
+  ],
+  "notes": [
+   "the analysis service crashed and restarted 8 times during this test: [\"ValueError: Invalid isoformat string: 'broken'\"]"
+  ],
+  "error": null,
+  "analysis_crashes": 8,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T21:00:59+00:00",
+  "duration_s": 84.0
+ },
+ {
+  "id": "TC-032",
+  "requirements": [
+   "NFR09"
+  ],
+  "title": "No production dependency",
+  "expected": "All scenarios run in an isolated environment without real-network access",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "containers have no route to external networks"
+   },
+   {
+    "ok": true,
+    "text": "port-scan: import exit 0, 4644 flows delivered, +4644 flows and +21 detections stored"
+   },
+   {
+    "ok": true,
+    "text": "dos-http-flood: import exit 0, 15491 flows delivered, +15491 flows and +35 detections stored"
+   },
+   {
+    "ok": true,
+    "text": "brute-force: import exit 0, 3997 flows delivered, +3997 flows and +14 detections stored"
+   },
+   {
+    "ok": true,
+    "text": "abnormal-surge: import exit 0, 14267 flows delivered, +14267 flows and +26 detections stored"
+   },
+   {
+    "ok": true,
+    "text": "API answers a logged-in request through the frontend on the isolated network"
+   }
+  ],
+  "notes": [
+   "external access is needed only to build images and download public sample captures"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T21:02:24+00:00",
+  "duration_s": 107.8
+ },
+ {
+  "id": "TC-037",
+  "requirements": [
+   "F04",
+   "NFR06"
+  ],
+  "title": "Invalid Kafka messages",
+  "expected": "Malformed or contract-invalid flow and detection messages are rejected or handled safely, are not stored, and do not stop the processing of later valid messages",
+  "status": "FAIL",
+  "checks": [
+   {
+    "ok": false,
+    "text": "flow: JSON array instead of object: invalid stored None, later valid message stored True, consumers {'analysis': {'restarts': 3, 'running': True, 'lag_after_25s': 2, 'recovered_by_skipping_offsets': True}, 'backend-flow-consumer': {'restarts': 0, 'running': True, 'lag_after_25s': 0}}"
+   },
+   {
+    "ok": false,
+    "text": "flow: required field missing (protocol): invalid stored False, later valid message stored False, consumers {'analysis': {'restarts': 0, 'running': True, 'lag_after_25s': 0}, 'backend-flow-consumer': {'restarts': 8, 'running': True, 'lag_after_25s': 2, 'recovered_by_skipping_offsets': True}}"
+   },
+   {
+    "ok": false,
+    "text": "flow: protocol outside the enum: invalid stored True, later valid message stored True, consumers {'analysis': {'restarts': 0, 'running': True, 'lag_after_25s': 0}, 'backend-flow-consumer': {'restarts': 0, 'running': True, 'lag_after_25s': 0}}"
+   },
+   {
+    "ok": false,
+    "text": "flow: unknown additional property: invalid stored True, later valid message stored True, consumers {'analysis': {'restarts': 3, 'running': True, 'lag_after_25s': 2, 'recovered_by_skipping_offsets': True}, 'backend-flow-consumer': {'restarts': 0, 'running': True, 'lag_after_25s': 0}}"
+   },
+   {
+    "ok": false,
+    "text": "flow: port outside 0..65535: invalid stored True, later valid message stored True, consumers {'analysis': {'restarts': 0, 'running': True, 'lag_after_25s': 0}, 'backend-flow-consumer': {'restarts': 0, 'running': True, 'lag_after_25s': 0}}"
+   },
+   {
+    "ok": false,
+    "text": "flow: wrong type (packets as text): invalid stored False, later valid message stored False, consumers {'analysis': {'restarts': 0, 'running': True, 'lag_after_25s': 0}, 'backend-flow-consumer': {'restarts': 8, 'running': True, 'lag_after_25s': 2, 'recovered_by_skipping_offsets': True}}"
+   },
+   {
+    "ok": false,
+    "text": "flow: invalid IP address: invalid stored None, later valid message stored False, consumers {'analysis': {'restarts': 0, 'running': True, 'lag_after_25s': 0}, 'backend-flow-consumer': {'restarts': 8, 'running': True, 'lag_after_25s': 2, 'recovered_by_skipping_offsets': True}}"
+   },
+   {
+    "ok": false,
+    "text": "flow: not JSON: invalid stored None, later valid message stored False, consumers {'analysis': {'restarts': 8, 'running': True, 'lag_after_25s': 2, 'recovered_by_skipping_offsets': True}, 'backend-flow-consumer': {'restarts': 8, 'running': True, 'lag_after_25s': 2, 'recovered_by_skipping_offsets': True}}"
+   },
+   {
+    "ok": false,
+    "text": "detection: severity and confidence outside the contract: invalid stored True, later valid message stored True, consumers {'backend-detection-consumer': {'restarts': 0, 'running': True, 'lag_after_25s': 0}}"
+   },
+   {
+    "ok": false,
+    "text": "detection: type outside the enum: invalid stored True, later valid message stored True, consumers {'backend-detection-consumer': {'restarts': 0, 'running': True, 'lag_after_25s': 0}}"
+   },
+   {
+    "ok": true,
+    "text": "detection: required field missing (explanation): invalid stored False, later valid message stored True, consumers {'backend-detection-consumer': {'restarts': 0, 'running': True, 'lag_after_25s': 0}}"
+   }
+  ],
+  "notes": [
+   "JSON-schema validation in consume_flows.py / consume_detections.py is commented out at 46dbbec; the standalone contract tests (scripts/test-modules.sh contracts) check the schemas, not the consumers",
+   "the analysis service crashed and restarted 6 times during this test: ['TypeError: WebData.WebRecordData() argument after ** must be a mapping, not list', \"TypeError: WebRecordData.__init__() got an unexpected keyword argument 'injected'\"]"
+  ],
+  "error": null,
+  "analysis_crashes": 6,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T21:04:11+00:00",
+  "duration_s": 176.7
+ }
+]

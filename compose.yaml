@@ -210,14 +210,23 @@ services:
     # restarted service gets any flows.
     stop_signal: SIGINT
 
-    # Keep 1: flows are partitioned by source address, so each of several instances would see only a
-    # part of the traffic and detect different things.
+    # Flows are keyed by dataset id and the analysis keeps its state per dataset, so with several instances
+    # each dataset (import) is still processed by exactly one of them. The NFR02 benchmark used 2
+    # (ANALYSIS_REPLICAS=2); the default is 1.
     deploy:
       replicas: ${ANALYSIS_REPLICAS:-1}
 
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       PYTHONUNBUFFERED: "1"
+      # Monitored service address (Config.serviceIp). Unset: the default in Config.py. Test scenarios set it
+      # per capture; it takes effect when the container is recreated.
+      NETGUARD_SERVICE_IP: ${NETGUARD_SERVICE_IP:-184.0.48.150}
+      # Flows per Kafka poll/commit, idle time after which a dataset's state is dropped, per-host statistical
+      # checks (off by default). Defaults as in Config.py / main.py.
+      NETGUARD_ANALYSIS_BATCH: ${NETGUARD_ANALYSIS_BATCH:-2000}
+      NETGUARD_DATASET_IDLE_SECONDS: ${NETGUARD_DATASET_IDLE_SECONDS:-900}
+      NETGUARD_PER_HOST_STATISTICAL: ${NETGUARD_PER_HOST_STATISTICAL:-0}
     depends_on:
       kafka:
         condition: service_healthy

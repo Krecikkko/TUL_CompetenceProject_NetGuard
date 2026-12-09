@@ -1,0 +1,121 @@
+[
+ {
+  "id": "TC-011",
+  "requirements": [
+   "F07"
+  ],
+  "title": "Second method",
+  "expected": "Statistical/ML method runs independently and emits scored decisions on labelled data",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "z-score method raises its own detections (method STATISTICAL) for labelled anomalies: 2 of 16 episodes"
+   },
+   {
+    "ok": true,
+    "text": "it decides independently of the rules: 2 episodes found only by it (3 GB upload, 20x connection surge)"
+   }
+  ],
+  "notes": [
+   "decisions carry severity and confidence derived from the z-score; the z-score itself is not published"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:59:42+00:00",
+  "duration_s": 1.5
+ },
+ {
+  "id": "TC-012",
+  "requirements": [
+   "F07"
+  ],
+  "title": "Method comparison",
+  "expected": "Both methods evaluated with identical held-out labels; confusion matrices published",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "both methods judged on the same 40 blocks x 4 types ([160, 160])"
+   }
+  ],
+  "notes": [
+   "PORT_SCAN: rules F1=0.857 (TP 3 FP 0 FN 1), statistical F1=N/A (TP 0 FP 0 FN 4)",
+   "DOS_LIKE: rules F1=0.571 (TP 2 FP 1 FN 2), statistical F1=N/A (TP 0 FP 0 FN 4)",
+   "BRUTE_FORCE_LIKE: rules F1=0.444 (TP 2 FP 3 FN 2), statistical F1=N/A (TP 0 FP 0 FN 4)",
+   "ABNORMAL_CONNECTION_PATTERN: rules F1=N/A (TP 0 FP 0 FN 4), statistical F1=0.16 (TP 2 FP 19 FN 2)"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:59:44+00:00",
+  "duration_s": 2.1
+ },
+ {
+  "id": "TC-034",
+  "requirements": [
+   "F06",
+   "F07"
+  ],
+  "title": "Quality evaluation",
+  "expected": "Precision, recall, F1, FPR and FNR measured against labelled normal/anomalous data",
+  "status": "PASS",
+  "checks": [
+   {
+    "ok": true,
+    "text": "quality-evaluation: all metrics computed for both methods"
+   },
+   {
+    "ok": true,
+    "text": "quality-evaluation-other-service: all metrics computed for both methods"
+   }
+  ],
+  "notes": [
+   "quality-evaluation: 146 detections",
+   "rule-based  PORT_SCAN                    TP=3 FP=0 TN=36 FN=1 precision=1.0 recall=0.75 F1=0.857 FPR=0.0 FNR=0.25",
+   "rule-based  DOS_LIKE                     TP=2 FP=1 TN=35 FN=2 precision=0.667 recall=0.5 F1=0.571 FPR=0.028 FNR=0.5",
+   "rule-based  BRUTE_FORCE_LIKE             TP=2 FP=3 TN=33 FN=2 precision=0.4 recall=0.5 F1=0.444 FPR=0.083 FNR=0.5",
+   "rule-based  ABNORMAL_CONNECTION_PATTERN  TP=0 FP=0 TN=36 FN=4 precision=N/A recall=0.0 F1=N/A FPR=0.0 FNR=1.0",
+   "rule-based  all types                    TP=7 FP=4 TN=140 FN=9 precision=0.636 recall=0.438 F1=0.519 FPR=0.028 FNR=0.562",
+   "rule-based  anomaly vs normal            TP=8 FP=3 TN=21 FN=8 precision=0.727 recall=0.5 F1=0.593 FPR=0.125 FNR=0.5",
+   "statistical PORT_SCAN                    TP=0 FP=0 TN=36 FN=4 precision=N/A recall=0.0 F1=N/A FPR=0.0 FNR=1.0",
+   "statistical DOS_LIKE                     TP=0 FP=0 TN=36 FN=4 precision=N/A recall=0.0 F1=N/A FPR=0.0 FNR=1.0",
+   "statistical BRUTE_FORCE_LIKE             TP=0 FP=0 TN=36 FN=4 precision=N/A recall=0.0 F1=N/A FPR=0.0 FNR=1.0",
+   "statistical ABNORMAL_CONNECTION_PATTERN  TP=2 FP=19 TN=17 FN=2 precision=0.095 recall=0.5 F1=0.16 FPR=0.528 FNR=0.5",
+   "statistical all types                    TP=2 FP=19 TN=125 FN=14 precision=0.095 recall=0.125 F1=0.108 FPR=0.132 FNR=0.875",
+   "statistical anomaly vs normal            TP=11 FP=10 TN=14 FN=5 precision=0.524 recall=0.688 F1=0.595 FPR=0.417 FNR=0.312",
+   "both        PORT_SCAN                    TP=3 FP=0 TN=36 FN=1 precision=1.0 recall=0.75 F1=0.857 FPR=0.0 FNR=0.25",
+   "both        DOS_LIKE                     TP=2 FP=1 TN=35 FN=2 precision=0.667 recall=0.5 F1=0.571 FPR=0.028 FNR=0.5",
+   "both        BRUTE_FORCE_LIKE             TP=2 FP=3 TN=33 FN=2 precision=0.4 recall=0.5 F1=0.444 FPR=0.083 FNR=0.5",
+   "both        ABNORMAL_CONNECTION_PATTERN  TP=2 FP=19 TN=17 FN=2 precision=0.095 recall=0.5 F1=0.16 FPR=0.528 FNR=0.5",
+   "both        all types                    TP=9 FP=23 TN=121 FN=7 precision=0.281 recall=0.562 F1=0.375 FPR=0.16 FNR=0.438",
+   "both        anomaly vs normal            TP=12 FP=11 TN=13 FN=4 precision=0.522 recall=0.75 F1=0.615 FPR=0.458 FNR=0.25",
+   "quality-evaluation-other-service: 189 detections",
+   "rule-based  PORT_SCAN                    TP=3 FP=2 TN=34 FN=1 precision=0.6 recall=0.75 F1=0.667 FPR=0.056 FNR=0.25",
+   "rule-based  DOS_LIKE                     TP=3 FP=7 TN=29 FN=1 precision=0.3 recall=0.75 F1=0.429 FPR=0.194 FNR=0.25",
+   "rule-based  BRUTE_FORCE_LIKE             TP=0 FP=0 TN=36 FN=4 precision=N/A recall=0.0 F1=N/A FPR=0.0 FNR=1.0",
+   "rule-based  ABNORMAL_CONNECTION_PATTERN  TP=0 FP=0 TN=36 FN=4 precision=N/A recall=0.0 F1=N/A FPR=0.0 FNR=1.0",
+   "rule-based  all types                    TP=6 FP=9 TN=135 FN=10 precision=0.4 recall=0.375 F1=0.387 FPR=0.062 FNR=0.625",
+   "rule-based  anomaly vs normal            TP=10 FP=3 TN=21 FN=6 precision=0.769 recall=0.625 F1=0.69 FPR=0.125 FNR=0.375",
+   "statistical PORT_SCAN                    TP=0 FP=0 TN=36 FN=4 precision=N/A recall=0.0 F1=N/A FPR=0.0 FNR=1.0",
+   "statistical DOS_LIKE                     TP=0 FP=0 TN=36 FN=4 precision=N/A recall=0.0 F1=N/A FPR=0.0 FNR=1.0",
+   "statistical BRUTE_FORCE_LIKE             TP=0 FP=0 TN=36 FN=4 precision=N/A recall=0.0 F1=N/A FPR=0.0 FNR=1.0",
+   "statistical ABNORMAL_CONNECTION_PATTERN  TP=2 FP=19 TN=17 FN=2 precision=0.095 recall=0.5 F1=0.16 FPR=0.528 FNR=0.5",
+   "statistical all types                    TP=2 FP=19 TN=125 FN=14 precision=0.095 recall=0.125 F1=0.108 FPR=0.132 FNR=0.875",
+   "statistical anomaly vs normal            TP=11 FP=10 TN=14 FN=5 precision=0.524 recall=0.688 F1=0.595 FPR=0.417 FNR=0.312",
+   "both        PORT_SCAN                    TP=3 FP=2 TN=34 FN=1 precision=0.6 recall=0.75 F1=0.667 FPR=0.056 FNR=0.25",
+   "both        DOS_LIKE                     TP=3 FP=7 TN=29 FN=1 precision=0.3 recall=0.75 F1=0.429 FPR=0.194 FNR=0.25",
+   "both        BRUTE_FORCE_LIKE             TP=0 FP=0 TN=36 FN=4 precision=N/A recall=0.0 F1=N/A FPR=0.0 FNR=1.0",
+   "both        ABNORMAL_CONNECTION_PATTERN  TP=2 FP=19 TN=17 FN=2 precision=0.095 recall=0.5 F1=0.16 FPR=0.528 FNR=0.5",
+   "both        all types                    TP=8 FP=28 TN=116 FN=8 precision=0.222 recall=0.5 F1=0.308 FPR=0.194 FNR=0.5",
+   "both        anomaly vs normal            TP=13 FP=11 TN=13 FN=3 precision=0.542 recall=0.812 F1=0.65 FPR=0.458 FNR=0.188",
+   "numerical acceptance thresholds were never set by the team (Test Plan section 8.3): acceptance of these values is a pending team decision"
+  ],
+  "error": null,
+  "analysis_crashes": 0,
+  "commit": "46dbbece0db63cb5c0e0c43a63f10e8d31f1c5e1",
+  "started": "2026-12-08T20:58:31+00:00",
+  "duration_s": 71.2
+ }
+]

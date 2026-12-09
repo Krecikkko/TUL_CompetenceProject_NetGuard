@@ -1,5 +1,9 @@
 # Performance report
 
+> **Update 9 December 2026 ([PHASE3_REPORT.md](PHASE3_REPORT.md) §6):** NFR01 PASS: about 5,800 flows/s analysed and stored over 300 s (four real importers, bigFlows.pcap). NFR02 PASS with two analysis instances (p95 2.22 s at 5,884 flows/s); with one instance p95 3.47 s. One run per configuration, on a laptop.
+
+> **Update 8 December 2026 ([PHASE2_REPORT.md](PHASE2_REPORT.md)):** NFR01 FAIL: with bigFlows.pcap through four real importers the analysis sustained 2,444 flows/s over 300 s (publication 4,348, storage 4,264). NFR02 NOT VERIFIED: 5,000 flows/s could not be offered; the processing delay reached p95 132.6 s at 4,348 flows/s. The synthetic Kafka load below is no longer used for NFR01/NFR02.
+
 Measured on 4 December 2026, after the rollback of PR #14 and #15 (`main` at `7a27ce5`).
 
 | Requirement | Verdict | Reason |

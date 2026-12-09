@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 import lib
-from lib import (API, DETECTIONS, FLOWS, FRONTEND, Delta, case, compose, container, count, end_offsets, get, http,
+from lib import (API, DETECTIONS, FLOWS, FRONTEND, PORT_T, SCAN, Delta, case, compose, container, count, end_offsets, get, http,
                  import_file, parse_time, publish, read_range, run, settle, sql, trigger_time)
 
 FX = lib.Path(sys.argv[1]).resolve()
@@ -56,7 +56,7 @@ def flows_first(send):
 
 def linked_triggers(c, dets):
     """(detections, with the triggering flow linked, without any linked flow) as seen through the API."""
-    api = {(r["rule_id"], r["source_ip"], r["method"], r["severity"], parse_time(r["detected_at_us"])): r for r in get("/detections/")["results"]}
+    api = {(r["rule_id"], r["source_ip"], r["method"], r["severity"], parse_time(r["detected_at_us"])): r for r in lib.get_all("/detections/")}
     linked = empty = 0
     for x in dets:
         r = api[(x["rule_id"], x["src_ip"], x["method"], x["severity"], parse_time(x["timestamp"]))]
@@ -155,45 +155,49 @@ def probe(at, n, span_s, src, dst="10.20.0.9"):
 @case("TC-004", ["F03"], "Feature formulas", "Packets/s, bytes/s, connections/window, unique ports/hosts and new-connection rate match references")
 def tc004(c):
     at = datetime.now(timezone.utc).replace(microsecond=0)
-    d = flows_first(lambda: publish(probe(at, 11, 1.0, "10.77.4.1"), f"tc004-{RUN}"))
+    n = PORT_T[0] + 1
+    d = flows_first(lambda: publish(probe(at, n, 1.0, "10.77.4.1"), f"tc004-{RUN}"))
     c.note("statistics are read with the detection consumer held back until all flows were stored (formula test without the race, see TC-020)")
     det = [x for x in d.detections if x["src_ip"] == "10.77.4.1" and x["method"] == "RULE"]
-    c.check(det and det[0]["features"] == [{"name": "Ports Scanned", "value": 11}], f"unique destination ports: reported {det and det[0]['features']}, reference 11")
+    # the probe: n UDP flows (2 packets, 200 bytes each) from one host to n ports of ONE address within 1 s
+    feats = {f["name"]: f["value"] for f in (det[0]["features"] if det else [])}
+    c.check(det and det[0]["features"][0] == {"name": "Ports Scanned", "value": n}, f"primary feature: reported {det and det[0]['features'][0]}, reference Ports Scanned = {n}")
+    ref_det = {"Unique destination ports": n, "Unique destination addresses": 1, "Connections in window": n,
+               "New connections per second": float(n), "Packets per second": 2.0 * n, "Bytes per second": 200.0 * n}
+    for k, v in ref_det.items():
+        c.check(feats.get(k) == v, f"detection evidence {k}: reported {feats.get(k)}, reference {v}")
     row = max((r for r in get("/detections/?source_ip=10.77.4.1")["results"] if r["method"] == "RULE"), key=lambda r: r["id"])
     st = get(f"/windows/{row['window']}/statistics/")
-    ref = {"total_network_flows": 11, "packets_per_second": 22.0, "bytes_per_second": 2200.0, "active_connections": 11}
-    c.save("tc004-window-statistics.json", {"reported": st, "reference": ref})
+    ref = {"total_network_flows": n, "packets_per_second": 2.0 * n, "bytes_per_second": 200.0 * n, "active_connections": n,
+           "connections_per_window": n, "unique_destination_ports": n, "unique_destination_addresses": 1,
+           "new_connections": n, "new_connection_rate": float(n)}
+    c.save("tc004-window-statistics.json", {"reported": st, "reference": ref, "detection_features": feats, "detection_reference": ref_det})
     for k, v in ref.items():
-        c.check(st[k] == v, f"{k}: API {st[k]}, reference {v}")
-    text = lib.json.dumps([st, det and det[0]]).lower()
-    c.check("destination_ip" in text.replace("\"destination_ip\"", "") or "unique_dest" in text, "unique destination addresses calculated and exposed")
-    c.check("new_conn" in text or "new conn" in text, "new-connection rate calculated and exposed")
-    src = run("grep", "-rniE", "unique_?(dst|dest)[a-z_]*(ip|addr|host)|new_?conn[a-z_]*rate", "modules/analysis/Scripts", "modules/pcap-importer/netguard_ingest",
-              "backend/core", "--include=*.py", check=False).stdout.strip()
-    c.note(f"source search for both missing features: {'no implementation found' if not src else src[:200]}")
+        c.check(st.get(k) == v, f"window statistics {k}: API {st.get(k)}, reference {v}")
 
 
 @case("TC-005", ["F04"], "Streaming integration", "Events reach processing through the broker and are consumed continuously")
 def tc005(c):
     d, seen = Delta(), []
     for i in range(20):  # paced stream: detections must appear while the stream is still running
-        publish(probe(datetime.now(timezone.utc), 12, 0.5, f"10.77.5.{i + 1}"), f"tc005-{RUN}")
+        publish(probe(datetime.now(timezone.utc), SCAN, 0.5, f"10.77.5.{i + 1}"), f"tc005-{RUN}")
         lib.time.sleep(1)
         seen.append((sum(end_offsets(DETECTIONS).values()) - sum(d.det0.values()), lib.lag("netguard-analysis")))
     c.save("tc005-progress.json", [{"second": i + 1, "detections_so_far": a, "analysis_lag": b} for i, (a, b) in enumerate(seen)])
     d.collect()
     c.check(seen[2][0] > 0, f"detections published during the stream ({[a for a, _ in seen][::4]} at seconds 1,5,9,...)")
     c.check(max(b for _, b in seen) <= 60, f"consumer lag stays bounded while streaming (max {max(b for _, b in seen)})")
-    c.check(d.db_flows == len(d.flows) == 240 and d.db_dets == len(d.detections), f"flows Kafka {len(d.flows)} = database {d.db_flows}; detections Kafka {len(d.detections)} = database {d.db_dets}")
+    c.check(d.db_flows == len(d.flows) == 20 * SCAN and d.db_dets == len(d.detections), f"flows Kafka {len(d.flows)} = database {d.db_flows} = {20 * SCAN} sent; detections Kafka {len(d.detections)} = database {d.db_dets}")
 
 
 @case("TC-006", ["F05"], "Window boundaries", "Independent 1 s, 10 s and 60 s aggregation including boundary timestamps")
 def tc006(c):
     d, at = Delta(), datetime(2026, 2, 1, tzinfo=timezone.utc)
-    # port-scan rule: more than 10 / 20 / 50 distinct ports in 1 / 10 / 60 s
-    plan = [(11, 1.0, [1], "11 ports in exactly 1 s"), (11, 1.001, [], "11 ports in 1.001 s"), (21, 10.0, [10], "21 ports in exactly 10 s"),
-            (21, 10.01, [], "21 ports in 10.01 s"), (51, 60.0, [60], "51 ports in exactly 60 s"), (51, 60.06, [], "51 ports in 60.06 s"),
-            (10, 0.5, [], "10 ports in 0.5 s (threshold not exceeded)"), (51, 0.9, [1, 10, 60], "51 ports in 0.9 s")]
+    # port-scan rule: more than PORT_T distinct ports in 1 / 10 / 60 s (Config.PortConnectedTresh)
+    a, b, e = (t + 1 for t in PORT_T)
+    plan = [(a, 1.0, [1], f"{a} ports in exactly 1 s"), (a, 1.001, [], f"{a} ports in 1.001 s"), (b, 10.0, [10], f"{b} ports in exactly 10 s"),
+            (b, 10.01, [], f"{b} ports in 10.01 s"), (e, 60.0, [60], f"{e} ports in exactly 60 s"), (e, 60.06, [], f"{e} ports in 60.06 s"),
+            (a - 1, 0.5, [], f"{a - 1} ports in 0.5 s (threshold not exceeded)"), (e, 0.9, [1, 10, 60], f"{e} ports in 0.9 s")]
     for i, (n, span, _, _) in enumerate(plan):
         lib.fresh_analysis()  # every case uses the same event time
         publish(probe(at, n, span, f"10.77.6.{i + 1}"), f"tc006-{i}-{RUN}")
@@ -201,7 +205,7 @@ def tc006(c):
     for i, (n, span, want, text) in enumerate(plan):
         got = sorted({x["duration_seconds"] for x in d.detections if x["src_ip"] == f"10.77.6.{i + 1}" and x["method"] == "RULE"})
         c.check(got == want, f"{text}: windows {got}, expected {want}")
-    long = probe(at, 11, 1.0, "10.77.6.99")
+    long = probe(at, a, 1.0, "10.77.6.99")
     for f in long:
         f["duration_ms"] = 30000
     lib.fresh_analysis()
@@ -287,7 +291,7 @@ def tc014(c):
     c.check(all(r["explanation"].strip() and r["key_feature_values"] for r in rows), f"{len(rows)} detections carry an explanation and feature values")
     f = scenario(c, "port-scan")
     x = next(d for d in f.detections if d["type"] == "PORT_SCAN" and d["method"] == "RULE" and d["duration_seconds"] == 1)
-    c.check(x["features"][0]["value"] > 10, f"value is the measured feature behind the rule (> 10 ports/1 s): {x['features'][0]}")
+    c.check(x["features"][0]["value"] > PORT_T[0], f"value is the measured feature behind the rule (> {PORT_T[0]} ports/1 s): {x['features'][0]}")
     c.note(f"example: {x['explanation']!r}; threshold and z-score are not part of the evidence, one feature per detection")
     c.save("tc014-example.json", x)
 
@@ -303,9 +307,10 @@ def tc015(c):
     after = (count("core_networkflow"), count("core_detection"), count("core_timewindow"))
     c.check(before == after and h0 == sql(digest), f"flows/detections/windows identical after restarting database and backend: {after}")
     d = Delta()
-    publish(probe(datetime.now(timezone.utc), 12, 0.5, "10.77.15.1"), f"tc015-{RUN}")
+    publish(probe(datetime.now(timezone.utc), SCAN, 0.5, "10.77.15.1"), f"tc015-{RUN}")
     d.collect()
-    c.check(d.db_flows == 12 and d.db_dets == len(d.detections) > 0, "new data is persisted after the restart")
+    c.check(d.db_flows == SCAN and d.db_dets == len(d.detections) > 0,
+            f"new data is persisted after the restart: {d.db_flows} of {SCAN} flows, {d.db_dets} of {len(d.detections)} detections")
     tables = [t for (t,) in sql("select tablename from pg_tables where schemaname='public' order by 1")]
     c.check(any("config" in t or "setting" in t for t in tables), f"detection configuration persisted; tables: {', '.join(t for t in tables if t.startswith('core'))}")
 
@@ -313,24 +318,33 @@ def tc015(c):
 @case("TC-016", ["F11"], "API endpoints", "Current, historical, statistical and alert data with valid schemas")
 def tc016(c):
     for path, keys in (("/health/", {"status"}), ("/flows/", {"count", "results"}), ("/windows/", {"count", "results"}), ("/detections/", {"count", "results"})):
-        status, body, _ = http(path)
+        status, body, _ = http(path, headers=lib.auth_headers())  # the API requires a session since NFR06
         data = lib.json.loads(body) if status == 200 else {}
-        ok = status == 200 and keys <= set(data) and (path == "/health/" or data["count"] == len(data["results"]))
-        c.check(ok, f"GET {path}: {status}, {data.get('count', '')} records, {len(body) / 1e6:.1f} MB")
+        # list endpoints return one page (default limit 500, newest first) and the total count
+        ok = status == 200 and keys <= set(data) and (path == "/health/" or len(data["results"]) == min(data["count"], 500))
+        c.check(ok, f"GET {path}: {status}, {data.get('count', '')} records, {len(data.get('results', ()))} on the first page, {len(body) / 1e6:.1f} MB")
     det = get("/detections/")["results"][-1]
     for path in (f"/detections/{det['id']}/", f"/detections/{det['id']}/window/", f"/windows/{det['window']}/", f"/windows/{det['window']}/statistics/",
                  f"/windows/{det['window']}/flows/", f"/windows/{det['window']}/detection/", "/flows/%s/" % sql("select max(id) from core_networkflow")[0][0]):
-        c.check(http(path)[0] == 200, f"GET {path}: 200")
-    c.check(http("/detections/999999999/")[0] == 404, "unknown id: 404")
-    c.note("statistics exist per stored detection window only; there is no endpoint for current or overall traffic statistics")
-    c.note("no pagination and no flow filters: /flows/ always returns the whole table")
+        status = http(path, headers=lib.auth_headers())[0]
+        c.check(status == 200, f"GET {path}: {status}")
+    status = http("/detections/999999999/", headers=lib.auth_headers())[0]
+    c.check(status == 404, f"unknown id: {status}")
+    st = get("/statistics/")
+    c.check(isinstance(st, dict) and st, f"GET /statistics/ (overall traffic statistics): keys {sorted(st)[:8]}")
+    page = get("/flows/?limit=5&offset=0")
+    c.check(len(page["results"]) <= 5 and page["count"] >= len(page["results"]), f"/flows/ is paginated: limit 5 -> {len(page['results'])} of {page['count']}")
 
 
 def browser(fn):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         b = p.chromium.launch()
-        page = b.new_page(viewport={"width": 1440, "height": 900})
+        ctx = b.new_context(viewport={"width": 1440, "height": 900})
+        # the dashboard requires a login (NFR06): reuse the API session of the test account
+        cookies = dict(x.split("=", 1) for x in lib.auth_headers()["Cookie"].split("; "))
+        ctx.add_cookies([{"name": k, "value": v, "url": FRONTEND} for k, v in cookies.items()])
+        page = ctx.new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         fn(page)
@@ -369,7 +383,7 @@ def tc017(c):
         # live update: new traffic must appear without reloading the page
         open_page(page, "/detections")
         d = Delta()
-        publish(probe(datetime.now(timezone.utc), 12, 0.5, "10.77.17.1"), f"tc017-{RUN}")
+        publish(probe(datetime.now(timezone.utc), SCAN, 0.5, "10.77.17.1"), f"tc017-{RUN}")
         d.collect()
         new = count("core_detection")
         try:
@@ -384,7 +398,7 @@ def tc017(c):
 
 @case("TC-018", ["F13"], "History filters", "Time/type/severity/source filters produce correctly constrained results")
 def tc018(c):
-    rows = get("/detections/")["results"]
+    rows = lib.get_all("/detections/")
     times = sorted(r["detected_at_us"] for r in rows)
     lo, hi = times[len(times) // 4], times[len(times) // 2]
     q = lib.urllib.request.quote
@@ -394,10 +408,13 @@ def tc018(c):
              (f"source_ip={r0['source_ip']}", lambda r: r["source_ip"] == r0["source_ip"]),
              (f"start_timestamp_us={q(lo)}&end_timestamp_us={q(hi)}", lambda r: P(lo) <= P(r["detected_at_us"]) <= P(hi)),
              (f"type=BRUTE_FORCE_LIKE&severity=LOW&start_timestamp_us={q(lo)}", lambda r: r["type"] == "BRUTE_FORCE_LIKE" and r["severity"] == "LOW" and P(r["detected_at_us"]) >= P(lo)),
-             ("severity=NONE", lambda r: False)]
+             ("method=STATISTICAL", lambda r: r["method"] == "STATISTICAL"),
+             ("type=PORT_SCAN&severity=CRITICAL&source_ip=203.0.113.250", lambda r: False)]
     for query, f in tests:
-        got, want = {r["id"] for r in get(f"/detections/?{query}")["results"]}, {r["id"] for r in rows if f(r)}
+        got, want = {r["id"] for r in lib.get_all(f"/detections/?{query}")}, {r["id"] for r in rows if f(r)}
         c.check(got == want, f"API ?{query[:90]}: {len(got)} of {len(rows)} records, reference {len(want)}")
+    status = http("/detections/?severity=NONE", headers=lib.auth_headers())[0]
+    c.check(status == 400, f"API ?severity=NONE (value outside the enum): {status}, expected 400 (input validation, TC-029)")
 
     def go(page):
         want = len([r for r in rows if r["type"] == "PORT_SCAN" and r["severity"] == "MEDIUM"])
@@ -431,7 +448,13 @@ def tc020(c):
     c.check(len(ids) == len(d.flows) and None not in ids, f"input -> Kafka: {len(ids)} flows carry a unique netguard-flow-id header")
     cols = [x for (x,) in sql("select column_name from information_schema.columns where table_name in ('core_networkflow','core_detection')")]
     c.check(any(x in cols for x in ("flow_id", "ingestion_id", "dataset_id", "trace_id")), f"a correlation identifier is stored with flows or detections (columns: {', '.join(sorted(set(cols)))})")
-    c.check(any(k.endswith("_id") and k != "rule_id" for k in d.detections[0]), f"detections name their dataset or triggering flow (fields: {', '.join(d.detections[0])})")
+    named = [x for x in d.detections if x["_dataset_id"] and x["_trigger_flow_id"] in ids]
+    c.check(d.detections and len(named) == len(d.detections),
+            f"detections name their dataset and triggering flow (Kafka headers netguard-dataset-id, netguard-trigger-flow-id): "
+            f"{len(named)} of {len(d.detections)}, every trigger flow id is one of the imported flows")
+    api = {r["event_id"]: r for r in lib.get_all(f"/detections/?dataset_id={d.detections[0]['_dataset_id']}")}
+    ok = [x for x in d.detections if api.get(x["_detection_id"], {}).get("trigger_flow_id") == x["_trigger_flow_id"]]
+    c.check(len(ok) == len(d.detections), f"the API returns dataset and triggering flow of each detection: {len(ok)} of {len(d.detections)}")
     # content-based trace: is the flow that triggered the detection linked to it in the database?
     pick = lambda d: [x for x in d.detections if x["type"] == "PORT_SCAN" and x["method"] == "RULE"]
     n, linked, empty = linked_triggers(c, pick(d))
@@ -452,9 +475,11 @@ def tc035(c):
         publish(probe(datetime.now(timezone.utc), n, 0.5, src), f"tc035-{tag}-{n}-{RUN}")
         d.collect()
         return [x for x in d.detections if x["src_ip"] == src and x["method"] == "RULE" and x["duration_seconds"] == 1]
-    c.check(not ports_detected(8, "default") and ports_detected(15, "default"), "default threshold 10: 8 ports no detection, 15 ports detection")
+    t = PORT_T[0]
+    low, high, new = t * 4 // 5, t + 5, t // 2
+    c.check(not ports_detected(low, "default") and ports_detected(high, "default"), f"default threshold {t}: {low} ports no detection, {high} ports detection")
     conf = (lib.ROOT / "modules/analysis/Scripts/Config.py").read_text()
-    changed = conf.replace("PortConnectedTresh = [10,20,50]", "PortConnectedTresh = [5,20,50]")
+    changed = lib.re.sub(r"PortConnectedTresh\s*=\s*\[\s*\d+", f"PortConnectedTresh = [{new}", conf, count=1)
     assert changed != conf
     tmp = c.evidence / "tc035-Config.py"
     tmp.write_text(changed)
@@ -464,15 +489,15 @@ def tc035(c):
     try:
         compose("kill", "-s", "SIGINT", "analysis")
         run("docker", "compose", "up", "-d", "--no-deps", "analysis", env=env)
-        hit = ports_detected(8, "changed")
+        hit = ports_detected(low, "changed")
         values = sorted(x["features"][0]["value"] for x in hit)  # one alert per severity step; partitions are unordered
-        c.check(values and values[0] == 6, f"threshold changed to 5: 8 ports detected, first alert at {values[:1]} ports (expected 6)")
+        c.check(values and values[0] == new + 1, f"threshold changed to {new}: {low} ports detected, first alert at {values[:1]} ports (expected {new + 1})")
     finally:
         compose("kill", "-s", "SIGINT", "analysis", check=False)
         compose("up", "-d", "--no-deps", "--force-recreate", "analysis")
         tmp.unlink()
         over.unlink()
-    c.check(not ports_detected(8, "restored"), "default restored: 8 ports no detection")
+    c.check(not ports_detected(low, "restored"), f"default restored: {low} ports no detection")
     c.note("thresholds are Python constants (modules/analysis/Scripts/Config.py): changing them needs a rebuilt image or a mounted file plus a restart")
 
 
@@ -482,8 +507,12 @@ def tc036(c):
     sev = collections.Counter(x["severity"] for x in kafka)
     c.check(set(sev) <= {"LOW", "MEDIUM", "HIGH", "CRITICAL"}, f"severities {dict(sev)}")
     c.check(all(0 <= x["confidence"] <= 1 for x in kafka), f"confidence in [0,1]: min {min(x['confidence'] for x in kafka)}, max {max(x['confidence'] for x in kafka)}")
-    api = collections.Counter((r["severity"], r["confidence"]) for r in get("/detections/")["results"])
-    c.check(api == collections.Counter((x["severity"], x["confidence"]) for x in kafka), f"all {len(kafka)} severity/confidence pairs identical in the API")
+    msgs = read_range(DETECTIONS, {}, end_offsets(DETECTIONS))
+    by_id = {m["headers"].get("netguard-detection-id"): (m["value"]["severity"], m["value"]["confidence"]) for m in msgs}
+    api = {r["event_id"]: (r["severity"], r["confidence"]) for r in lib.get_all("/detections/")}
+    c.check(None not in by_id and api == by_id,
+            f"severity/confidence of all {len(by_id)} distinct detections identical in the API ({len(kafka)} messages; a redelivered "
+            f"detection carries the same id and is stored once); API rows {len(api)}")
     c.note("HIGH is never produced: FlowHandler.JudgeSeverity returns only LOW, MEDIUM or CRITICAL" if not sev["HIGH"] else "HIGH observed")
 
 

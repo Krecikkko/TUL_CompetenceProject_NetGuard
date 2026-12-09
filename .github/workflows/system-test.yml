@@ -2,13 +2,15 @@
 # "system-test" on a pull request. See docs/testing/CI_CD.md.
 # The run is red while the system has known defects. Performance stages are not part of the default selection:
 # shared runners are slower than the reference machine and their numbers are no evidence for NFR01 or NFR02.
+# The PCAP captures are not in Git, so only stages without them run here: the flow fixtures and the generated
+# synthetic capture (scenario:statistical, scenario:abnormal). See docs/testing/TEST_DATA_MANIFEST.md.
 name: System test campaign
 on:
   workflow_dispatch:
     inputs:
       stages:
         description: Stages of run-campaign.sh
-        default: functional quality security resilience
+        default: functional quality security resilience-extended scenario:statistical scenario:abnormal
   pull_request:
     types: [labeled]
 permissions:
@@ -28,7 +30,7 @@ jobs:
       - run: cp .env.example .env
       - name: Run the campaign
         env:
-          STAGES: ${{ inputs.stages || 'functional quality security resilience' }}
+          STAGES: ${{ inputs.stages || 'functional quality security resilience-extended scenario:statistical scenario:abnormal' }}
         run: scripts/system-test/run-campaign.sh test-results/campaign $STAGES
       - uses: actions/upload-artifact@v4
         if: always()

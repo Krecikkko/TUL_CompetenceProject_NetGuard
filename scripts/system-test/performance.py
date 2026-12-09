@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""NFR01 / NFR02 benchmark (TC-021, TC-022) against the isolated stack.
+"""Synthetic paced load (formerly the NFR01 / NFR02 benchmark TC-021, TC-022) against the isolated stack.
+
+Superseded for NFR01 / NFR02 by perf_pcap.py, which uses a real capture through the real importer. Kept because
+resilience.py uses generate() as background load while it injects failures.
 
 A paced generator publishes normalized FlowEvents to flows.normalized exactly as the importer
 does (same contract, key and dataset header), because the importer reads files as fast as it can and
 cannot be paced. Everything behind the broker is the real system.
 
-Latency probes: several times per second a source that is never reused contacts 12 new ports within one
-tick. The 11th flow exceeds the port-scan rule (> 10 ports in 1 s), so the resulting detection belongs
-to exactly one known input flow. Clock: generator and containers run on the same kernel.
+Latency probes: several times per second a source that is never reused contacts lib.SCAN new ports within
+one tick. Flow number PORT_T[0] + 1 exceeds the 1 s port-scan rule (Config.PortConnectedTresh), so the
+resulting detection belongs to exactly one known input flow. Clock: generator and containers run on the same kernel.
 
 Usage: performance.py <evidence-dir> <name> [--rate 5100] [--seconds 310] [--warmup 30] [--datasets 6]
 """
@@ -60,12 +63,12 @@ def generate(rate, start, stop, datasets, probes_per_s, bootstrap, out):
         while sent < due:
             if now >= next_probe:
                 i, src = n_probe % len(datasets), f"172.{16 + n_probe // 62500}.{n_probe // 250 % 250}.{n_probe % 250 + 1}"
-                for port in range(12):
+                for port in range(lib.SCAN):
                     t = time.time()
                     put(i, t, src, 5000, SERVICE, 1000 + port, 1, 60, "null", "UDP")
-                    if port == 10:
+                    if port == lib.PORT_T[0]:
                         probes.append((src, t, i))
-                sent += 12
+                sent += lib.SCAN
                 n_probe += 1
                 next_probe += 1 / probes_per_s
                 continue

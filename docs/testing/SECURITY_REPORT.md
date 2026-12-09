@@ -1,8 +1,28 @@
 # Security report
 
+> **Update 9 December 2026 ([PHASE3_REPORT.md](PHASE3_REPORT.md)):** security campaign re-run in Stage 3: 6/6 pass.
+
+## Update, 8 December 2026 (base `46dbbec`)
+
+**NFR06: partially verified.** The API now requires a session login (CSRF-protected) and throttles requests:
+
+| Checked | Result | Test |
+|---|---|---|
+| No / invalid credentials | 403 on every data endpoint; 200 with a logged-in session | TC-027 PASS |
+| Write methods, admin site | API read-only (405); admin refuses non-staff accounts | TC-028 PASS |
+| Malformed filters, NUL, oversized body/URL | 400 / 404 / 413 / 414, no internals | TC-029 PASS |
+| 300 requests in 0.7 s | throttled (429) | TC-029 PASS |
+| Secrets in repository/logs, published ports | none; localhost only | TC-029 PASS |
+| Invalid Kafka messages | **contract-invalid values stored; malformed messages crash-loop the flow consumer or the analysis and block later messages** | TC-037 FAIL |
+
+Kafka has no authentication or encryption, and the consumers no longer validate the message schema (validation commented
+out). `/api/flows/` still has no pagination. Details: [PHASE2_REPORT.md §5, §9](PHASE2_REPORT.md).
+
+## Campaign of 4 December 2026 (history)
+
 Tested on 4 December 2026. The backend was not part of the rollback of PR #14 and #15, and all results are the same as before.
 
-**NFR06 is not met.** The API has no authentication, no authorization and no rate limit. Compose publishes it on localhost only,
+**NFR06 was not met then.** The API had no authentication, no authorization and no rate limit. Compose publishes it on localhost only,
 so it is safe for a demonstration on one machine, but not on a shared network.
 
 | Checked | Result | Test | Issue |

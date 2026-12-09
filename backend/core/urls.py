@@ -48,5 +48,14 @@ urlpatterns = [
         views.detection_window,
         name="detection-window",
     ),
+    path(
+        "detections/<int:pk>/flows/",
+        views.detection_flows,
+        name="detection-flows",
+    ),
+
+    # Configuration in effect (F10) and dashboard totals
+    path("config/", views.analysis_configuration, name="analysis-configuration"),
+    path("statistics/", views.statistics, name="statistics"),
 ]
 
